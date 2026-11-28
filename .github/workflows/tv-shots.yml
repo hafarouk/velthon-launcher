@@ -1,0 +1,29 @@
+name: TV app reference screens
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash test/tvshots/run.sh
+      - name: Keep them on tv-shots
+        if: always()
+        run: |
+          cd test/tvshots/out || exit 0
+          git init -q -b tv-shots && git add -A
+          git -c user.name=ci -c user.email=ci@velthon commit -qm "tv shots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tv-shots
