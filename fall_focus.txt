@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{66df1b3 u0 com.velthon.bibletv.writingpreview/android.service.dreams.DreamActivity}
