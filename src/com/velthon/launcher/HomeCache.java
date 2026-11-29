@@ -1,0 +1,90 @@
+package com.velthon.launcher;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Process;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.Collection;
+
+/** v3.76: a small saved copy of the apps on the home screen and dock (name and icon). When Android has closed
+ *  the launcher while another app was open, the home screen shows these straight away instead of waiting for
+ *  the whole app list to load again; the full list replaces them a moment later. */
+final class HomeCache {
+    private HomeCache() {}
+    private static File dir(Context c) { return new File(c.getFilesDir(), "homecache"); }
+    private static String name(String key) { return Integer.toHexString(key.hashCode()) + "_" + key.length() + ".png"; }
+
+    static ArrayList<Launcher.App> load(Context c) {
+        ArrayList<Launcher.App> out = new ArrayList<>();
+        File idx = new File(dir(c), "index.tsv");
+        if (!idx.exists()) return out;
+        try {
+            for (String line : new String(readAll(idx), "UTF-8").split("\n")) {
+                String[] f = line.split("\t");
+                if (f.length < 4 || f[0].contains("#")) continue;    // work-profile apps wait for the real list
+                ComponentName cn = ComponentName.unflattenFromString(f[0]);
+                if (cn == null) continue;
+                Bitmap b = BitmapFactory.decodeFile(new File(dir(c), name(f[0])).getPath());
+                if (b == null) continue;
+                Launcher.App a = new Launcher.App();
+                a.key = f[0]; a.label = f[1]; a.cat = f[2]; a.group = f[3];
+                a.cn = cn; a.user = Process.myUserHandle(); a.mine = true;
+                a.icon = new BitmapDrawable(c.getResources(), b);
+                out.add(a);
+            }
+        } catch (Throwable ignored) { }
+        return out;
+    }
+
+    /** Called on a background thread with the apps now on the home screen and dock. */
+    static void save(Context c, Collection<Launcher.App> apps) {
+        try {
+            File d = dir(c); d.mkdirs();
+            int px = Math.max(96, Math.round(56 * c.getResources().getDisplayMetrics().density));
+            StringBuilder idx = new StringBuilder();
+            ArrayList<String> keep = new ArrayList<>();
+            for (Launcher.App a : apps) {
+                if (a == null || a.key == null || a.cn == null || a.icon == null || a.verses || a.items != null) continue;
+                File png = new File(d, name(a.key)); keep.add(png.getName());
+                if (!png.exists()) {
+                    Drawable s = a.icon.getConstantState() != null ? a.icon.getConstantState().newDrawable(c.getResources()).mutate() : a.icon;
+                    Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+                    s.setBounds(0, 0, px, px); s.draw(new Canvas(b));
+                    File tmp = new File(d, png.getName() + ".tmp");
+                    try (FileOutputStream o = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+                    tmp.renameTo(png);
+                }
+                idx.append(a.key).append('\t').append(a.label.replace('\t', ' ').replace('\n', ' ')).append('\t')
+                   .append(a.cat == null ? "other" : a.cat).append('\t').append(a.group == null ? "Tools" : a.group).append('\n');
+            }
+            File tmp = new File(d, "index.tsv.tmp");
+            try (OutputStreamWriter w = new OutputStreamWriter(new FileOutputStream(tmp), "UTF-8")) { w.write(idx.toString()); }
+            tmp.renameTo(new File(d, "index.tsv"));
+            File[] all = d.listFiles();
+            if (all != null) for (File f : all) if (f.getName().endsWith(".png") && !keep.contains(f.getName())) f.delete();
+        } catch (Throwable ignored) { }
+    }
+    /** Icons change when an app updates or the icon style changes: start the copy afresh. */
+    static void forget(Context c) {
+        File[] all = dir(c).listFiles();
+        if (all != null) for (File f : all) f.delete();
+    }
+
+    private static byte[] readAll(File f) throws java.io.IOException {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+            return o.toByteArray();
+        }
+    }
+}

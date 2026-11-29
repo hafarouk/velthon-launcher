@@ -177,11 +177,21 @@ public class Launcher extends Activity {
             }
         });
         scene.setOnDragListener(dragListener);
+        U.prefs(this).registerOnSharedPreferenceChangeListener(homeChanged);
+        try {
+            ArrayList<App> cached = HomeCache.load(this);
+            if (!cached.isEmpty()) {
+                apps.addAll(cached); for (App a : cached) byKey.put(a.key, a);
+                showDesk(); showDock();
+                android.util.Log.i("velthon-perf", "home from saved copy: " + cached.size() + " apps in " + (android.os.SystemClock.uptimeMillis() - c0));
+            }
+        } catch (Throwable ignored) { }
         loadApps();
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED); f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packages, f);
+        android.util.Log.i("velthon-perf", "create total " + (android.os.SystemClock.uptimeMillis() - c0));
         if (Build.VERSION.SDK_INT >= 23 && !U.prefs(this).getBoolean("asked_loc", false)) {
             U.prefs(this).edit().putBoolean("asked_loc", true).apply();
             requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
@@ -464,10 +474,9 @@ public class Launcher extends Activity {
         pt("showVerse");
         showWeather();
         pt("showWeather");
-        showDesk();
-        pt("showDesk");
-        showDock();
-        pt("showDock");
+        if (homeDirty) { showDesk(); showDock(); }
+        else { ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120); }   // the names still follow the sky's colours
+        pt("showDesk+Dock");
         Weather.refresh(this, false, wxDone);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
@@ -1613,6 +1622,7 @@ public class Launcher extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             // an install or update sends several of these in a row: reload once, two seconds after the last
             ui.removeCallbacks(reload); ui.postDelayed(reload, 2000);
+            HomeCache.forget(c);
         }
     };
     private final Runnable reload = new Runnable() { @Override public void run() { loadApps(); } };
@@ -1676,8 +1686,10 @@ public class Launcher extends Activity {
                 byKey.clear();
                 for (App a : apps) byKey.put(a.key, a);
                 filter();
+                homeDirty = true;
                 showDesk();
                 showDock();
+                saveHomeCopy();
                 android.util.Log.i("velthon-perf", "apps shown in " + (android.os.SystemClock.uptimeMillis() - u0));
             } });
           } finally {
@@ -1884,9 +1896,34 @@ public class Launcher extends Activity {
     }
 
     private final Runnable recolor = new Runnable() { @Override public void run() { verseColors(); } };
+    // v3.76: coming back home rebuilds the icons and widgets only when something about them changed
+    private boolean homeDirty = true;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener homeChanged = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
+        @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String k) {
+            if (k == null) { homeDirty = true; return; }
+            if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
+                    || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
+            homeDirty = true;
+            if (k.equals("velthon_icons") || k.equals("icon_style")) HomeCache.forget(Launcher.this);
+        }
+    };
+    private void saveHomeCopy() {
+        final ArrayList<App> on = new ArrayList<>();
+        java.util.HashSet<String> keys = new java.util.HashSet<>();
+        for (String dk : new String[] {"desk", "desk_p2"})
+            for (String q : U.prefs(this).getString(dk, "").split(";")) { int i = q.indexOf('='); if (i > 0) keys.add(q.substring(i + 1)); }
+        keys.addAll(dockItems());
+        for (String id : hfolders().keySet()) keys.addAll(folderKeys(id));
+        for (String k : keys) { App a = byKey.get(k); if (a != null) on.add(a); }
+        final Context c = getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) { }
+            HomeCache.save(c, on); } }, "velthon-homecopy").start();
+    }
     private void showDesk() {
         ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120);   // app names take the sky's colours once laid out
         if (apps.isEmpty()) return;
+        homeDirty = false;
         desk.clearIcons();
         HashMap<Integer, String> m = deskItems();
         for (java.util.Map.Entry<Integer, String> e : m.entrySet()) {
