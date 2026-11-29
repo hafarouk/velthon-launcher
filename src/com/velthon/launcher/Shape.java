@@ -54,13 +54,19 @@ final class Shape {
                 android.graphics.drawable.AdaptiveIconDrawable a = (android.graphics.drawable.AdaptiveIconDrawable) s;
                 if (Build.VERSION.SDK_INT >= 33) { try { glyph = (Drawable) a.getClass().getMethod("getMonochrome").invoke(a); mono = glyph != null; } catch (Throwable ignored) { } }
                 if (glyph == null) glyph = a.getForeground();
+                // v3.76: the symbol is measured on its own; the glass tile under it used to count too, so an app
+                // whose front layer is empty (Chrome) showed a blank tile on the home screen
+                Bitmap gb = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
                 if (glyph != null) {
                     int ext = Math.round(px * .25f);
                     glyph.setBounds(-ext, -ext, px + ext, px + ext);
                     if (mono) glyph.setColorFilter(new android.graphics.PorterDuffColorFilter(0xFFFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN));
-                    glyph.draw(cv);
+                    glyph.draw(new Canvas(gb));
                 }
-                if (coverage(b) < .04f) {
+                boolean empty = coverage(gb) < .04f;
+                if (!empty) cv.drawBitmap(gb, 0, 0, null);
+                gb.recycle();
+                if (empty) {
                     // some apps keep their symbol in the back layer (Chrome): show the whole icon, smaller, as a round badge
                     b.eraseColor(0);
                     if (!rimmed) {
