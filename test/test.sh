@@ -78,6 +78,8 @@ adb exec-out screencap -p > rec/70_home_items.png; adb shell uiautomator dump /s
 shot() { adb exec-out screencap -p > rec/$1.png; }
 dumpr() { rm -f rec/s.xml; for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1 && adb pull /sdcard/s.xml rec/s.xml >/dev/null 2>&1 && [ -s rec/s.xml ] && return 0; sleep 1; done; echo "(screen read failed)"; }
 pos() { [ -s rec/s.xml ] && center "$1"; }
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1   # its "not responding" box covered the screen
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_before.txt
 adb shell input swipe 898 1260 600 700 2500; sleep 2; shot 71a_after_long_drag
 adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2; shot 71b_home_again
