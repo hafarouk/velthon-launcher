@@ -2134,6 +2134,7 @@ public class Launcher extends Activity {
     private void holdMenu(View v, App a, String from, int index, android.app.Dialog dlg) {
         DragItem d = new DragItem();
         d.app = a; d.from = from; d.index = index; d.view = v; d.dlg = dlg; d.page = page;
+        gTrack = false;                                          // a held finger is never a swipe gesture
         try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { }
         appMenu(d);
     }
@@ -2410,7 +2411,6 @@ public class Launcher extends Activity {
             menu.add(0, 100 + i, i, l == null ? L.t("Shortcut") : l);
         }
         if (d.from.equals("drawer")) {
-            menu.add(0, 1, 10, L.t("Add to home screen"));
             menu.add(0, 2, 11, L.t("Add to dock"));
         } else if (d.from.startsWith("hfolder:")) menu.add(0, 3, 10, L.t("Remove from folder"));
         else menu.add(0, 3, 10, L.t("Remove from ") + L.t(d.from.equals("dock") ? "dock" : "home screen"));

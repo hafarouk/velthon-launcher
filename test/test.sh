@@ -80,7 +80,7 @@ dumpr() { rm -f rec/s.xml; for i in 1 2 3 4; do adb shell uiautomator dump /sdca
 pos() { [ -s rec/s.xml ] && center "$1"; }
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_before.txt
 adb shell input swipe 898 1260 600 700 2500; sleep 2; shot 71a_after_long_drag
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2; shot 71b_home_again
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_after_drag.txt
 cmp -s rec/desk_before.txt rec/desk_after_drag.txt && echo "DRAG: nothing moved (good)" || echo "DRAG: SOMETHING MOVED"
 adb shell input swipe 539 1260 539 1260 900; sleep 1.5; shot 71_hold_menu; dumpr; cp rec/s.xml rec/hold_menu.xml 2>/dev/null
