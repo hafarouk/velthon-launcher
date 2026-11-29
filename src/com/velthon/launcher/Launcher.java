@@ -146,6 +146,7 @@ public class Launcher extends Activity {
 
     // ---------------------------------------------------------------- life cycle
     @Override protected void onCreate(Bundle b) {
+        final long c0 = android.os.SystemClock.uptimeMillis();
         super.onCreate(b);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -365,6 +366,10 @@ public class Launcher extends Activity {
         if (drawer != null && drawer.getVisibility() != View.VISIBLE) { home.animate().cancel(); home.setAlpha(1f); home.setVisibility(View.VISIBLE); }
     }
     private long resumedAt;
+    // v3.76: how long each step of coming back home takes (logcat tag velthon-perf)
+    private long pt0; private String ptWhat;
+    private void ptStart(String what) { pt0 = android.os.SystemClock.uptimeMillis(); ptWhat = what; }
+    private void pt(String step) { long n = android.os.SystemClock.uptimeMillis(); android.util.Log.i("velthon-perf", ptWhat + " " + step + " " + (n - pt0)); pt0 = n; }
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         // back from the lock screen or another app: whatever was half-way, put it in place
@@ -395,6 +400,7 @@ public class Launcher extends Activity {
     }
     private final Runnable redot = new Runnable() { @Override public void run() { if (scene != null && visible) invalidateAll(scene); } };
     @Override protected void onResume() {
+        ptStart("resume");
         visible = true;
         resumedAt = android.os.SystemClock.uptimeMillis();
         // once: ask to read the calendar, for the next events on the lock screen
@@ -406,8 +412,10 @@ public class Launcher extends Activity {
             askedNow = true;
         }
         NavGuard.check(this);                       // Xiaomi: keep full-screen gestures if that is what the phone used
+        pt("NavGuard.check");
         if (!askedNow) { final Launcher me = this; ui.postDelayed(new Runnable() { @Override public void run() { if (visible) NavGuard.askOnce(me); } }, 1500); }
         LockSaver.watch(this);
+        pt("LockSaver.watch");
         if (LockSaver.ENABLED && U.prefs(this).getString("lock_saver", "on").equals("on")) {
             LockSaver.prepare(this);
             // the lock screen shows 5G / LTE beside the carrier, as the phone's status bar does: that needs the phone permission (asked once)
@@ -422,9 +430,11 @@ public class Launcher extends Activity {
             }
         }
         showAlarm();
+        pt("showAlarm");
         if (!alarmWatch) { alarmWatch = true;
             try { registerReceiver(alarmChanged, new IntentFilter(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)); } catch (Throwable ignored) { } }
         if (everResumed) entrance();
+        pt("entrance");
         everResumed = true;
         scene.setLiving(U.anims(this) && drawer.getVisibility() != View.VISIBLE);
         dotsOn = U.prefs(this).getString("dots", "on").equals("on");
@@ -432,12 +442,16 @@ public class Launcher extends Activity {
             ui.removeCallbacks(redot); ui.postDelayed(redot, 250); } };
         ui.post(redot);
         super.onResume();
+        pt("super.onResume");
+        pt("super.onResume");
         boolean ic = U.prefs(this).getBoolean("velthon_icons", false);
         if (iconsOn != null && iconsOn != ic) loadApps();
         iconsOn = ic;
         int cols = U.prefs(this).getInt("columns", 3);
         if (cols != desk.columns) { desk.columns = cols; desk.requestLayout(); }
         scene.refresh();
+        pt("scene.refresh");
+        pt("scene.refresh");
         if (U.prefs(this).getBoolean("want_hidden", false)) {
             U.prefs(this).edit().remove("want_hidden").apply();
             ui.postDelayed(new Runnable() { @Override public void run() { if (!apps.isEmpty()) hiddenAppsDialog(); } }, 400);
@@ -447,12 +461,17 @@ public class Launcher extends Activity {
             ui.post(new Runnable() { @Override public void run() { pickWidget(); } });
         }
         showVerse();
+        pt("showVerse");
         showWeather();
+        pt("showWeather");
         showDesk();
+        pt("showDesk");
         showDock();
+        pt("showDock");
         Weather.refresh(this, false, wxDone);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
+        pt("scheduleHour");
         if (!minuteOn) {
             IntentFilter mf = new IntentFilter(Intent.ACTION_TIME_TICK);
             mf.addAction(Intent.ACTION_TIME_CHANGED); mf.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -460,9 +479,17 @@ public class Launcher extends Activity {
         }
         ui.removeCallbacks(countdown); countdown.run();
         startTilt();
+        pt("startTilt");
         resting = false; ui.removeCallbacks(rest); ui.postDelayed(rest, 60_000);
         if (wxFloat != null && wxFloat.isPaused()) wxFloat.resume();
         ui.postDelayed(new Runnable() { @Override public void run() { sinkDock(); } }, 180);
+        pt("rest");
+        final long r0 = resumedAt;
+        getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                getWindow().getDecorView().getViewTreeObserver().removeOnPreDrawListener(this);
+                android.util.Log.i("velthon-perf", "resume first_frame " + (android.os.SystemClock.uptimeMillis() - r0));
+                return true; } });
     }
 
     private final Weather.Done wxDone = new Weather.Done() { @Override public void done() {
@@ -1596,6 +1623,7 @@ public class Launcher extends Activity {
         loading = true;
         final Context c = getApplicationContext();
         final boolean first = apps.isEmpty();
+        final long l0 = android.os.SystemClock.uptimeMillis();
         Thread th = new Thread(new Runnable() { @Override public void run() {
           // the first load (after unlocking, or when Android restarted the launcher) must be fast: the home screen
           // waits for it. Later reloads (an app installed or updated) run quietly in the background.
@@ -1641,13 +1669,16 @@ public class Launcher extends Activity {
                 int k = col.compare(x.label, y.label);
                 return k != 0 ? k : Boolean.compare(y.mine, x.mine);
             } });
+            android.util.Log.i("velthon-perf", "apps loaded " + list.size() + " in " + (android.os.SystemClock.uptimeMillis() - l0));
             ui.post(new Runnable() { @Override public void run() {
+                long u0 = android.os.SystemClock.uptimeMillis();
                 apps.clear(); apps.addAll(list);
                 byKey.clear();
                 for (App a : apps) byKey.put(a.key, a);
                 filter();
                 showDesk();
                 showDock();
+                android.util.Log.i("velthon-perf", "apps shown in " + (android.os.SystemClock.uptimeMillis() - u0));
             } });
           } finally {
             loading = false;
