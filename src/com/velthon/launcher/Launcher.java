@@ -2408,7 +2408,7 @@ public class Launcher extends Activity {
         }
         for (int i = 0; i < shortcuts.size(); i++) {
             CharSequence l = shortcuts.get(i).getShortLabel();
-            menu.add(0, 100 + i, i, l == null ? L.t("Shortcut") : l);
+            menu.add(0, 100 + i, 20 + i, l == null ? L.t("Shortcut") : l);   // the app's own shortcuts after ours, so Uninstall is always in view
         }
         if (d.from.equals("drawer")) {
             menu.add(0, 2, 11, L.t("Add to dock"));
@@ -2418,7 +2418,7 @@ public class Launcher extends Activity {
         if (a.items == null) menu.add(0, 6, 11, L.t("Rename"));
         if (d.from.equals("drawer") && !a.verses && a.items == null) menu.add(0, 7, 11, hidden(a) ? "Show in app list" : "Hide from app list");
         menu.add(0, 9, 9, L.t(d.from.equals("drawer") ? "Place on home screen…" : "Move"));
-        if (!a.verses && a.items == null) { menu.add(0, 4, 12, L.t("App info")); menu.add(0, 5, 13, L.t("Uninstall")); }
+        if (!a.verses && a.items == null) { menu.add(0, 5, 9, L.t("Uninstall")); menu.add(0, 4, 12, L.t("App info")); }
         m.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(android.view.MenuItem it) {
                 int id = it.getItemId();
