@@ -520,6 +520,7 @@ public class Launcher extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (moving != null) { endMove(); return; }
         if (resizing != null) { endResize(); return; }
         if (quickShowing()) { hideQuick(); return; }
         if (drawer.getVisibility() != View.VISIBLE && page != 0) { setPage(0, -1); return; }
@@ -803,7 +804,7 @@ public class Launcher extends Activity {
             App a = dockApp(dockSel); if (a != null) launch(a, v); } });
         dockBubble.setPivotY(dockBubble.r + dp(1));
         dockBubble.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) {
-            App a = dockApp(dockSel); if (a != null) startDrag(v, a, "dock", dockSel); return true; } });
+            App a = dockApp(dockSel); if (a != null) holdMenu(v, a, "dock", dockSel); return true; } });
         dockWrap.addView(dockBubble, new FrameLayout.LayoutParams(dp(80), dp(76), Gravity.TOP | Gravity.LEFT));
         dockBar.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) { placeBubble(); }
@@ -831,6 +832,7 @@ public class Launcher extends Activity {
     private float gx0, gy0; private long gt0; private boolean gDone, gTrack, gInList, gOnStrip;
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) awake();
+        if (moveTouch(e)) return true;
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             dragging = false;                                   // a finger coming down means no drag is going on
             if (resizing != null && resizing.getParent() == null) resizing = null;
@@ -1870,7 +1872,7 @@ public class Launcher extends Activity {
                 ((FolderIcon) a.icon).bg.setColor(folderColor(a.key, 0x99202C40));
             final int index = e.getKey();
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (a.items != null) openFolder(a); else launch(a, v); } });
-            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { startDrag(v, a, "desk", index); return true; } });
+            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { holdMenu(v, a, "desk", index); return true; } });
             desk.putIcon(t, index);
         }
         showWidgets();
@@ -2036,7 +2038,7 @@ public class Launcher extends Activity {
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(), ib));
             }
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(final View v) { pressDock(index, v); } });
-            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { startDrag(v, a, "dock", index); return true; } });
+            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { holdMenu(v, a, "dock", index); return true; } });
             dockRow.addView(t, new LinearLayout.LayoutParams(0, -1, 1f));
         }
         dockN = dockApps.size();
@@ -2124,8 +2126,63 @@ public class Launcher extends Activity {
     }
 
     // ---------------------------------------------------------------- hold and move
-    private static final class DragItem { App app; String from; int index; float x0, y0; boolean moved, started; View view; }
+    private static final class DragItem { App app; String from; int index; float x0, y0; boolean moved, started; View view; android.app.Dialog dlg; int page; }
     private boolean dragging;
+
+    /** v3.75: holding an app opens its menu. Nothing moves by dragging; an app moves only when "Move" is chosen. */
+    private void holdMenu(View v, App a, String from, int index) { holdMenu(v, a, from, index, null); }
+    private void holdMenu(View v, App a, String from, int index, android.app.Dialog dlg) {
+        DragItem d = new DragItem();
+        d.app = a; d.from = from; d.index = index; d.view = v; d.dlg = dlg; d.page = page;
+        try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { }
+        appMenu(d);
+    }
+
+    // ---- moving by choice: "Move", then tap where it should go (a free spot, an app to make a folder, a folder, the dock)
+    private DragItem moving; private TextView moveHint; private float mx0, my0;
+    private void startMove(DragItem d) {
+        if (d.dlg != null) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
+        if (drawer.getVisibility() == View.VISIBLE) closeDrawerNow();
+        d.moved = true; moving = d;
+        if (moveHint == null) {
+            moveHint = text(14.5f, Color.WHITE, U.sansBold(this));
+            moveHint.setGravity(Gravity.CENTER);
+            moveHint.setPadding(dp(18), dp(12), dp(18), dp(12));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(0xE6181C24); bg.setCornerRadius(dp(22)); bg.setStroke(dp(1), 0x88F2B640);
+            moveHint.setBackground(bg);
+            FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            hl.topMargin = dp(96); hl.leftMargin = hl.rightMargin = dp(20);
+            scene.addView(moveHint, hl);
+        }
+        moveHint.setText(L.t("Tap where to put ") + d.app.label + "\n" + L.t("Back to cancel"));
+        moveHint.setVisibility(View.VISIBLE); moveHint.bringToFront();
+        if (d.view != null && d.view.getWindowToken() != null && !d.from.equals("drawer") && !d.from.startsWith("hfolder:")) d.view.setAlpha(.35f);
+    }
+    private void endMove() {
+        if (moving != null && moving.view != null) moving.view.setAlpha(1f);
+        moving = null;
+        if (moveHint != null) moveHint.setVisibility(View.GONE);
+        desk.highlight(-1);
+    }
+    /** While moving: a tap places the app; swipes still turn pages. */
+    private boolean moveTouch(MotionEvent e) {
+        if (moving == null) return false;
+        int[] s = new int[2]; scene.getLocationInWindow(s);
+        float x = e.getX() - s[0], y = e.getY() - s[1];
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: mx0 = e.getX(); my0 = e.getY(); desk.highlight(deskCellAt(x, y)); return false;
+            case MotionEvent.ACTION_UP:
+                if (Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(14)) { desk.highlight(-1); return false; }
+                MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(c); c.recycle();          // the icon under the finger is not opened
+                DragItem d = moving; endMove();
+                if (over(dockBar, x, y) || deskCellAt(x, y) >= 0) drop(d, x, y);
+                else Toast.makeText(this, L.t("Not moved"), Toast.LENGTH_SHORT).show();
+                return true;
+        }
+        return false;
+    }
 
     private void startDrag(View v, App a, String from, int index) {
         DragItem d = new DragItem();
@@ -2188,6 +2245,14 @@ public class Launcher extends Activity {
 
     private void drop(DragItem d, float x, float y) {
         String key = d.app.key;
+        if (d.from.equals("desk") && d.page != page && (over(dockBar, x, y) || deskCellAt(x, y) >= 0)) {
+            // moved to the other home page: it leaves the page it was on, then lands here like a new app
+            String k = d.page == 0 ? "desk" : "desk_p2";
+            StringBuilder b = new StringBuilder();
+            for (String q : U.prefs(this).getString(k, "").split(";")) if (q.length() > 0 && !q.equals(d.index + "=" + key)) b.append(q).append(';');
+            U.prefs(this).edit().putString(k, b.toString()).apply();
+            d.from = "page"; d.index = -1;
+        }
         if (over(dropRemove, x, y)) { removeFrom(d); return; }
         if (d.app.items != null && (over(dropInfo, x, y) || over(dropUninstall, x, y))) { Toast.makeText(this, L.t("Open the folder to see its apps"), Toast.LENGTH_SHORT).show(); return; }
         if (over(dropInfo, x, y)) { appInfo(d.app); return; }
@@ -2347,14 +2412,18 @@ public class Launcher extends Activity {
         if (d.from.equals("drawer")) {
             menu.add(0, 1, 10, L.t("Add to home screen"));
             menu.add(0, 2, 11, L.t("Add to dock"));
-        } else menu.add(0, 3, 10, L.t("Remove from ") + L.t(d.from.equals("dock") ? "dock" : "home screen"));
+        } else if (d.from.startsWith("hfolder:")) menu.add(0, 3, 10, L.t("Remove from folder"));
+        else menu.add(0, 3, 10, L.t("Remove from ") + L.t(d.from.equals("dock") ? "dock" : "home screen"));
         if (a.items == null) menu.add(0, 8, 10, isVip(a) ? L.t("Remove from VIP") : L.t("Add to VIP  ★"));
         if (a.items == null) menu.add(0, 6, 11, L.t("Rename"));
         if (d.from.equals("drawer") && !a.verses && a.items == null) menu.add(0, 7, 11, hidden(a) ? "Show in app list" : "Hide from app list");
-        if (!a.verses) { menu.add(0, 4, 12, L.t("App info")); menu.add(0, 5, 13, L.t("Uninstall")); }
+        menu.add(0, 9, 9, L.t(d.from.equals("drawer") ? "Place on home screen…" : "Move"));
+        if (!a.verses && a.items == null) { menu.add(0, 4, 12, L.t("App info")); menu.add(0, 5, 13, L.t("Uninstall")); }
         m.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(android.view.MenuItem it) {
                 int id = it.getItemId();
+                if (id == 9) { startMove(d); return true; }
+                if (d.dlg != null) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
                 if (id >= 100) {
                     try { ((LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE)).startShortcut(shortcuts.get(id - 100), null, null); }
                     catch (Throwable t) { Toast.makeText(Launcher.this, L.t("Can't open that shortcut"), Toast.LENGTH_SHORT).show(); }
@@ -2368,7 +2437,7 @@ public class Launcher extends Activity {
                     if (l.contains(a.key)) Toast.makeText(Launcher.this, a.label + " is already in the dock", Toast.LENGTH_SHORT).show();
                     else if (l.size() >= DOCK_MAX) Toast.makeText(Launcher.this, "The dock holds " + DOCK_MAX + " apps. Remove one first.", Toast.LENGTH_SHORT).show();
                     else { l.add(a.key); saveDock(l); showDock(); closeDrawer(); }
-                } else if (id == 3) removeFrom(d);
+                } else if (id == 3) { if (d.from.startsWith("hfolder:")) leftFolder(d); else removeFrom(d); }
                 else if (id == 4) appInfo(a);
                 else if (id == 5) uninstall(a);
                 else if (id == 6) renameDialog(a);
@@ -2387,7 +2456,20 @@ public class Launcher extends Activity {
         catch (Throwable t) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.cn.getPackageName()))); }
     }
     private void uninstall(App a) {
-        try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + a.cn.getPackageName()))); } catch (Throwable ignored) { }
+        if (a == null || a.cn == null) return;
+        String pkg = a.cn.getPackageName();
+        try {
+            android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo(pkg, 0);
+            if ((ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 && (ai.flags & android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0) {
+                Toast.makeText(this, a.label + L.t(" came with the phone and can't be uninstalled. You can turn it off in App info."), Toast.LENGTH_LONG).show();
+                appInfo(a); return;
+            }
+        } catch (Throwable ignored) { }
+        Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (Build.VERSION.SDK_INT >= 17 && a.user != null) i.putExtra(Intent.EXTRA_USER, a.user);
+        try { startActivity(i); }
+        catch (Throwable t) { appInfo(a); }   // the phone's own App info page always has Uninstall
     }
 
     // ---------------------------------------------------------------- widgets
@@ -2964,7 +3046,7 @@ public class Launcher extends Activity {
                     return true;
                 }
                 hideKeyboard();
-                startDrag(v, shown.get(pos), "drawer", -1);
+                holdMenu(v, shown.get(pos), "drawer", -1);
                 return true;
             }
         });
@@ -3281,7 +3363,7 @@ public class Launcher extends Activity {
             if (a == null || hidden(a)) continue;
             View t = tint(tile(a, true, 50), RECENT);
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open(a, v); } });
-            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { hideKeyboard(); startDrag(v, a, "drawer", -1); return true; } });
+            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { hideKeyboard(); holdMenu(v, a, "drawer", -1); return true; } });
             recentRow.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
             if (++n >= cols) break;
         }
@@ -3387,31 +3469,7 @@ public class Launcher extends Activity {
         g.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override public boolean onItemLongClick(AdapterView<?> p, final View v, int pos, long id) {
                 final App a = f.items.get(pos);
-                if (!mine) { dlg.dismiss(); startDrag(v, a, "drawer", -1); return true; }
-                // in your own folder: say plainly what can happen to the app, rather than relying on a drag
-                final String fid = f.key.substring(7);
-                android.widget.PopupMenu pm = new android.widget.PopupMenu(Launcher.this, v);
-                pm.getMenu().add(0, 1, 0, L.t("Move to home screen"));
-                pm.getMenu().add(0, 2, 1, L.t("Remove from folder"));
-                pm.getMenu().add(0, 3, 2, L.t("Drag to a place"));
-                pm.getMenu().add(0, 4, 3, L.t("App info"));
-                pm.setOnMenuItemClickListener(new android.widget.PopupMenu.OnMenuItemClickListener() {
-                    @Override public boolean onMenuItemClick(android.view.MenuItem it) {
-                        dlg.dismiss();
-                        DragItem d = new DragItem(); d.app = a; d.from = "hfolder:" + fid; d.index = -1;
-                        switch (it.getItemId()) {
-                            case 1: {
-                                HashMap<Integer, String> m = deskItems();
-                                int cell = freeCellNear(m, 0);
-                                if (cell < 0) { Toast.makeText(Launcher.this, L.t("No room left on the home screen"), Toast.LENGTH_SHORT).show(); return true; }
-                                m.put(cell, a.key); saveDesk(m); leftFolder(d); break;
-                            }
-                            case 2: leftFolder(d); Toast.makeText(Launcher.this, L.t("Still in the app list"), Toast.LENGTH_SHORT).show(); break;
-                            case 3: startDrag(v, a, "hfolder:" + fid, -1); break;
-                            case 4: appInfo(a); break;
-                        }
-                        return true; } });
-                pm.show();
+                holdMenu(v, a, mine ? "hfolder:" + f.key.substring(7) : "drawer", -1, dlg);
                 return true; }
         });
         int rows = (f.items.size() + cols - 1) / cols;
