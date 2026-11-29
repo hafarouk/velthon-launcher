@@ -73,31 +73,32 @@ adb push rec/prefs_new.xml /data/local/tmp/v.xml >/dev/null; adb shell "cat /dat
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 8
 adb exec-out screencap -p > rec/70_home_items.png; adb shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; adb pull /sdcard/h.xml rec/home.xml >/dev/null 2>&1; adb shell cat $F > rec/prefs_after.xml
 # v3.75: holding an app opens its menu; nothing moves by dragging; Move then a tap moves it (also to page 2);
-# Uninstall from inside a folder really asks the phone to uninstall
+# Uninstall from inside a folder really asks the phone to uninstall. Home icons: Tools 180,1260  Clock 539,1260  Settings 898,1260
 {
-grep -o 'name="desk[^"]*">[^<]*' rec/prefs_after.xml > rec/desk_before.txt
-cp rec/home.xml rec/s.xml; read sx sy <<< "$(center Settings)"; echo "settings at $sx $sy"
-adb shell input swipe $sx $sy $((sx+300)) $((sy-500)) 2500; sleep 2; shot 71a_after_long_drag
+shot() { adb exec-out screencap -p > rec/$1.png; }
+dumpr() { rm -f rec/s.xml; for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1 && adb pull /sdcard/s.xml rec/s.xml >/dev/null 2>&1 && [ -s rec/s.xml ] && return 0; sleep 1; done; echo "(screen read failed)"; }
+pos() { [ -s rec/s.xml ] && center "$1"; }
+adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_before.txt
+adb shell input swipe 898 1260 600 700 2500; sleep 2; shot 71a_after_long_drag
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_after_drag.txt
 cmp -s rec/desk_before.txt rec/desk_after_drag.txt && echo "DRAG: nothing moved (good)" || echo "DRAG: SOMETHING MOVED"
-cp rec/home.xml rec/s.xml; read cx cy <<< "$(center Clock)"; echo "clock at $cx $cy"
-adb shell input swipe $cx $cy $cx $cy 900; sleep 1.5; shot 71_hold_menu; dump; cp rec/s.xml rec/hold_menu.xml
+adb shell input swipe 539 1260 539 1260 900; sleep 1.5; shot 71_hold_menu; dumpr; cp rec/s.xml rec/hold_menu.xml 2>/dev/null
 grep -q 'text="Move"' rec/s.xml && echo "MENU: has Move" || echo "MENU: NO Move"
 grep -q 'text="Uninstall"' rec/s.xml && echo "MENU: has Uninstall" || echo "MENU: NO Uninstall"
-read mx my <<< "$(center Move)"; adb shell input tap $mx $my; sleep 1.5; shot 72_move_hint
-adb shell input swipe 200 1300 900 1310 250; sleep 3; adb shell input tap 540 1150; sleep 2; shot 73_moved_to_page2
+read mx my <<< "$(pos Move)"; [ -n "$mx" ] && adb shell input tap $mx $my; sleep 1.5; shot 72_move_hint
+adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 72b_page2; adb shell input tap 540 1150; sleep 2; shot 73_moved_to_page2
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_after_move.txt; cat rec/desk_after_move.txt
 grep 'desk_p2' rec/desk_after_move.txt | grep -q deskclock && echo "MOVE: Clock now on page 2" || echo "MOVE: Clock NOT on page 2"
 grep 'name="desk">' rec/desk_after_move.txt | grep -q deskclock && echo "MOVE: Clock STILL on page 1" || echo "MOVE: Clock left page 1"
 adb shell input swipe 900 1300 200 1310 250; sleep 3
-dump; read fx fy <<< "$(center Tools)"; adb shell input tap $fx $fy; sleep 2; dump; shot 74_folder
-read dx dy <<< "$(center 'Dummy Test')"; echo "dummy at $dx $dy"
-adb shell input swipe $dx $dy $dx $dy 900; sleep 1.5; dump; shot 75_folder_menu
+adb shell input tap 180 1260; sleep 2; shot 74_folder; dumpr; cp rec/s.xml rec/folder.xml 2>/dev/null
+read dx dy <<< "$(pos 'Dummy Test')"; echo "dummy at $dx $dy"
+[ -n "$dx" ] && adb shell input swipe $dx $dy $dx $dy 900; sleep 1.5; shot 75_folder_menu; dumpr
 grep -q 'text="Uninstall"' rec/s.xml && echo "FOLDER MENU: has Uninstall" || echo "FOLDER MENU: NO Uninstall"
-read ux uy <<< "$(center Uninstall)"; adb shell input tap $ux $uy; sleep 3; dump; shot 76_uninstall_asked
+read ux uy <<< "$(pos Uninstall)"; [ -n "$ux" ] && adb shell input tap $ux $uy; sleep 3; shot 76_uninstall_asked; dumpr
 grep -io 'text="[^"]*uninstall[^"]*"' rec/s.xml | head -3
-read ox oy <<< "$(center OK)"; [ -n "$ox" ] && adb shell input tap $ox $oy; sleep 5
+read ox oy <<< "$(pos OK)"; [ -n "$ox" ] && adb shell input tap $ox $oy; sleep 5
 adb shell pm list packages | grep -q com.velthon.dummy && echo "UNINSTALL: still installed" || echo "UNINSTALL: removed (good)"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 } > rec/move_uninstall.txt 2>&1
