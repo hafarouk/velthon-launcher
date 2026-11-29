@@ -178,6 +178,14 @@ public class Launcher extends Activity {
         });
         scene.setOnDragListener(dragListener);
         U.prefs(this).registerOnSharedPreferenceChangeListener(homeChanged);
+        // v3.77: left to right now opens the Coptic calendar and appointments, right to left the second page;
+        // people who kept the old pair get the new one once (a choice of their own is left alone)
+        if (!U.prefs(this).getBoolean("swipe_v377", false)) {
+            android.content.SharedPreferences sp = U.prefs(this); android.content.SharedPreferences.Editor ed = sp.edit();
+            if ("church".equals(sp.getString("swipe_left", "church")) && "page".equals(sp.getString("swipe_right", "page")))
+                ed.putString("swipe_left", "page").putString("swipe_right", "church");
+            ed.putBoolean("swipe_v377", true).apply();
+        }
         try {
             ArrayList<App> cached = HomeCache.load(this);
             if (!cached.isEmpty()) {
@@ -959,7 +967,7 @@ public class Launcher extends Activity {
     }
     private String lastDir = "right";
     static String defaultSwipe(String dir) {
-        switch (dir) { case "up": return "search"; case "down": return "quick"; case "left": return "church"; default: return "page"; }
+        switch (dir) { case "up": return "search"; case "down": return "quick"; case "right": return "church"; default: return "page"; }
     }
     private void gesture(String what) {
         try { getWindow().getDecorView().performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); } catch (Throwable ignored) { }
@@ -2224,34 +2232,73 @@ public class Launcher extends Activity {
             hl.topMargin = dp(96); hl.leftMargin = hl.rightMargin = dp(20);
             scene.addView(moveHint, hl);
         }
-        moveHint.setText(L.t("Tap where to put ") + d.app.label + "\n" + L.t("Back to cancel"));
+        moveHint.setText(L.t("Drag ") + d.app.label + L.t(" to any free spot, or tap one") + "\n" + L.t("Hold at the edge for the other page · Back to cancel"));
+        desk.showSpots(true); showDropBar(d);
         moveHint.setVisibility(View.VISIBLE); moveHint.bringToFront();
         if (d.view != null && d.view.getWindowToken() != null && !d.from.equals("drawer") && !d.from.startsWith("hfolder:")) d.view.setAlpha(.35f);
     }
     private void endMove() {
         if (moving != null && moving.view != null) moving.view.setAlpha(1f);
-        moving = null;
+        moving = null; hideGhost();
         if (moveHint != null) moveHint.setVisibility(View.GONE);
-        desk.highlight(-1);
+        desk.highlight(-1); desk.showSpots(false); hideDropBar();
     }
-    /** While moving: a tap places the app; swipes still turn pages. */
+    /** While moving (only after "Move" was chosen): drag the app anywhere, or tap a spot. Holding it at the left or
+     *  right edge turns to the other home page. Free spots are outlined. */
+    private ImageView ghost; private boolean ghostOn; private long edgeAt; private int edgeSide;
+    private final Runnable edgeFlip = new Runnable() { @Override public void run() {
+        if (moving == null || !ghostOn || edgeSide == 0) return;
+        setPage(page == 0 ? 1 : 0, edgeSide); lastDir = edgeSide > 0 ? "left" : "right";
+        desk.showSpots(true);
+        edgeAt = 0; edgeSide = 0;
+    } };
     private boolean moveTouch(MotionEvent e) {
         if (moving == null) return false;
         int[] s = new int[2]; scene.getLocationInWindow(s);
         float x = e.getX() - s[0], y = e.getY() - s[1];
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: mx0 = e.getX(); my0 = e.getY(); desk.highlight(deskCellAt(x, y)); return false;
-            case MotionEvent.ACTION_UP:
-                if (Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(14)) { desk.highlight(-1); return false; }
-                MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL);
-                super.dispatchTouchEvent(c); c.recycle();          // the icon under the finger is not opened
-                DragItem d = moving; endMove();
-                if (over(dockBar, x, y) || deskCellAt(x, y) >= 0) drop(d, x, y);
-                else Toast.makeText(this, L.t("Not moved"), Toast.LENGTH_SHORT).show();
+            case MotionEvent.ACTION_DOWN:
+                mx0 = e.getX(); my0 = e.getY(); ghostOn = false; desk.highlight(deskCellAt(x, y));
+                MotionEvent c0 = MotionEvent.obtain(e); c0.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(e); super.dispatchTouchEvent(c0); c0.recycle();   // nothing under the finger opens
                 return true;
+            case MotionEvent.ACTION_MOVE:
+                if (!ghostOn && Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(10)) showGhost();
+                if (ghostOn) {
+                    ghost.setX(x - ghost.getWidth() / 2f); ghost.setY(y - ghost.getHeight() * .75f);
+                    desk.highlight(deskCellAt(x, y));
+                    int side = x < dp(24) ? -1 : x > scene.getWidth() - dp(24) ? 1 : 0;
+                    if (side != edgeSide) { edgeSide = side; ui.removeCallbacks(edgeFlip); if (side != 0) ui.postDelayed(edgeFlip, 550); }
+                }
+                return true;
+            case MotionEvent.ACTION_CANCEL: hideGhost(); desk.highlight(-1); return true;
+            case MotionEvent.ACTION_UP: {
+                ui.removeCallbacks(edgeFlip); edgeSide = 0;
+                boolean dragged = ghostOn; hideGhost();
+                if (!dragged && Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(14)) { desk.highlight(-1); return true; }
+                DragItem d = moving;
+                if (over(dockBar, x, y) || deskCellAt(x, y) >= 0 || over(dropBar, x, y)) { endMove(); drop(d, x, y); }
+                else if (dragged) { desk.highlight(-1); Toast.makeText(this, L.t("Not moved"), Toast.LENGTH_SHORT).show(); }
+                else { desk.highlight(-1); }   // a tap on a place that cannot hold it: keep moving
+                return true;
+            }
         }
-        return false;
+        return true;
     }
+    private void showGhost() {
+        if (moving == null) return;
+        if (ghost == null) {
+            ghost = new ImageView(this);
+            ghost.setScaleX(1.15f); ghost.setScaleY(1.15f);
+            if (Build.VERSION.SDK_INT >= 21) ghost.setElevation(dp(10));
+            scene.addView(ghost, new FrameLayout.LayoutParams(dp(64), dp(64)));
+        }
+        ghost.setImageDrawable(moving.app.icon);
+        ghost.setAlpha(.92f); ghost.setVisibility(View.VISIBLE); ghost.bringToFront();
+        ghostOn = true;
+        try { scene.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); } catch (Throwable ignored) { }
+    }
+    private void hideGhost() { ghostOn = false; ui.removeCallbacks(edgeFlip); if (ghost != null) ghost.setVisibility(View.GONE); }
 
     private void startDrag(View v, App a, String from, int index) {
         DragItem d = new DragItem();

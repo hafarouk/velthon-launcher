@@ -89,11 +89,20 @@ adb shell input swipe 539 1260 539 1260 900; sleep 1.5; shot 71_hold_menu; dumpr
 grep -q 'text="Move"' rec/s.xml && echo "MENU: has Move" || echo "MENU: NO Move"
 grep -q 'text="Uninstall"' rec/s.xml && echo "MENU: has Uninstall" || echo "MENU: NO Uninstall"
 read mx my <<< "$(pos Move)"; [ -n "$mx" ] && adb shell input tap $mx $my; sleep 1.5; shot 72_move_hint
-adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 72b_page2; adb shell input tap 540 1150; sleep 2; shot 73_moved_to_page2
+# drag it (only possible after Move): to the right edge, hold there to turn the page, then let go on page 2
+adb shell input motionevent DOWN 539 1260; for X in 640 760 880 1000 1070; do adb shell input motionevent MOVE $X 1255; done
+shot 72a_dragging; sleep 1.4; shot 72b_flipped
+for Y in 1240 1200 1160; do adb shell input motionevent MOVE 540 $Y; done; adb shell input motionevent UP 540 1150; sleep 2; shot 73_moved_to_page2
 adb shell cat $F | grep -o 'name="desk[^"]*">[^<]*' > rec/desk_after_move.txt; cat rec/desk_after_move.txt
 grep 'desk_p2' rec/desk_after_move.txt | grep -q deskclock && echo "MOVE: Clock now on page 2" || echo "MOVE: Clock NOT on page 2"
 grep 'name="desk">' rec/desk_after_move.txt | grep -q deskclock && echo "MOVE: Clock STILL on page 1" || echo "MOVE: Clock left page 1"
-adb shell input swipe 900 1300 200 1310 250; sleep 3
+# swipes: on page 2 any side swipe goes home; on the main page right-to-left = page 2, left-to-right = Coptic calendar
+adb shell input swipe 200 1300 900 1310 250; sleep 2; shot 77a_back_main
+adb shell input swipe 900 1300 200 1310 250; sleep 2; shot 77b_rtl_page2
+adb shell input swipe 900 1300 200 1310 250; sleep 2
+adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 77c_ltr_church
+adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q ChurchActivity && echo "SWIPE L->R: Coptic calendar (good)" || echo "SWIPE L->R: NOT the calendar"
+adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input tap 180 1260; sleep 2; shot 74_folder; dumpr; cp rec/s.xml rec/folder.xml 2>/dev/null
 read dx dy <<< "$(pos 'Dummy Test')"; echo "dummy at $dx $dy"
 [ -n "$dx" ] && adb shell input swipe $dx $dy $dx $dy 900; sleep 1.5; shot 75_folder_menu; dumpr
@@ -106,10 +115,10 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 } > rec/move_uninstall.txt 2>&1
 # v3.5: gestures, page 2, Coptic page, recent/VIP panel, app list, widget move, text size
 shot() { adb exec-out screencap -p > rec/$1.png; }
-adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 10_page2
+adb shell input swipe 900 1300 200 1310 250; sleep 3; shot 10_page2
 adb shell input swipe 900 1300 200 1310 250; sleep 3; shot 11_back_page1
 adb shell pm grant $P android.permission.READ_CALENDAR 2>/dev/null
-adb shell input swipe 900 1300 200 1310 250; sleep 9; shot 12_church
+adb shell input swipe 200 1300 900 1310 250; sleep 9; shot 12_church
 dump; cp rec/s.xml rec/church.xml
 adb shell input swipe 300 900 300 1400 300; sleep 2; shot 12b_church_scrolled
 # one page: the church day, then your next events, then the month with feasts and events

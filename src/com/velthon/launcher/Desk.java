@@ -69,6 +69,16 @@ class Desk extends ViewGroup {
         return -1;
     }
     void highlight(int index) { if (index != highlight) { highlight = index; invalidate(); } }
+    /** v3.77: while an app is being moved, every free place is outlined so it is clear where it can go. */
+    private boolean spots;
+    private final Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG), spFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    void showSpots(boolean on) {
+        if (on == spots) return; spots = on;
+        sp.setStyle(Paint.Style.STROKE); sp.setStrokeWidth(U.dp(getContext(), 1.3f)); sp.setColor(0x99FFFFFF);
+        sp.setPathEffect(new android.graphics.DashPathEffect(new float[] {U.dp(getContext(), 6), U.dp(getContext(), 5)}, 0));
+        spFill.setColor(0x1FFFFFFF);
+        invalidate();
+    }
 
     @Override protected void onMeasure(int ws, int hs) {
         int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs);
@@ -148,6 +158,17 @@ class Desk extends ViewGroup {
     }
 
     @Override protected void dispatchDraw(Canvas c) {
+        if (spots && cellW > 0) {
+            boolean[] taken = new boolean[free.size()];
+            for (int i = 0; i < getChildCount(); i++) { Cell q = cell(getChildAt(i)); if (q != null && !q.widget && q.index >= 0 && q.index < taken.length) taken[q.index] = true; }
+            float in = U.dp(getContext(), 10), rr = U.dp(getContext(), 16);
+            for (int k = 0; k < free.size(); k++) {
+                if (taken[k]) continue;
+                int row = free.get(k)[0], col = free.get(k)[1];
+                r.set(col * cellW + in, row * cellH + in, (col + 1) * cellW - in, (row + 1) * cellH - in);
+                c.drawRoundRect(r, rr, rr, spFill); c.drawRoundRect(r, rr, rr, sp);
+            }
+        }
         super.dispatchDraw(c);
         if (highlight >= 0 && cellW > 0) {
             if (highlight >= free.size()) return;

@@ -149,8 +149,8 @@ public class SettingsActivity extends Activity {
         section(Ico.HOME, L.t("Gestures"), L.t("Swipe anywhere on the home screen"),
                 choice(L.t("Swipe up"), "swipe_up", "search", gn, gv),
                 choice(L.t("Swipe down"), "swipe_down", "quick", gn, gv),
-                choice(L.t("Swipe left"), "swipe_left", "church", gn, gv),
-                choice(L.t("Swipe right"), "swipe_right", "page", gn, gv),
+                choice(L.t("Swipe left"), "swipe_left", "page", gn, gv),
+                choice(L.t("Swipe right"), "swipe_right", "church", gn, gv),
                 choice(L.t("Double tap"), "double_tap", "lock", new String[] {L.t("Lock the phone"), L.t("Screensaver"), L.t("All apps"), L.t("Nothing")}, new String[] {"lock", "saver", "apps", "none"}));
 
         boolean lockOn = p().getString("lock_saver", "on").equals("on");
