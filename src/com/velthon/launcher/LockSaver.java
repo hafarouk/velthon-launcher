@@ -225,6 +225,7 @@ public class LockSaver extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        U.orient(this);
         log(this, "window opened");
         showing = true;
         clearNote(this);

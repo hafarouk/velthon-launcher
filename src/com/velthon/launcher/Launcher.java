@@ -149,6 +149,7 @@ public class Launcher extends Activity {
     @Override protected void onCreate(Bundle b) {
         final long c0 = android.os.SystemClock.uptimeMillis();
         super.onCreate(b);
+        U.orient(this);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         w.setStatusBarColor(Color.TRANSPARENT);

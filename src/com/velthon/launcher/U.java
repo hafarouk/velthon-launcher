@@ -403,4 +403,10 @@ final class U {
                     android.widget.Toast.makeText(a, L.t("Choose \"Velthon double-tap lock\" and turn it on"), android.widget.Toast.LENGTH_LONG).show(); } })
                 .setNegativeButton(L.t("Not now"), null).show();
     }
+
+    /** v3.80: phones stay upright; tablets turn with the device (the screens are locked to portrait in the manifest). */
+    static boolean tablet(Context c) { return c.getResources().getConfiguration().smallestScreenWidthDp >= 600; }
+    static void orient(android.app.Activity a) {
+        if (tablet(a)) a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+    }
 }

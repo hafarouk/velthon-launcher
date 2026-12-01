@@ -329,6 +329,18 @@ adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.pl
 adb shell dumpsys notification --noredact | grep -o "Genesis [0-9–]*" | head -1 | sed 's/^/NOTIF plan: /'
 adb shell dumpsys alarm | grep -c "REMIND" | sed 's/^/ALARMS set: /'
 adb shell cmd statusbar expand-notifications; sleep 2; shot 85_notifications; adb shell cmd statusbar collapse
+# tablets turn: the emulator becomes a tablet-sized screen, upright then sideways
+adb shell settings put system accelerometer_rotation 0
+adb shell wm size 1600x2560; adb shell wm density 320; sleep 3
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 6; shot 90_tablet_portrait
+adb shell settings put system user_rotation 1; sleep 6; shot 91_tablet_landscape_home
+adb shell dumpsys window | grep -m1 -o "mCurrentRotation=[^ ]*\|rotation=[0-9]" | head -1 | sed 's/^/TABLET: /'
+adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 4; shot 92_tablet_landscape_settings
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -n $P/.ChurchActivity >/dev/null; sleep 6; shot 93_tablet_landscape_church
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell settings put system user_rotation 0; adb shell wm size reset; adb shell wm density reset; sleep 4
+adb shell pidof $P >/dev/null && echo "TABLET: launcher still running" || echo "TABLET: LAUNCHER DIED"
 } > rec/v380.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
