@@ -249,6 +249,7 @@ public class Launcher extends Activity {
     /** dir: +1 = the new page comes in from the right, -1 from the left. */
     private void setPage(int p, final int dir) {
         if (p == page) return;
+        android.util.Log.i("velthon-move", "page " + page + " -> " + p, moving != null ? new Throwable("while moving") : null);
         page = p;
         if (p == 1) { for (View v : infoViews()) if (v != null) v.setVisibility(View.GONE); }
         else { clockV.setVisibility(View.VISIBLE); card.setVisibility(View.VISIBLE); wxPill.setVisibility(View.VISIBLE); nextLine.setVisibility(countdownOn() ? View.VISIBLE : View.GONE); showWeather(); showAlarm(); }
@@ -2272,12 +2273,14 @@ public class Launcher extends Activity {
     }
     /** While moving (only after "Move" was chosen): drag the app anywhere, or tap a spot. Holding it at the left or
      *  right edge turns to the other home page. Free spots are outlined. */
-    private ImageView ghost; private boolean ghostOn; private long edgeAt; private int edgeSide;
+    private ImageView ghost; private boolean ghostOn, edgeUsed; private long edgeAt; private int edgeSide;
     private final Runnable edgeFlip = new Runnable() { @Override public void run() {
-        if (moving == null || !ghostOn || edgeSide == 0) return;
-        setPage(page == 0 ? 1 : 0, edgeSide); lastDir = edgeSide > 0 ? "left" : "right";
+        if (moving == null || !ghostOn || edgeSide == 0 || edgeUsed) return;
+        int to = page == 0 ? 1 : 0;
+        android.util.Log.i("velthon-move", "edge flip to page " + to);
+        setPage(to, edgeSide); lastDir = edgeSide > 0 ? "left" : "right";
         desk.showSpots(true);
-        edgeAt = 0; edgeSide = 0;
+        edgeUsed = true;      // one turn per visit to the edge: the finger has to leave it first
     } };
     private boolean moveTouch(MotionEvent e) {
         if (moving == null) return false;
@@ -2295,7 +2298,8 @@ public class Launcher extends Activity {
                     ghost.setX(x - ghost.getWidth() / 2f); ghost.setY(y - ghost.getHeight() * .75f);
                     desk.highlight(deskCellAt(x, y));
                     int side = x < dp(24) ? -1 : x > scene.getWidth() - dp(24) ? 1 : 0;
-                    if (side != edgeSide) { edgeSide = side; ui.removeCallbacks(edgeFlip); if (side != 0) ui.postDelayed(edgeFlip, 550); }
+                    if (side == 0) edgeUsed = false;
+                    if (side != edgeSide) { edgeSide = side; ui.removeCallbacks(edgeFlip); if (side != 0 && !edgeUsed) ui.postDelayed(edgeFlip, 550); }
                 }
                 return true;
             case MotionEvent.ACTION_CANCEL: hideGhost(); desk.highlight(-1); return true;
@@ -2304,6 +2308,7 @@ public class Launcher extends Activity {
                 boolean dragged = ghostOn; hideGhost();
                 if (!dragged && Math.hypot(e.getRawX() - mx0, e.getRawY() - my0) > dp(14)) { desk.highlight(-1); return true; }
                 DragItem d = moving;
+                android.util.Log.i("velthon-move", "let go at " + (int) x + "," + (int) y + " page " + page + " cell " + deskCellAt(x, y));
                 if (over(dockBar, x, y) || deskCellAt(x, y) >= 0 || over(dropBar, x, y)) {
                     if (d.dlg != null) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
                     endMove(); drop(d, x, y); }

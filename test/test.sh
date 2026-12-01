@@ -104,9 +104,11 @@ adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 77c_ltr_church
 adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q ChurchActivity && echo "SWIPE L->R: Coptic calendar (good)" || echo "SWIPE L->R: NOT the calendar"
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # v3.78: hold Settings and slide (no menu choice): it follows the finger; to the edge, then onto page 2
+adb logcat -c
 adb shell input motionevent DOWN 898 1260; sleep 1.2; shot 78a_hold
 for X in 940 990 1040 1075; do adb shell input motionevent MOVE $X 1255; done; shot 78b_slide; sleep 1.4
 for Y in 1240 1200 1050; do adb shell input motionevent MOVE 300 $Y; done; adb shell input motionevent UP 300 1050; sleep 2; shot 78c_dropped
+adb logcat -d -s velthon-move:I AndroidRuntime:E | head -40
 adb shell cat $F | grep -o 'name="desk_p2">[^<]*' | grep -q settings && echo "HOLD-SLIDE: Settings now on page 2 (good)" || echo "HOLD-SLIDE: Settings NOT on page 2"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 # v3.78: the + tile in a folder adds apps
