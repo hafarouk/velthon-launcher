@@ -32,12 +32,12 @@ final class WaterWash extends View {
         done = after;
         if (anim != null) anim.cancel();
         java.util.Random r = new java.util.Random();
-        drops = new float[34][];
+        drops = new float[48][];
         for (int i = 0; i < drops.length; i++)   // x, start (0..1 of the sweep), speed, length, width
             drops[i] = new float[] {r.nextFloat(), .15f + r.nextFloat() * .6f, .6f + r.nextFloat() * .9f, 18 + r.nextFloat() * 46, 1.4f + r.nextFloat() * 2.6f};
         setVisibility(VISIBLE); bringToFront();
         anim = ValueAnimator.ofFloat(0f, 1f);
-        anim.setDuration(3200);
+        anim.setDuration(4600);
         anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override public void onAnimationUpdate(ValueAnimator a) { t = (Float) a.getAnimatedValue(); invalidate(); } });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -50,10 +50,10 @@ final class WaterWash extends View {
         int w = getWidth(), h = getHeight();
         float d = getResources().getDisplayMetrics().density;
         // the front of the water: falls over the first 55% of the time
-        float sweep = Math.min(1f, t / .55f);
+        float sweep = Math.min(1f, t / .62f);
         float ease = 1f - (1f - sweep) * (1f - sweep);
         float front = -h * .1f + ease * h * 1.2f;
-        float fade = t < .55f ? 1f : Math.max(0f, 1f - (t - .55f) / .45f);   // then the sheet thins away
+        float fade = t < .62f ? 1f : Math.max(0f, 1f - (t - .62f) / .38f);   // then the sheet thins away
         float ph = t * 26f;
         p.reset();
         p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(w, front);
@@ -65,11 +65,18 @@ final class WaterWash extends View {
         }
         p.close();
         sheet.setShader(new LinearGradient(0, Math.max(0, front - h * .55f), 0, front,
-                new int[] {Color(0x00), Color((int) (0x2E * fade)), Color((int) (0x58 * fade))}, new float[] {0f, .6f, 1f}, Shader.TileMode.CLAMP));
+                new int[] {Color((int) (0x30 * fade)), Color((int) (0x5C * fade)), Color((int) (0x96 * fade))}, new float[] {0f, .6f, 1f}, Shader.TileMode.CLAMP));
         c.drawPath(p, sheet);
+        // light running down inside the water: a few soft bright bands, as through real flowing water
+        for (int i = 0; i < 5; i++) {
+            float bx = w * (.12f + i * .19f) + (float) Math.sin(ph * .5 + i) * 18 * d;
+            float bw = (10 + i % 3 * 8) * d;
+            shine.setShader(new LinearGradient(bx - bw, 0, bx + bw, 0, new int[] {0x00FFFFFF, 0x00FFFFFF | ((int) (0x2C * fade) << 24), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            c.drawRect(bx - bw, Math.max(0, front - h * .7f), bx + bw, front, shine);
+        }
         // light along the front
         if (sweep < 1f) {
-            edge.setStrokeWidth(3.2f * d); edge.setColor(0x00FFFFFF | ((int) (0xB0 * fade) << 24));
+            edge.setStrokeWidth(4f * d); edge.setColor(0x00FFFFFF | ((int) (0xE6 * fade) << 24));
             float px = 0, py = 0;
             for (int i = 0; i <= steps; i++) {
                 float x = w * i / (float) steps;
@@ -77,8 +84,8 @@ final class WaterWash extends View {
                 if (i > 0) c.drawLine(px, py, x, y, edge);
                 px = x; py = y;
             }
-            shine.setShader(new LinearGradient(0, front - 26 * d, 0, front, 0x00FFFFFF, 0x30FFFFFF, Shader.TileMode.CLAMP));
-            c.drawRect(0, front - 26 * d, w, front, shine);
+            shine.setShader(new LinearGradient(0, front - 40 * d, 0, front, 0x00FFFFFF, 0x55FFFFFF, Shader.TileMode.CLAMP));
+            c.drawRect(0, front - 40 * d, w, front, shine);
         }
         // drops running down behind the front
         for (float[] r : drops) {

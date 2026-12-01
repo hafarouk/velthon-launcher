@@ -428,6 +428,7 @@ final class L {
         {"What Velthon keeps, and where", "ما يحفظه فيلثون وأين", "Ce que Velthon garde, et où", "Qué guarda Velthon y dónde", "Was Velthon speichert und wo", "O que o Velthon guarda e onde"},
         {"When", "متى", "Quand", "Cuándo", "Wann", "Quando"},
         {"done", "مكتمل", "terminé", "hecho", "erledigt", "concluído"},
+        {"Nothing this week", "لا شيء هذا الأسبوع", "Rien cette semaine", "Nada esta semana", "Nichts diese Woche", "Nada esta semana"},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},

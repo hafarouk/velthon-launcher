@@ -31,6 +31,7 @@ class Scene extends FrameLayout {
     private int focusY = -1;
     private Bitmap sill;
     private final Matrix sillM = new Matrix();
+    private boolean wide;
     private final Paint sillPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     /** Puts the sky's sun behind this point (y on screen). */
     void setFocus(int y) {
@@ -94,6 +95,7 @@ class Scene extends FrameLayout {
                         : (h - picture.getHeight() * k) / 2f);
             }
         }
+        wide = w > h * 1.1f;      // v3.80: a tablet held sideways: the sky fills the screen, no window ledge
         if (sill != null) {
             float ks = w * 1.03f / sill.getWidth();
             sillM.setScale(ks, ks);
@@ -231,7 +233,7 @@ class Scene extends FrameLayout {
             float sx = w / 2f + tiltX, sy = (focusY > 0 ? focusY : h * .4f) + tiltY;
             fx.draw(c, sx, sy, tiltX / Math.max(1f, 26 * getResources().getDisplayMetrics().density));
         }
-        if (sill != null && sky) {      // the window sill with the Bible and the mug
+        if (sill != null && sky && !wide) {      // the window sill with the Bible and the mug
             c.save(); c.translate(tiltX * .3f, tiltY * .12f); c.drawBitmap(sill, sillM, sillPaint); c.restore();
         }
         if (branch != null && leavesOn && !U.isSky(getContext())) c.drawBitmap(branch, branchM, branchPaint);

@@ -322,7 +322,9 @@ PY
 adb push rec/p80_new.xml /data/local/tmp/v.xml >/dev/null; adb shell "cat /data/local/tmp/v.xml > $F"
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 8; shot 83_simple_mode
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
-adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 1.2; shot 84_wash_a; sleep .6; shot 84_wash_b; sleep .8; shot 84_wash_c
+(adb shell screenrecord --time-limit 7 --bit-rate 4000000 /sdcard/wash.mp4 &) ; sleep 1
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 8
+adb pull /sdcard/wash.mp4 rec/wash.mp4 >/dev/null 2>&1; ls -la rec/wash.mp4
 adb shell dumpsys notification --noredact | grep -A2 "velthon_reminders" | head -6 > rec/notif.txt
 adb shell dumpsys notification --noredact | grep -c "Time for a glass of water" | sed 's/^/NOTIF water: /'
 adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.plan --es kind plan >/dev/null; sleep 1

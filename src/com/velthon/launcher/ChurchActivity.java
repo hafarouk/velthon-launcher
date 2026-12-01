@@ -153,12 +153,16 @@ public class ChurchActivity extends Activity {
         card.addView(head);
         SimpleDateFormat wd = new SimpleDateFormat("EEE", dloc);
         Calendar d = (Calendar) first.clone();
+        int shownDays = 0;
         for (int k = 0; k < 7; k++, d.add(Calendar.DAY_OF_MONTH, 1)) {
             boolean isToday = d.get(Calendar.YEAR) == today.get(Calendar.YEAR) && d.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR);
             String mk = d.get(Calendar.YEAR) + "-" + d.get(Calendar.MONTH);
             if (!byMonth.containsKey(mk)) byMonth.put(mk, Events.month(this, d.get(Calendar.YEAR), d.get(Calendar.MONTH)));
             java.util.ArrayList<String[]> ev = byMonth.get(mk).get(d.get(Calendar.DAY_OF_MONTH));
             Church.Feast f = Church.feastOf(this, d);
+            // v3.80: only the days that have something on them
+            if (f == null && (ev == null || ev.isEmpty()) && Holidays.on(this, d).isEmpty()) continue;
+            if (shownDays++ > 0) { View sep = new View(this); sep.setBackgroundColor(0x14FFFFFF); card.addView(sep, new LinearLayout.LayoutParams(-1, 1)); }
 
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -186,10 +190,13 @@ public class ChurchActivity extends Activity {
                 et.setText(e[0] + (e[1] == null || e[1].isEmpty() ? "" : "   ·   " + e[1]));
                 what.addView(et);
             }
-            if (what.getChildCount() == 0) { TextView no = text(14, 0x55FFFFFF, U.sans(this)); no.setText("—"); what.addView(no); }
             row.addView(what, new LinearLayout.LayoutParams(0, -2, 1f));
             card.addView(row);
-            if (k < 6) { View sep = new View(this); sep.setBackgroundColor(0x14FFFFFF); card.addView(sep, new LinearLayout.LayoutParams(-1, 1)); }
+        }
+        if (shownDays == 0) {
+            TextView no = text(14, 0x99FFFFFF, U.sans(this));
+            no.setText(t("Nothing this week")); no.setPadding(0, dp(10), 0, dp(10));
+            card.addView(no);
         }
         if (!Events.allowed(this)) {
             TextView et = text(13, 0xB3FFFFFF, U.sans(this));
@@ -385,7 +392,7 @@ public class ChurchActivity extends Activity {
         foot.setGravity(Gravity.CENTER_HORIZONTAL);
         foot.setPadding(dp(16), dp(14), dp(16), dp(8));
         foot.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[] {0xF2060A18, 0xCC060A18, 0x00060A18}));
+                new int[] {0xFF060A18, 0xFA060A18, 0xE6060A18}));
         footSrc = text(9.5f, 0x8CFFFFFF, U.sans(this));
         footSrc.setGravity(Gravity.CENTER);
         foot.addView(footSrc);
