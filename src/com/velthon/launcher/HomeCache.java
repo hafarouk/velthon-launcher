@@ -35,10 +35,18 @@ final class HomeCache {
                 if (cn == null) continue;
                 Bitmap b = BitmapFactory.decodeFile(new File(dir(c), name(f[0])).getPath());
                 if (b == null) continue;
+                // v3.78: an icon made of two layers is rebuilt from them, so the chosen shape and style apply at once
+                Drawable icon = new BitmapDrawable(c.getResources(), b);
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    Bitmap bg = BitmapFactory.decodeFile(new File(dir(c), "bg_" + name(f[0])).getPath());
+                    Bitmap fg = BitmapFactory.decodeFile(new File(dir(c), "fg_" + name(f[0])).getPath());
+                    if (bg != null && fg != null)
+                        icon = new android.graphics.drawable.AdaptiveIconDrawable(new BitmapDrawable(c.getResources(), bg), new BitmapDrawable(c.getResources(), fg));
+                }
                 Launcher.App a = new Launcher.App();
                 a.key = f[0]; a.label = f[1]; a.cat = f[2]; a.group = f[3];
                 a.cn = cn; a.user = Process.myUserHandle(); a.mine = true;
-                a.icon = new BitmapDrawable(c.getResources(), b);
+                a.icon = icon;
                 out.add(a);
             }
         } catch (Throwable ignored) { }
@@ -55,6 +63,15 @@ final class HomeCache {
             for (Launcher.App a : apps) {
                 if (a == null || a.key == null || a.cn == null || a.icon == null || a.verses || a.items != null) continue;
                 File png = new File(d, name(a.key)); keep.add(png.getName());
+                if (android.os.Build.VERSION.SDK_INT >= 26 && a.icon instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+                    keep.add("bg_" + png.getName()); keep.add("fg_" + png.getName());
+                    File bgf = new File(d, "bg_" + png.getName()), fgf = new File(d, "fg_" + png.getName());
+                    if (!bgf.exists() || !fgf.exists()) {
+                        android.graphics.drawable.AdaptiveIconDrawable ad = (android.graphics.drawable.AdaptiveIconDrawable) a.icon;
+                        int lp = Math.round(px * 1.5f);   // a layer is 108 units for a 72-unit icon
+                        layer(ad.getBackground(), lp, bgf); layer(ad.getForeground(), lp, fgf);
+                    }
+                }
                 if (!png.exists()) {
                     Drawable s = a.icon.getConstantState() != null ? a.icon.getConstantState().newDrawable(c.getResources()).mutate() : a.icon;
                     Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
@@ -72,6 +89,16 @@ final class HomeCache {
             File[] all = d.listFiles();
             if (all != null) for (File f : all) if (f.getName().endsWith(".png") && !keep.contains(f.getName())) f.delete();
         } catch (Throwable ignored) { }
+    }
+    private static void layer(Drawable l, int px, File out) throws java.io.IOException {
+        Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        if (l != null) {
+            Drawable s = l.getConstantState() != null ? l.getConstantState().newDrawable().mutate() : l;
+            s.setBounds(0, 0, px, px); s.draw(new Canvas(b));
+        }
+        File tmp = new File(out.getPath() + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        tmp.renameTo(out);
     }
     /** Icons change when an app updates or the icon style changes: start the copy afresh. */
     static void forget(Context c) {

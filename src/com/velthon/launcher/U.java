@@ -101,7 +101,8 @@ final class U {
             lastSky = path;
             return bitmap(c, path);
         }
-        if (b.equals("candle") || b.equals("mist") || b.equals("night")) return bitmap(c, "bg/" + b + ".jpg");
+        if (java.util.Arrays.asList("candle", "mist", "night", "desert", "ocean", "lake", "fields", "aurora", "olive").contains(b))
+            return bitmap(c, "bg/" + b + ".jpg");
         return bitmap(c, "scene.jpg");
     }
     static boolean cornerLeaves(Context c) { return false; }   // leaves were retired: the window stays clear

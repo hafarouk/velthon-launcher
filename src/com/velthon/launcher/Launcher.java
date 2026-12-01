@@ -55,6 +55,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridView;
@@ -163,10 +164,15 @@ public class Launcher extends Activity {
         widgetHost = new Widgets.Host(this, Widgets.HOST);
 
         scene = new Scene(this);
+        android.util.Log.i("velthon-perf", "create Scene " + (android.os.SystemClock.uptimeMillis() - c0));
         buildHome();
+        android.util.Log.i("velthon-perf", "create buildHome " + (android.os.SystemClock.uptimeMillis() - c0));
         buildDropBar();
+        android.util.Log.i("velthon-perf", "create buildDropBar " + (android.os.SystemClock.uptimeMillis() - c0));
         buildDrawer();
+        android.util.Log.i("velthon-perf", "create buildDrawer " + (android.os.SystemClock.uptimeMillis() - c0));
         setContentView(scene);
+        android.util.Log.i("velthon-perf", "create setContentView " + (android.os.SystemClock.uptimeMillis() - c0));
         scene.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
                 home.setPadding(0, in.getSystemWindowInsetTop(), 0, in.getSystemWindowInsetBottom());
@@ -186,6 +192,7 @@ public class Launcher extends Activity {
                 ed.putString("swipe_left", "page").putString("swipe_right", "church");
             ed.putBoolean("swipe_v377", true).apply();
         }
+        if (!U.prefs(this).getBoolean("homecopy_v378", false)) { HomeCache.forget(this); U.prefs(this).edit().putBoolean("homecopy_v378", true).apply(); }
         try {
             ArrayList<App> cached = HomeCache.load(this);
             if (!cached.isEmpty()) {
@@ -195,6 +202,7 @@ public class Launcher extends Activity {
             }
         } catch (Throwable ignored) { }
         loadApps();
+        android.util.Log.i("velthon-perf", "create loadApps " + (android.os.SystemClock.uptimeMillis() - c0));
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED); f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
@@ -486,6 +494,7 @@ public class Launcher extends Activity {
         else { ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120); }   // the names still follow the sky's colours
         pt("showDesk+Dock");
         Weather.refresh(this, false, wxDone);
+        ui.removeCallbacks(wxTick); ui.postDelayed(wxTick, Weather.EVERY + 1000);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
         pt("scheduleHour");
@@ -514,6 +523,12 @@ public class Launcher extends Activity {
         if (!Weather.has(Launcher.this)) { ui.removeCallbacks(wxRetry); ui.postDelayed(wxRetry, 3 * 60 * 1000L + 2000); }
     } };
     private final Runnable wxRetry = new Runnable() { @Override public void run() { Weather.refresh(Launcher.this, false, wxDone); } };
+    // v3.78: while the home screen is showing, the weather is fetched again every 5 minutes
+    private final Runnable wxTick = new Runnable() { @Override public void run() {
+        if (!visible) return;
+        Weather.refresh(Launcher.this, false, wxDone);
+        ui.postDelayed(this, Weather.EVERY + 1000);
+    } };
 
     /** Battery: the moving sky, the weather particles and the tilt sensor run for a minute after the home screen is
      *  shown or touched, then rest (a still picture) until the next touch. */
@@ -534,6 +549,7 @@ public class Launcher extends Activity {
 
     @Override protected void onPause() {
         visible = false;
+        ui.removeCallbacks(wxTick);
         ui.removeCallbacks(rest); resting = true;
         if (wxFloat != null && wxFloat.isRunning()) wxFloat.pause();   // never animate out of sight
         ui.removeCallbacks(settleAll);
@@ -876,6 +892,8 @@ public class Launcher extends Activity {
     private float gx0, gy0; private long gt0; private boolean gDone, gTrack, gInList, gOnStrip;
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) awake();
+        lastRawX = e.getRawX(); lastRawY = e.getRawY();
+        if (holdTouch(e, false)) return true;
         if (moveTouch(e)) return true;
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             dragging = false;                                   // a finger coming down means no drag is going on
@@ -1631,10 +1649,11 @@ public class Launcher extends Activity {
             // an install or update sends several of these in a row: reload once, two seconds after the last
             ui.removeCallbacks(reload); ui.postDelayed(reload, 2000);
             HomeCache.forget(c);
+            Uri u = i.getData(); Shape.forget(u == null ? null : u.getSchemeSpecificPart());
         }
     };
     private final Runnable reload = new Runnable() { @Override public void run() { loadApps(); } };
-    private volatile boolean loading, loadAgain;
+    private volatile boolean loading, loadAgain, clearIcons;
 
     private void loadApps() {
         if (loading) { loadAgain = true; return; }
@@ -1670,13 +1689,15 @@ public class Launcher extends Activity {
                         if (a.icon == null) a.icon = c.getPackageManager().getDefaultActivityIcon();
                         try { a.cat = category(i); } catch (Throwable t) { a.cat = "other"; }
                         try { a.group = group(i, a.cat); } catch (Throwable t) { a.group = "Tools"; }
+                        String grp = U.prefs(c).getString("grp_" + a.key, null);   // v3.78: a group the user put it in
+                        if (grp != null && !grp.isEmpty()) a.group = grp;
                         list.add(a);
                       } catch (Throwable skipOne) { android.util.Log.w("Velthon", "app skipped: " + skipOne); }
                     }
                 }
             } catch (Throwable ignored) { }
             try { if (U.prefs(c).getBoolean("velthon_icons", false)) VIcons.apply(c, list); } catch (Throwable ignored) { }
-            try { Shape.clear(); } catch (Throwable ignored) { }
+            if (clearIcons) { clearIcons = false; try { Shape.clear(); } catch (Throwable ignored) { } }
             App v = new App();     // Velthon's own Verses
             v.label = "Verses"; v.cat = "faith"; v.group = "Faith"; v.verses = true; v.mine = true;
             v.cn = new ComponentName(c, VersesActivity.class); v.user = Process.myUserHandle(); v.key = "velthon:verses";
@@ -1912,7 +1933,7 @@ public class Launcher extends Activity {
             if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
                     || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
             homeDirty = true;
-            if (k.equals("velthon_icons") || k.equals("icon_style")) HomeCache.forget(Launcher.this);
+            if (k.equals("velthon_icons") || k.equals("icon_style")) { HomeCache.forget(Launcher.this); Shape.clear(); clearIcons = true; }
         }
     };
     private void saveHomeCopy() {
@@ -2211,6 +2232,7 @@ public class Launcher extends Activity {
         DragItem d = new DragItem();
         d.app = a; d.from = from; d.index = index; d.view = v; d.dlg = dlg; d.page = page;
         gTrack = false;                                          // a held finger is never a swipe gesture
+        pendHold = d; phx = lastRawX; phy = lastRawY;            // v3.78: keep holding and slide = drag it
         try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { }
         appMenu(d);
     }
@@ -2218,7 +2240,7 @@ public class Launcher extends Activity {
     // ---- moving by choice: "Move", then tap where it should go (a free spot, an app to make a folder, a folder, the dock)
     private DragItem moving; private TextView moveHint; private float mx0, my0;
     private void startMove(DragItem d) {
-        if (d.dlg != null) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
+        if (d.dlg != null && !holdDrag) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
         if (drawer.getVisibility() == View.VISIBLE) closeDrawerNow();
         d.moved = true; moving = d;
         if (moveHint == null) {
@@ -2254,16 +2276,16 @@ public class Launcher extends Activity {
     } };
     private boolean moveTouch(MotionEvent e) {
         if (moving == null) return false;
-        int[] s = new int[2]; scene.getLocationInWindow(s);
-        float x = e.getX() - s[0], y = e.getY() - s[1];
+        int[] s = new int[2]; scene.getLocationOnScreen(s);
+        float x = e.getRawX() - s[0], y = e.getRawY() - s[1];
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                mx0 = e.getX(); my0 = e.getY(); ghostOn = false; desk.highlight(deskCellAt(x, y));
+                mx0 = e.getRawX(); my0 = e.getRawY(); ghostOn = false; desk.highlight(deskCellAt(x, y));
                 MotionEvent c0 = MotionEvent.obtain(e); c0.setAction(MotionEvent.ACTION_CANCEL);
                 super.dispatchTouchEvent(e); super.dispatchTouchEvent(c0); c0.recycle();   // nothing under the finger opens
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (!ghostOn && Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(10)) showGhost();
+                if (!ghostOn && Math.hypot(e.getRawX() - mx0, e.getRawY() - my0) > dp(10)) showGhost();
                 if (ghostOn) {
                     ghost.setX(x - ghost.getWidth() / 2f); ghost.setY(y - ghost.getHeight() * .75f);
                     desk.highlight(deskCellAt(x, y));
@@ -2275,9 +2297,11 @@ public class Launcher extends Activity {
             case MotionEvent.ACTION_UP: {
                 ui.removeCallbacks(edgeFlip); edgeSide = 0;
                 boolean dragged = ghostOn; hideGhost();
-                if (!dragged && Math.hypot(e.getX() - mx0, e.getY() - my0) > dp(14)) { desk.highlight(-1); return true; }
+                if (!dragged && Math.hypot(e.getRawX() - mx0, e.getRawY() - my0) > dp(14)) { desk.highlight(-1); return true; }
                 DragItem d = moving;
-                if (over(dockBar, x, y) || deskCellAt(x, y) >= 0 || over(dropBar, x, y)) { endMove(); drop(d, x, y); }
+                if (over(dockBar, x, y) || deskCellAt(x, y) >= 0 || over(dropBar, x, y)) {
+                    if (d.dlg != null) try { d.dlg.dismiss(); } catch (Throwable ignored) { }
+                    endMove(); drop(d, x, y); }
                 else if (dragged) { desk.highlight(-1); Toast.makeText(this, L.t("Not moved"), Toast.LENGTH_SHORT).show(); }
                 else { desk.highlight(-1); }   // a tap on a place that cannot hold it: keep moving
                 return true;
@@ -2285,6 +2309,49 @@ public class Launcher extends Activity {
         }
         return true;
     }
+    // ---- v3.78: hold an app and slide your finger: the menu closes and the app follows the finger, from the
+    // home screen, the dock, the app list or a folder. A tap or a short touch never moves anything.
+    private DragItem pendHold; private float phx, phy, lastRawX, lastRawY; private boolean holdDrag; private PopupMenu openMenu;
+    boolean holdTouch(MotionEvent e, boolean fromFolder) {
+        if (fromFolder) { lastRawX = e.getRawX(); lastRawY = e.getRawY(); }
+        int act = e.getActionMasked();
+        if (pendHold != null) {
+            if (act == MotionEvent.ACTION_MOVE && Math.hypot(e.getRawX() - phx, e.getRawY() - phy) > dp(12)) {
+                DragItem d = pendHold; pendHold = null;
+                try { if (openMenu != null) openMenu.dismiss(); } catch (Throwable ignored) { }
+                holdDrag = true;
+                if (d.dlg != null && d.dlg.getWindow() != null) {      // the folder steps aside; its window keeps the finger
+                    d.dlg.getWindow().getDecorView().setAlpha(0f);
+                    d.dlg.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                }
+                holdItem = d; startMove(d);
+                mx0 = e.getRawX(); my0 = e.getRawY();
+                showGhost();
+                if (!fromFolder) { MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(c); c.recycle(); }
+                moveTouch(e);
+                return true;
+            }
+            if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) { pendHold = null; }   // the menu stays open
+            return false;
+        }
+        if (holdDrag && moving != null) {
+            boolean r = moveTouch(e);
+            if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) finishHoldDrag();
+            return r;
+        }
+        if (holdDrag && (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL)) { finishHoldDrag(); return true; }
+        if (holdDrag) return true;
+        return false;
+    }
+    private DragItem holdItem;
+    private void finishHoldDrag() {
+        holdDrag = false;
+        // a drag that ends where nothing can hold the app: moving simply stops
+        if (moving != null) endMove();
+        if (holdItem != null && holdItem.dlg != null) try { holdItem.dlg.dismiss(); } catch (Throwable ignored) { }
+        holdItem = null;
+    }
+
     private void showGhost() {
         if (moving == null) return;
         if (ghost == null) {
@@ -2504,6 +2571,7 @@ public class Launcher extends Activity {
         final App a = d.app;
         if (d.view == null || d.view.getWindowToken() == null) return;
         PopupMenu m = new PopupMenu(this, d.view);
+        openMenu = m;
         Menu menu = m.getMenu();
         final List<ShortcutInfo> shortcuts = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 25 && !a.verses) {
@@ -3525,6 +3593,117 @@ public class Launcher extends Activity {
     }
 
     /** A folder opens over the app list: its apps, which open or can be dragged out like any other. */
+    /** The "+" tile at the end of a folder. */
+    private View addTile() {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setPadding(0, dp(6), 0, dp(6));
+        TextView plus = text(30, 0xFFF2B640, U.sans(this));
+        plus.setText("+"); plus.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setColor(0x1FFFFFFF); gd.setCornerRadius(dp(16)); gd.setStroke(dp(1), 0x88F2B640);
+        plus.setBackground(gd);
+        t.addView(plus, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView n = text(11.5f, 0xD9FFFFFF, U.sans(this));
+        n.setText(L.t("Add apps")); n.setGravity(Gravity.CENTER); n.setPadding(0, dp(5), 0, 0);
+        t.addView(n);
+        t.setContentDescription(L.t("Add apps"));
+        return t;
+    }
+    /** Pick apps to add to a folder: your own folder, a type group, or VIP. Tap apps to tick them, then Add. */
+    private void pickForFolder(final App f) {
+        final java.util.HashSet<String> in = new java.util.HashSet<>();
+        for (App a : f.items) if (a.key != null) in.add(a.key);
+        final ArrayList<App> choices = new ArrayList<>();
+        for (App a : apps) if (a.key != null && !a.verses && a.items == null && !in.contains(a.key)) choices.add(a);
+        java.util.Collections.sort(choices, new java.util.Comparator<App>() {
+            @Override public int compare(App x, App y) { return x.label.compareToIgnoreCase(y.label); } });
+        final java.util.LinkedHashSet<String> picked = new java.util.LinkedHashSet<>();
+        final android.app.Dialog dlg = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(14), dp(16), dp(14), dp(12));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xF7181C24); bg.setCornerRadius(dp(26)); box.setBackground(bg);
+        final TextView title = text(18, Color.WHITE, U.sansBold(this));
+        title.setText(L.t("Add to ") + f.label); title.setGravity(Gravity.CENTER); title.setPadding(0, 0, 0, dp(10));
+        box.addView(title);
+        GridView g = new GridView(this);
+        g.setNumColumns(4); g.setVerticalSpacing(dp(6)); g.setSelector(android.R.color.transparent);
+        g.setAdapter(new BaseAdapter() {
+            @Override public int getCount() { return choices.size(); }
+            @Override public Object getItem(int i) { return choices.get(i); }
+            @Override public long getItemId(int i) { return i; }
+            @Override public View getView(int i, View v, ViewGroup parent) {
+                View t = tile(choices.get(i), true, 44);
+                boolean on = picked.contains(choices.get(i).key);
+                FrameLayout fr = new FrameLayout(Launcher.this);
+                fr.addView(t);
+                if (on) {
+                    TextView ck = text(13, 0xFF2A1C00, U.sansBold(Launcher.this));
+                    ck.setText("✓"); ck.setGravity(Gravity.CENTER);
+                    android.graphics.drawable.GradientDrawable cd = new android.graphics.drawable.GradientDrawable();
+                    cd.setShape(android.graphics.drawable.GradientDrawable.OVAL); cd.setColor(0xFFF2B640); ck.setBackground(cd);
+                    FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP | Gravity.END);
+                    cl.rightMargin = dp(8); fr.addView(ck, cl);
+                }
+                fr.setAlpha(on ? 1f : .9f);
+                return fr;
+            }
+        });
+        final Button add = new Button(this);
+        g.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
+                String k = choices.get(pos).key;
+                if (!picked.remove(k)) picked.add(k);
+                ((BaseAdapter) p.getAdapter()).notifyDataSetChanged();
+                add.setText(picked.isEmpty() ? L.t("Add") : L.t("Add") + " (" + picked.size() + ")");
+            } });
+        box.addView(g, new LinearLayout.LayoutParams(-1, Math.min(dp(92) * ((choices.size() + 3) / 4), (int) (getResources().getDisplayMetrics().heightPixels * .6f))));
+        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.END); row.setPadding(0, dp(10), 0, 0);
+        Button cancel = new Button(this);
+        for (Button b : new Button[] {cancel, add}) {
+            b.setAllCaps(false); b.setTextColor(b == add ? 0xFF2A1C00 : Color.WHITE); b.setTypeface(U.sansBold(this));
+            android.graphics.drawable.GradientDrawable bd = new android.graphics.drawable.GradientDrawable();
+            bd.setCornerRadius(dp(20)); bd.setColor(b == add ? 0xFFF2B640 : 0x33FFFFFF); b.setBackground(bd);
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, dp(42)); bl.leftMargin = dp(10);
+            b.setPadding(dp(20), 0, dp(20), 0);
+            row.addView(b, bl);
+        }
+        cancel.setText(L.t("Cancel")); add.setText(L.t("Add"));
+        cancel.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { dlg.dismiss(); } });
+        add.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            dlg.dismiss();
+            if (picked.isEmpty()) return;
+            if (f.key.startsWith("folder:")) {
+                String id = f.key.substring(7);
+                ArrayList<String> keys = folderKeys(id);
+                for (String k : picked) if (!keys.contains(k)) keys.add(k);
+                setFolder(id, f.label, keys);
+            } else if (f.key.equals("vip")) {
+                for (String k : picked) { App a = byKey.get(k); if (a != null) setVip(a, true); }
+            } else if (f.key.startsWith("group:")) {
+                String grp = f.key.substring(6);
+                android.content.SharedPreferences.Editor ed = U.prefs(Launcher.this).edit();
+                for (String k : picked) { ed.putString("grp_" + k, grp); App a = byKey.get(k); if (a != null) a.group = grp; }
+                ed.apply(); chromeSig = "";
+            }
+            Toast.makeText(Launcher.this, picked.size() + " " + L.t("added to ") + f.label, Toast.LENGTH_SHORT).show();
+            showDesk(); filter();
+            // open the folder again so the new apps are seen in it
+            App again = f.key.startsWith("folder:") ? homeFolder(f.key.substring(7)) : null;
+            if (again != null && again.items != null) openFolder(again);
+        } });
+        box.addView(row);
+        if (choices.isEmpty()) { title.setText(L.t("Every app is already in ") + f.label); }
+        dlg.setContentView(box);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dlg.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(28), ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dlg.show();
+    }
+
     private void openFolder(final App f) {
         final android.app.Dialog dlg = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
         LinearLayout box = new LinearLayout(this);
@@ -3572,24 +3751,35 @@ public class Launcher extends Activity {
         g.setNumColumns(cols);
         g.setVerticalSpacing(dp(8));
         g.setSelector(android.R.color.transparent);
+        // v3.78: the last tile is "+": pick more apps for this folder
         g.setAdapter(new BaseAdapter() {
-            @Override public int getCount() { return f.items.size(); }
-            @Override public Object getItem(int i) { return f.items.get(i); }
+            @Override public int getCount() { return f.items.size() + 1; }
+            @Override public Object getItem(int i) { return i < f.items.size() ? f.items.get(i) : null; }
             @Override public long getItemId(int i) { return i; }
-            @Override public View getView(int i, View v, ViewGroup parent) { return tile(f.items.get(i), true, 48); }
+            @Override public View getView(int i, View v, ViewGroup parent) { return i < f.items.size() ? tile(f.items.get(i), true, 48) : addTile(); }
         });
         g.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) { dlg.dismiss(); open(f.items.get(pos), v); }
+            @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
+                dlg.dismiss();
+                if (pos >= f.items.size()) { pickForFolder(f); return; }
+                open(f.items.get(pos), v); }
         });
         g.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override public boolean onItemLongClick(AdapterView<?> p, final View v, int pos, long id) {
+                if (pos >= f.items.size()) return false;
                 final App a = f.items.get(pos);
                 holdMenu(v, a, mine ? "hfolder:" + f.key.substring(7) : "drawer", -1, dlg);
                 return true; }
         });
-        int rows = (f.items.size() + cols - 1) / cols;
+        int rows = (f.items.size() + 1 + cols - 1) / cols;
         box.addView(g, new LinearLayout.LayoutParams(-1, Math.min(dp(96) * rows, dp(96) * 4)));
-        dlg.setContentView(box);
+        FrameLayout root = new FrameLayout(this) {   // a held app slid out of the folder follows the finger
+            @Override public boolean dispatchTouchEvent(MotionEvent ev) {
+                if (holdTouch(ev, true)) return true;
+                return super.dispatchTouchEvent(ev);
+            } };
+        root.addView(box);
+        dlg.setContentView(root);
         if (dlg.getWindow() != null) {
             dlg.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dlg.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(40), ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -3609,6 +3799,12 @@ public class Launcher extends Activity {
 
     private void openDrawer(boolean typing) {
         if (drawer.getVisibility() == View.VISIBLE) return;
+        final long od0 = android.os.SystemClock.uptimeMillis();
+        drawer.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                drawer.getViewTreeObserver().removeOnPreDrawListener(this);
+                android.util.Log.i("velthon-perf", "drawer first_frame " + (android.os.SystemClock.uptimeMillis() - od0));
+                return true; } });
         query.setText("");
         grid.setNumColumns(U.prefs(this).getInt("columns", 3));
         drawer.setVisibility(View.VISIBLE);

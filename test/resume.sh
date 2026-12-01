@@ -43,6 +43,11 @@ for i in 1 2 3 4; do adb shell am start -n com.android.settings/.Settings >/dev/
 echo "== with Chrome open in between (heavier app)"
 for i in 1 2 3; do adb shell am start -a android.intent.action.VIEW -d about:blank com.android.chrome >/dev/null 2>&1; sleep 6; adb logcat -c
   t=$(home); sleep 4; echo "chrome total_ms $t"; adb logcat -d -s velthon-perf | grep -o 'resume .*\|apps .*' | tr '\n' '|'; echo; done
+echo "== opening the app list (5 times)"
+for i in 1 2 3 4 5; do adb logcat -c; adb shell input swipe 540 1900 540 700 200; sleep 2; adb logcat -d -s velthon-perf | grep -o 'drawer .*' | tr '\n' '|'; echo; adb shell input keyevent KEYCODE_BACK; sleep 1.5; done
+echo "== start-up steps after Android closed it"
+adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3; adb shell am kill $P; adb logcat -c; home >/dev/null; sleep 5
+adb logcat -d -s velthon-perf | grep -o 'create .*\|home from.*\|apps .*\|resume first.*'
 echo "== warm screens right after Home"
 adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 3
 adb shell input keyevent KEYCODE_HOME; for k in 1 2 3 4 5 6; do adb exec-out screencap -p > rec/warm_$k.png; done

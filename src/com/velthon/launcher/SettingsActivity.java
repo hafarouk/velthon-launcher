@@ -477,8 +477,9 @@ public class SettingsActivity extends Activity {
     private void closeSheet() { layer.setVisibility(View.GONE); layer.removeAllViews(); }
 
     // ---------------------------------------------------------------- backgrounds: suggestions and the gallery
-    private static final String[] BG = {"weather", "window", "candle", "mist", "night", "custom"};
-    private static final String[] BG_NAMES = {L.t("Live weather sky"), L.t("Bible & coffee"), L.t("Candlelight"), L.t("Misty forest"), L.t("Starry night"), L.t("From gallery")};
+    private static final String[] BG = {"weather", "window", "candle", "mist", "night", "desert", "ocean", "lake", "fields", "aurora", "olive", "custom"};
+    private static final String[] BG_NAMES = {L.t("Live weather sky"), L.t("Bible & coffee"), L.t("Candlelight"), L.t("Misty forest"), L.t("Starry night"),
+            L.t("Desert dawn"), L.t("Ocean at dusk"), L.t("Mountain lake"), L.t("Golden fields"), L.t("Northern lights"), L.t("Olive hills"), L.t("From gallery")};
 
     private View backgrounds() {
         LinearLayout box = new LinearLayout(this);

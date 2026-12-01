@@ -22,10 +22,10 @@ import java.net.URLEncoder;
 import java.util.List;
 import java.util.Locale;
 
-/** Current weather from Open-Meteo, at most once an hour, on a short-lived thread (no background service). */
+/** Current weather from Open-Meteo, every 5 minutes while the home screen is on, on a short-lived thread (no background service). */
 final class Weather {
     private Weather() { }
-    static final long EVERY = 60 * 60 * 1000L;
+    static final long EVERY = 5 * 60 * 1000L;   // v3.78: every 5 minutes (was an hour)
     private static boolean busy;
 
     interface Done { void done(); }

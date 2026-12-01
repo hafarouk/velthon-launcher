@@ -16,6 +16,14 @@ final class Shape {
     private static final HashMap<String, Bitmap> CACHE = new HashMap<>();
 
     static void clear() { synchronized (CACHE) { CACHE.clear(); } }
+    /** v3.78: only one app's drawn icons are thrown away (it was installed or updated), not every icon. */
+    static void forget(String pkg) {
+        if (pkg == null) { clear(); return; }
+        synchronized (CACHE) {
+            java.util.Iterator<String> it = CACHE.keySet().iterator();
+            while (it.hasNext()) if (it.next().startsWith(pkg + "/")) it.remove();
+        }
+    }
 
     static Bitmap icon(Context c, String key, Drawable d, int px) {
         String k = key + "@" + px;
