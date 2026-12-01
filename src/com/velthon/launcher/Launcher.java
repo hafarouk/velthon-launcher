@@ -249,7 +249,7 @@ public class Launcher extends Activity {
     /** dir: +1 = the new page comes in from the right, -1 from the left. */
     private void setPage(int p, final int dir) {
         if (p == page) return;
-        android.util.Log.i("velthon-move", "page " + page + " -> " + p, moving != null ? new Throwable("while moving") : null);
+
         page = p;
         if (p == 1) { for (View v : infoViews()) if (v != null) v.setVisibility(View.GONE); }
         else { clockV.setVisibility(View.VISIBLE); card.setVisibility(View.VISIBLE); wxPill.setVisibility(View.VISIBLE); nextLine.setVisibility(countdownOn() ? View.VISIBLE : View.GONE); showWeather(); showAlarm(); }
