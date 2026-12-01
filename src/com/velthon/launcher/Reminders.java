@@ -1,0 +1,168 @@
+package com.velthon.launcher;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+import java.util.Calendar;
+
+/** v3.80: gentle reminders — water (and fresh water washes the home screen), stand up, the Agpeya prayer hours,
+ *  the evening before a fast, and the day's Bible reading. Inexact alarms only: no exact-alarm permission. */
+final class Reminders {
+    private Reminders() { }
+    static final String CH = "velthon_reminders";
+    static final String[] KINDS = {"water", "stand", "agpeya", "fast", "plan"};
+    // the Agpeya hours: hour of day, name, what the hour remembers, its page on CopticChurch.net
+    static final Object[][] HOURS = {
+            {7, "Prime", "the Resurrection", "1.firsthour.html"},
+            {9, "Terce", "the coming of the Holy Spirit", "index.html"},
+            {12, "Sext", "the Crucifixion", "3.sixthhour.html"},
+            {15, "None", "the Lord's death on the Cross", "index.html"},
+            {17, "Vespers", "the taking down from the Cross", "5.eleventhhour.html"},
+            {18, "Compline", "the burial of the Lord", "6.twelvthhour.html"},
+            {22, "Midnight", "His Second Coming", "8.midnight.html"}};
+    private static final int[] MAIN = {7, 12, 18};
+    static final String[] FASTS = {"lent", "jonah", "apostles_fast", "mary_fast", "nativity_fast", "ash", "advent"};
+
+    static void schedule(Context c) {
+        for (String k : KINDS) {
+            long t = next(c, k, System.currentTimeMillis());
+            PendingIntent pi = pending(c, k);
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            am.cancel(pi);
+            if (t > 0) {
+                try { am.setWindow(AlarmManager.RTC_WAKEUP, t, 5 * 60 * 1000L, pi); } catch (Throwable e) { am.set(AlarmManager.RTC_WAKEUP, t, pi); }
+            }
+        }
+    }
+    private static PendingIntent pending(Context c, String kind) {
+        Intent i = new Intent(c, ReminderReceiver.class).setAction("com.velthon.launcher.REMIND." + kind).putExtra("kind", kind);
+        return PendingIntent.getBroadcast(c, kind.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+    }
+    private static int[] window(Context c) {
+        String w = U.prefs(c).getString("well_hours", "8-21");
+        try { String[] p = w.split("-"); return new int[] {Integer.parseInt(p[0]), Integer.parseInt(p[1])}; } catch (Throwable e) { return new int[] {8, 21}; }
+    }
+    private static Calendar at(long base, int hour, int min) {
+        Calendar k = Calendar.getInstance(); k.setTimeInMillis(base);
+        k.set(Calendar.HOUR_OF_DAY, hour); k.set(Calendar.MINUTE, min); k.set(Calendar.SECOND, 0); k.set(Calendar.MILLISECOND, 0);
+        return k;
+    }
+    /** When the reminder of this kind comes next (ms), or -1 when it is off. */
+    static long next(Context c, String kind, long now) {
+        android.content.SharedPreferences p = U.prefs(c);
+        switch (kind) {
+            case "water": case "stand": {
+                String v = p.getString(kind, "off");
+                if (v.equals("off")) return -1;
+                int every = Integer.parseInt(v);
+                int[] w = window(c);
+                long t = now + every * 60000L;
+                Calendar k = Calendar.getInstance(); k.setTimeInMillis(t);
+                int h = k.get(Calendar.HOUR_OF_DAY);
+                if (h < w[0]) return at(t, w[0], kind.equals("water") ? 0 : 20).getTimeInMillis();
+                if (h >= w[1]) { Calendar d = at(t, w[0], kind.equals("water") ? 0 : 20); if (d.getTimeInMillis() <= t) d.add(Calendar.DAY_OF_MONTH, 1); return d.getTimeInMillis(); }
+                return t;
+            }
+            case "agpeya": {
+                String v = p.getString("agpeya", "off");
+                if (v.equals("off") || !Church.calendar(c).equals("orthodox")) return -1;
+                long best = -1;
+                for (int d = 0; d < 2 && best < 0; d++)
+                    for (Object[] hr : HOURS) {
+                        int h = (Integer) hr[0];
+                        if (v.equals("main")) { boolean ok = false; for (int m : MAIN) if (m == h) ok = true; if (!ok) continue; }
+                        Calendar k = at(now, h, 0); k.add(Calendar.DAY_OF_MONTH, d);
+                        if (k.getTimeInMillis() > now + 60000) { best = k.getTimeInMillis(); break; }
+                    }
+                return best;
+            }
+            case "fast": {
+                if (p.getString("fast_remind", "on").equals("off") || Church.calendar(c).equals("off")) return -1;
+                for (Church.Feast f : Church.upcoming(c, 60)) {
+                    if (!isFast(f.id) || f.days < 1) continue;
+                    Calendar k = at(now, 19, 0); k.add(Calendar.DAY_OF_MONTH, f.days - 1);
+                    if (k.getTimeInMillis() > now + 60000) return k.getTimeInMillis();
+                }
+                return -1;
+            }
+            case "plan": {
+                if (p.getString("plan", "off").equals("off")) return -1;
+                String h = p.getString("plan_remind", "20");
+                if (h.equals("off")) return -1;
+                Calendar k = at(now, Integer.parseInt(h), 0);
+                if (k.getTimeInMillis() <= now + 60000) k.add(Calendar.DAY_OF_MONTH, 1);
+                return k.getTimeInMillis();
+            }
+        }
+        return -1;
+    }
+    static boolean isFast(String id) { for (String f : FASTS) if (f.equals(id)) return true; return false; }
+
+    /** A reminder is due: show it, then set up the next one. */
+    static void fire(Context c, String kind) {
+        try { show(c, kind); } catch (Throwable ignored) { }
+        schedule(c);
+    }
+    static Object[] hourNow() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        Object[] best = HOURS[0];
+        for (Object[] hr : HOURS) if ((Integer) hr[0] <= h) best = hr;
+        return best;
+    }
+    private static void show(Context c, String kind) {
+        String title, text;
+        switch (kind) {
+            case "water":
+                title = L.t("Time for a glass of water");
+                text = L.t("A few sips now keep you fresh all day.");
+                U.prefs(c).edit().putLong("wash_at", System.currentTimeMillis()).apply();   // the home screen gets its wash
+                break;
+            case "stand":
+                title = L.t("Time to stand up");
+                text = L.t("Stand, stretch and take a few steps.");
+                break;
+            case "agpeya": {
+                Object[] hr = hourNow();
+                title = L.t("Agpeya") + " · " + L.t((String) hr[1]);
+                text = L.t("The hour that remembers ") + L.t((String) hr[2]);
+                break;
+            }
+            case "fast": {
+                Church.Feast f = null;
+                for (Church.Feast x : Church.upcoming(c, 60)) if (isFast(x.id) && x.days >= 1) { f = x; break; }
+                if (f == null) return;
+                title = f.in(U.langs(c));
+                text = L.t("Tomorrow. May it be a blessed fast.");
+                break;
+            }
+            default:
+                title = L.t("Today's reading");
+                text = Plans.todayText(c);
+                break;
+        }
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
+            NotificationChannel ch = new NotificationChannel(CH, L.t("Reminders"), NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription(L.t("Water, stand, prayer hours, fasts and the day's reading"));
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(c, Launcher.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("remind", kind);
+        PendingIntent pi = PendingIntent.getActivity(c, ("open" + kind).hashCode(), open,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+        int ic = c.getResources().getIdentifier("ic_velthon_note", "drawable", c.getPackageName());
+        b.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_popup_reminder).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi)
+                .setStyle(new Notification.BigTextStyle().bigText(text));
+        if (Build.VERSION.SDK_INT >= 21) b.setColor(0xFFF2B640);
+        nm.notify(kind.hashCode(), b.build());
+    }
+}

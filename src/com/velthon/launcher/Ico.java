@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
 final class Ico extends Drawable {
     static final int HOME = 0, HEART = 1, GRID = 2, BELL = 3, SEARCH = 4, SHARE = 5, SOUND = 6, BOOK = 7,
             GEAR = 8, CLOSE = 9, HEART_FULL = 10, SHUFFLE = 11, BACK = 12, NEXT = 13,
-            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17;
+            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18;
     final int type;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -109,6 +109,11 @@ final class Ico extends Drawable {
                 c.drawPath(path, p); break;
             case CROSS:
                 path.moveTo(12, 2.5f); path.lineTo(12, 21.5f); path.moveTo(6, 8); path.lineTo(18, 8);
+                c.drawPath(path, p); break;
+            case DROP:
+                path.moveTo(12, 2.8f); path.cubicTo(12, 2.8f, 5.5f, 10, 5.5f, 14.3f); path.cubicTo(5.5f, 18, 8.4f, 21, 12, 21);
+                path.cubicTo(15.6f, 21, 18.5f, 18, 18.5f, 14.3f); path.cubicTo(18.5f, 10, 12, 2.8f, 12, 2.8f); path.close();
+                path.moveTo(9, 14.5f); path.cubicTo(9, 16.4f, 10.2f, 17.8f, 12, 18);
                 c.drawPath(path, p); break;
             case NEXT:
                 path.moveTo(9, 5); path.lineTo(16, 12); path.lineTo(9, 19); c.drawPath(path, p); break;

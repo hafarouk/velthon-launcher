@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.velthon.launcher">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- a home screen launcher lists every installed app (an allowed use under Google Play's policy) -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
@@ -12,6 +14,7 @@
     <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- only if the person grants it from a computer: on Xiaomi, to keep full-screen gestures on (NavGuard) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <application android:label="@string/app_name" android:icon="@drawable/ic_launcher" android:allowBackup="false" android:usesCleartextTraffic="false"
@@ -59,6 +62,26 @@
             android:screenOrientation="portrait" android:excludeFromRecents="true" android:launchMode="singleInstance"
             android:taskAffinity="com.velthon.launcher.lock" android:showWhenLocked="true" android:noHistory="false"
             android:theme="@style/LockTheme"/>
+        <receiver android:name="com.velthon.launcher.VerseWidget" android:exported="true" android:label="Velthon · Verse">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_verse_info"/>
+        </receiver>
+        <receiver android:name="com.velthon.launcher.CopticWidget" android:exported="true" android:label="Velthon · Coptic date">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_coptic_info"/>
+        </receiver>
+        <receiver android:name="com.velthon.launcher.FeastWidget" android:exported="true" android:label="Velthon · Next feast">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_feast_info"/>
+        </receiver>
+        <receiver android:name="com.velthon.launcher.ReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
         <service android:name="com.velthon.launcher.NotifDots" android:exported="true" android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>

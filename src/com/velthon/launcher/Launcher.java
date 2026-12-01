@@ -209,6 +209,8 @@ public class Launcher extends Activity {
         f.addDataScheme("package");
         registerReceiver(packages, f);
         android.util.Log.i("velthon-perf", "create total " + (android.os.SystemClock.uptimeMillis() - c0));
+        handleRemind(getIntent());
+        Reminders.schedule(this);
         if (Build.VERSION.SDK_INT >= 23 && !U.prefs(this).getBoolean("asked_loc", false)) {
             U.prefs(this).edit().putBoolean("asked_loc", true).apply();
             requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
@@ -475,7 +477,7 @@ public class Launcher extends Activity {
         boolean ic = U.prefs(this).getBoolean("velthon_icons", false);
         if (iconsOn != null && iconsOn != ic) loadApps();
         iconsOn = ic;
-        int cols = U.prefs(this).getInt("columns", 3);
+        int cols = cols();
         if (cols != desk.columns) { desk.columns = cols; desk.requestLayout(); }
         scene.refresh();
         pt("scene.refresh");
@@ -492,11 +494,14 @@ public class Launcher extends Activity {
         pt("showVerse");
         showWeather();
         pt("showWeather");
+        if (quietNow() != wasQuiet) homeDirty = true;     // quiet hours began or ended while away
         if (homeDirty) { showDesk(); showDock(); }
         else { ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120); }   // the names still follow the sky's colours
         pt("showDesk+Dock");
         Weather.refresh(this, false, wxDone);
         ui.removeCallbacks(wxTick); ui.postDelayed(wxTick, Weather.EVERY + 1000);
+        ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 900);
+        ui.postDelayed(new Runnable() { @Override public void run() { OwnWidgets.updateAll(Launcher.this); } }, 2500);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
         pt("scheduleHour");
@@ -528,6 +533,7 @@ public class Launcher extends Activity {
     // v3.78: while the home screen is showing, the weather is fetched again every 5 minutes
     private final Runnable wxTick = new Runnable() { @Override public void run() {
         if (!visible) return;
+        if (quietNow() != wasQuiet) showDesk();     // quiet hours begin or end while the home screen shows
         Weather.refresh(Launcher.this, false, wxDone);
         ui.postDelayed(this, Weather.EVERY + 1000);
     } };
@@ -572,8 +578,38 @@ public class Launcher extends Activity {
         if (tts != null) tts.shutdown();
     }
 
+    // ---- v3.80: reminders — fresh water washes the screen; a tapped reminder opens what it is about
+    private WaterWash wash;
+    private final Runnable washCheck = new Runnable() { @Override public void run() { maybeWash(); } };
+    private void maybeWash() {
+        if (!visible) return;
+        android.content.SharedPreferences sp = U.prefs(this);
+        if (sp.getString("water_wash", "on").equals("off") && sp.getLong("wash_now", 0) <= sp.getLong("wash_played", 0)) return;
+        long due = Math.max(sp.getLong("wash_at", 0), sp.getLong("wash_now", 0));
+        if (due <= sp.getLong("wash_played", 0) || System.currentTimeMillis() - due > 30 * 60 * 1000L) return;
+        sp.edit().putLong("wash_played", System.currentTimeMillis()).apply();
+        if (wash == null) { wash = new WaterWash(this); scene.addView(wash, new FrameLayout.LayoutParams(-1, -1)); }
+        wash.play(null);
+    }
+    private void handleRemind(Intent i) {
+        String k = i == null ? null : i.getStringExtra("remind");
+        if (k == null) return;
+        i.removeExtra("remind");
+        switch (k) {
+            case "water": ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 700); break;
+            case "agpeya":
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://copticchurch.net/liturgy/agpeya/" + Reminders.hourNow()[3]))); } catch (Throwable ignored) { }
+                break;
+            case "plan": Plans.open(this); break;
+            case "fast": startActivity(new Intent(this, ChurchActivity.class)); break;
+            default: break;
+        }
+    }
+
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        setIntent(i);
+        if (i.hasExtra("remind")) { handleRemind(i); return; }
         if (Intent.ACTION_MAIN.equals(i.getAction())) {
             if (quickShowing()) hideQuick();
             else if (drawer.getVisibility() != View.VISIBLE && page != 0) setPage(0, -1);   // Home goes back to the main page
@@ -793,7 +829,7 @@ public class Launcher extends Activity {
         // your apps and widgets
         FrameLayout deskBox = new FrameLayout(this);
         desk = new Desk(this);
-        desk.columns = U.prefs(this).getInt("columns", 3);
+        desk.columns = cols();
         desk.setLongClickable(true);
         FrameLayout.LayoutParams dsl = new FrameLayout.LayoutParams(-1, -1); dsl.bottomMargin = dp(12);   // room for the page dots
         deskBox.addView(desk, dsl);
@@ -977,8 +1013,7 @@ public class Launcher extends Activity {
     private void lockScreen() {
         if (LockService.lock()) return;
         if (Build.VERSION.SDK_INT < 28) { startActivity(new Intent(this, PreviewActivity.class)); return; }
-        Toast.makeText(this, "To lock with a double tap, turn on \"Velthon double-tap lock\" (Accessibility › Installed apps)", Toast.LENGTH_LONG).show();
-        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Throwable ignored) { }
+        U.lockDisclosure(this);
     }
     private boolean inside(View v, MotionEvent e) {
         if (v == null || v.getVisibility() != View.VISIBLE) return false;
@@ -1514,7 +1549,8 @@ public class Launcher extends Activity {
         StringBuilder t = new StringBuilder();
         if (!langs.equals("ar")) t.append(verse.en).append("\n— ").append(verse.refEn);
         if (!langs.equals("en")) { if (t.length() > 0) t.append("\n\n"); t.append(verse.ar).append("\n— ").append(verse.refAr); }
-        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t.toString()), L.t("Share verse")));
+        boolean arb = langs.equals("ar");     // v3.80: shared as a picture over the wallpaper
+        VersePicture.share(this, arb ? verse.ar : verse.en, arb ? verse.refAr : verse.refEn, arb);
     }
 
     private void listen() {
@@ -1699,6 +1735,7 @@ public class Launcher extends Activity {
                 }
             } catch (Throwable ignored) { }
             try { if (U.prefs(c).getBoolean("velthon_icons", false)) VIcons.apply(c, list); } catch (Throwable ignored) { }
+            try { IconPacks.apply(c, list); } catch (Throwable ignored) { }
             if (clearIcons) { clearIcons = false; try { Shape.clear(); } catch (Throwable ignored) { } }
             App v = new App();     // Velthon's own Verses
             v.label = "Verses"; v.cat = "faith"; v.group = "Faith"; v.verses = true; v.mine = true;
@@ -1932,10 +1969,12 @@ public class Launcher extends Activity {
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener homeChanged = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String k) {
             if (k == null) { homeDirty = true; return; }
+            if (k.equals("wash_at") || k.equals("wash_now")) { ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 400); return; }
+            if (k.startsWith("plan_") || k.equals("wash_played")) return;
             if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
                     || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
             homeDirty = true;
-            if (k.equals("velthon_icons") || k.equals("icon_style")) { HomeCache.forget(Launcher.this); Shape.clear(); clearIcons = true; }
+            if (k.equals("velthon_icons") || k.equals("icon_style") || k.equals("icon_pack")) { HomeCache.forget(Launcher.this); Shape.clear(); clearIcons = true; }
         }
     };
     private void saveHomeCopy() {
@@ -1955,31 +1994,55 @@ public class Launcher extends Activity {
                 HomeCache.save(c, on); HomeCache.saveDrawn(c, drawn); } }, "velthon-homecopy").start();
         } }, 1500);
     }
+    // ---- v3.80: simple mode (big icons and text, three columns) and quiet hours (only VIP apps on the home screen)
+    private boolean simple() { return U.prefs(this).getString("simple", "off").equals("on"); }
+    private int cols() { return simple() ? 3 : U.prefs(this).getInt("columns", 3); }
+    private boolean quietNow() {
+        String q = U.prefs(this).getString("quiet", "off");
+        if (q.equals("off")) return false;
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        int h = k.get(java.util.Calendar.HOUR_OF_DAY);
+        if (q.equals("sun")) return k.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.SUNDAY;
+        if (q.equals("21")) return h >= 21 || h < 7;
+        return h >= 22 || h < 6;
+    }
+    private boolean wasQuiet;
     private void showDesk() {
         ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120);   // app names take the sky's colours once laid out
         if (apps.isEmpty()) return;
         homeDirty = false;
         desk.clearIcons();
+        desk.big = simple();
+        if (desk.columns != cols()) { desk.columns = cols(); desk.requestLayout(); }
+        final boolean quiet = wasQuiet = quietNow();
         HashMap<Integer, String> m = deskItems();
+        if (quiet) {   // quiet hours: just the VIP apps, in order
+            m = new HashMap<>();
+            int qi = 0; for (String k : vipKeys()) m.put(qi++, k);
+            deskHint.setText(L.t("Quiet hours · only your VIP apps")); deskHint.setVisibility(View.VISIBLE);
+        }
+        final int isz = simple() ? 64 : 50;
         for (java.util.Map.Entry<Integer, String> e : m.entrySet()) {
             final App a = e.getValue().startsWith("folder:") ? homeFolder(e.getValue().substring(7)) : byKey.get(e.getValue());
             if (a == null) continue;
-            View t = tile(a, true, 50);
+            View t = tile(a, true, isz);
+            if (simple() && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1 && ((LinearLayout) t).getChildAt(1) instanceof TextView)
+                ((TextView) ((LinearLayout) t).getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f);
             // on the home screen the tile is a deeper, smoky glass: the symbol stands out on a bright sky
             String st = U.prefs(this).getString("icon_style", "glass");
             if (a.items == null && !st.equals("classic")
                     && t instanceof LinearLayout && ((LinearLayout) t).getChildAt(0) instanceof ImageView)
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(),
-                        st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(50), true) : Shape.glassDark(this, a.key, a.icon, dp(50))));
+                        st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(isz), true) : Shape.glassDark(this, a.key, a.icon, dp(isz))));
             if (a.items != null && a.icon instanceof FolderIcon)    // the same smoky glass, or the colour chosen for this folder
                 ((FolderIcon) a.icon).bg.setColor(folderColor(a.key, 0x99202C40));
             final int index = e.getKey();
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (a.items != null) openFolder(a); else launch(a, v); } });
-            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { holdMenu(v, a, "desk", index); return true; } });
+            t.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { holdMenu(v, a, quiet ? "drawer" : "desk", index); return true; } });
             desk.putIcon(t, index);
         }
         showWidgets();
-        deskHint.setVisibility(View.GONE);
+        if (!quiet) deskHint.setVisibility(View.GONE);
     }
 
 
@@ -3211,7 +3274,7 @@ public class Launcher extends Activity {
         sheet.addView(recentBox, rbl);
 
         grid = new GridView(this);
-        grid.setNumColumns(U.prefs(this).getInt("columns", 3));
+        grid.setNumColumns(cols());
         grid.setVerticalSpacing(dp(14));
         grid.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         grid.setVerticalScrollBarEnabled(false);
@@ -3550,7 +3613,7 @@ public class Launcher extends Activity {
         if (recentRow == null) return;
         recentRow.removeAllViews();
         String q = query == null ? "" : query.getText().toString().trim();
-        int cols = U.prefs(this).getInt("columns", 3), n = 0;
+        int cols = cols(), n = 0;
         if (cat.equals("All") && q.isEmpty()) for (String k : U.prefs(this).getString("recent", "").split("\\|")) {
             final App a = byKey.get(k);
             if (a == null || hidden(a)) continue;
@@ -3816,7 +3879,7 @@ public class Launcher extends Activity {
                 android.util.Log.i("velthon-perf", "drawer first_frame " + (android.os.SystemClock.uptimeMillis() - od0));
                 return true; } });
         query.setText("");
-        grid.setNumColumns(U.prefs(this).getInt("columns", 3));
+        grid.setNumColumns(cols());
         drawer.setVisibility(View.VISIBLE);
         sheet.setTranslationY(scene.getHeight());
         drawer.setAlpha(0f);

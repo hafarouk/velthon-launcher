@@ -92,16 +92,115 @@ public class SettingsActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (layer.getVisibility() == View.VISIBLE) { closeSheet(); return; }
+        if (pageSel != null) { pageSel = null; build(); return; }
         super.onBackPressed();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     // ---------------------------------------------------------------- the page
+    // v3.80: Settings is a short menu of topics; each opens its own page, and options appear only when
+    // the thing they belong to is turned on
+    private String pageSel;
     private void build() {
         list.removeAllViews();
-        header();
-
         tidyOnce();
+        if (pageSel == null) { header(); overview(); footer(); return; }
+        subHeader();
+        switch (pageSel) {
+            case "faith": faithPage(); break;
+            case "look": lookPage(); break;
+            case "home": homePage(); break;
+            case "well": wellPage(); break;
+            case "weather": weatherPage(); break;
+            case "gestures": gesturePage(); break;
+            case "lock": lockPage(); break;
+            default: backupPage(); break;
+        }
+    }
+    private static final String[] PAGES = {"faith", "home", "look", "well", "weather", "gestures", "lock", "backup"};
+    private String pageTitle(String k) {
+        switch (k) {
+            case "faith": return L.t("Faith");
+            case "home": return L.t("Home screen");
+            case "look": return L.t("Look");
+            case "well": return L.t("Wellbeing");
+            case "weather": return L.t("Weather");
+            case "gestures": return L.t("Gestures");
+            case "lock": return L.t("Lock screen & screensaver");
+            default: return L.t("Backup & privacy");
+        }
+    }
+    private String pageSub(String k) {
+        switch (k) {
+            case "faith": {
+                String ch = p().getString("church", "orthodox");
+                return L.t("Verses") + " · " + (ch.equals("off") ? L.t("Church calendar off") : L.t(ch.equals("catholic") ? "Catholic" : "Coptic Orthodox"))
+                        + (p().getString("plan", "off").equals("off") ? "" : " · " + L.t("Reading plan"));
+            }
+            case "home": return p().getString("simple", "off").equals("on") ? L.t("Simple mode") : L.t("Icons, dock, folders and quiet hours");
+            case "look": return L.t("Picture, colours and motion");
+            case "well": {
+                String w = p().getString("water", "off"), st = p().getString("stand", "off");
+                if (w.equals("off") && st.equals("off")) return L.t("Water and stand reminders");
+                return (w.equals("off") ? "" : L.t("Water") + " ✓  ") + (st.equals("off") ? "" : L.t("Stand") + " ✓");
+            }
+            case "weather": { String c = p().getString("city", ""); return c.isEmpty() ? L.t("Your location") : c; }
+            case "gestures": return L.t("Swipe anywhere on the home screen");
+            case "lock": return p().getString("lock_saver", "on").equals("on") ? L.t("Velthon lock screen on") : L.t("The phone's own lock screen");
+            default: return L.t("Save your set-up, privacy, uninstall");
+        }
+    }
+    private int pageIcon(String k) {
+        switch (k) {
+            case "faith": return Ico.CROSS; case "home": return Ico.HOME; case "look": return Ico.LEAF; case "well": return Ico.DROP;
+            case "weather": return Ico.CLOUD; case "gestures": return Ico.GRID; case "lock": return Ico.MOON; default: return Ico.GEAR;
+        }
+    }
+    private void overview() {
+        Glass card = new Glass(this, 26, Glass.WARM);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(0, dp(6), 0, dp(6));
+        for (final String k : PAGES) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(14), dp(12), dp(14), dp(12));
+            row.setBackgroundResource(android.R.drawable.list_selector_background);
+            ImageView ic = new ImageView(this);
+            ic.setImageDrawable(new Ico(pageIcon(k), 0xFFF2B640));
+            ic.setPadding(dp(6), dp(6), dp(6), dp(6));
+            row.addView(ic, new LinearLayout.LayoutParams(dp(38), dp(38)));
+            LinearLayout tx = new LinearLayout(this);
+            tx.setOrientation(LinearLayout.VERTICAL);
+            tx.setPadding(dp(12), 0, dp(8), 0);
+            TextView t = text(16.5f, Color.WHITE, U.sansBold(this)); t.setText(pageTitle(k)); tx.addView(t);
+            TextView su = text(12, 0xB3FFFFFF, U.sans(this)); su.setText(pageSub(k)); su.setSingleLine(true);
+            su.setEllipsize(android.text.TextUtils.TruncateAt.END); tx.addView(su);
+            row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1f));
+            ImageView go = new ImageView(this);
+            go.setImageDrawable(new Ico(Ico.NEXT, 0x99FFFFFF));
+            row.addView(go, new LinearLayout.LayoutParams(dp(18), dp(18)));
+            row.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pageSel = k; build(); } });
+            card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        }
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = dp(14);
+        list.addView(card, cl);
+    }
+    private void subHeader() {
+        LinearLayout h = new LinearLayout(this);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        h.setPadding(dp(6), dp(4), dp(6), dp(4));
+        ImageView back = new ImageView(this);
+        back.setImageDrawable(new Ico(Ico.BACK, Color.WHITE));
+        back.setPadding(dp(8), dp(8), dp(8), dp(8));
+        back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { onBackPressed(); } });
+        h.addView(back, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView a = text(24, Color.WHITE, U.sansBold(this));
+        a.setText(pageTitle(pageSel)); a.setPadding(dp(6), 0, 0, 0);
+        h.addView(a, new LinearLayout.LayoutParams(0, -2, 1f));
+        list.addView(h, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void faithPage() {
         section(Ico.BOOK, L.t("Scripture"), L.t("The verse on your screen"),
                 choice(L.t("Verse language"), "langs", U.langs(this), new String[] {L.t("English"), L.t("Arabic"), L.t("French"), L.t("Spanish")}, new String[] {"en", "ar", "fr", "es"}),
                 choice(L.t("Verse changes"), "verse_every", "5", new String[] {L.t("Every 5 minutes"), L.t("Every 15 minutes"), L.t("Every 30 minutes"), L.t("Every hour"), L.t("Once a day")},
@@ -110,6 +209,33 @@ public class SettingsActivity extends Activity {
                 action(L.t("Saved verses"), L.t("Your favourites and all verses"), new Runnable() { @Override public void run() {
                     startActivity(new Intent(SettingsActivity.this, VersesActivity.class)); } }));
 
+        String ch = p().getString("church", "orthodox");
+        boolean orth = ch.equals("orthodox");
+        String plan = p().getString("plan", "off");
+        section(Ico.CROSS, L.t("Church"), L.t("Calendar, prayers and fasts"),
+                choice(L.t("Church calendar"), "church", "orthodox", new String[] {L.t("Coptic Orthodox"), L.t("Catholic"), L.t("Off")}, new String[] {"orthodox", "catholic", "off"}),
+                orth ? choice(L.t("Agpeya prayer hours"), "agpeya", "off", new String[] {L.t("Off"), L.t("Morning, noon and evening"), L.t("All seven hours")}, new String[] {"off", "main", "all"}) : null,
+                ch.equals("off") ? null : choice(L.t("Fasting reminders"), "fast_remind", "on", new String[] {L.t("On: the evening before a fast"), L.t("Off")}, new String[] {"on", "off"}));
+        section(Ico.BOOK, L.t("Reading plan"), L.t("A little of the Bible every day"),
+                choice(L.t("Plan"), "@plan", plan, new String[] {L.t("Off"), L.t("The Bible in a year"), L.t("Psalms in 30 days"), L.t("The Gospels in 40 days")}, new String[] {"off", "year", "psalms", "gospels"}),
+                plan.equals("off") ? null : action(L.t("Today's reading"), Plans.todayText(this), new Runnable() { @Override public void run() { Plans.open(SettingsActivity.this); } }),
+                plan.equals("off") ? null : choice(L.t("Daily reminder"), "plan_remind", "20", new String[] {L.t("Off"), "7 AM", "12 PM", "8 PM"}, new String[] {"off", "7", "12", "20"}));
+    }
+    private void pickIconPack() {
+        final java.util.ArrayList<String[]> packs = IconPacks.installed(this);
+        String[] names = new String[packs.size() + 2];
+        names[0] = L.t("None (the apps' own icons)");
+        for (int i = 0; i < packs.size(); i++) names[i + 1] = packs.get(i)[1];
+        names[names.length - 1] = L.t("Find icon packs on Google Play");
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(L.t("Icon pack"))
+                .setItems(names, new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
+                    if (w == 0) p().edit().putString("icon_pack", "").apply();
+                    else if (w <= packs.size()) p().edit().putString("icon_pack", packs.get(w - 1)[0]).putString("icon_style", "classic").putBoolean("velthon_icons", false).apply();
+                    else { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=icon%20pack&c=apps"))); } catch (Throwable t) { open(Settings.ACTION_SETTINGS); } }
+                    build(); } }).show();
+    }
+    private void lookPage() {
         section(Ico.LEAF, L.t("Look"), L.t("Picture, colours and motion"),
                 backgrounds(),
                 choice(L.t("Text colour"), "text_theme", "auto", new String[] {L.t("Automatic (by the sky)"), L.t("White"), L.t("Cream"), L.t("Gold"), L.t("Light blue"), L.t("Rose")},
@@ -118,12 +244,8 @@ public class SettingsActivity extends Activity {
                         new String[] {L.t("Weather and animations"), L.t("Animations only"), L.t("Off")}, new String[] {"on", "light", "off"}),
                 choice(L.t("Night mode"), "night_mode", "off", new String[] {L.t("Off"), "10 PM – 6 AM", "9 PM – 7 AM"}, new String[] {"off", "22", "21"}));
 
-        String city = p().getString("city", "");
-        section(Ico.CLOUD, L.t("Weather & calendar"), L.t("Forecast and church feasts"),
-                action(L.t("Weather city"), city.isEmpty() ? L.t("Your location") : city, new Runnable() { @Override public void run() { askCity(); } }),
-                choice(L.t("Temperature"), "units", "auto", new String[] {L.t("Automatic"), L.t("Celsius (°C)"), L.t("Fahrenheit (°F)")}, new String[] {"auto", "c", "f"}),
-                choice(L.t("Church calendar"), "church", "orthodox", new String[] {L.t("Coptic Orthodox"), L.t("Catholic"), L.t("Off")}, new String[] {"orthodox", "catholic", "off"}));
-
+    }
+    private void homePage() {
         String icons = p().getBoolean("velthon_icons", false) ? "line" : p().getString("icon_style", "glass");
         String dock = p().getString("dock_icon_style", "same");
         if (dock.equals("glass") && p().getString("dock_symbol", "white").equals("gold")) dock = "glassgold";
@@ -132,7 +254,10 @@ public class SettingsActivity extends Activity {
                 choice(L.t("App icons"), "@icons", icons, new String[] {L.t("Glass"), L.t("Colour glass"), L.t("Classic"), L.t("Velthon line icons")}, new String[] {"glass", "colorglass", "classic", "line"}),
                 choice(L.t("Dock"), "@dock", dock, new String[] {L.t("Same as the apps"), L.t("Glass, white symbols"), L.t("Glass, gold symbols"), L.t("Colour glass"), L.t("Classic")},
                         new String[] {"same", "glass", "glassgold", "colorglass", "classic"}),
-                choice(L.t("Columns"), "@columns", String.valueOf(p().getInt("columns", 3)), new String[] {"3", "4", "5"}, new String[] {"3", "4", "5"}),
+                choice(L.t("Simple mode"), "simple", "off", new String[] {L.t("Off"), L.t("On: big icons and text, fewer things")}, new String[] {"off", "on"}),
+                p().getString("simple", "off").equals("on") ? null : choice(L.t("Columns"), "@columns", String.valueOf(p().getInt("columns", 3)), new String[] {"3", "4", "5"}, new String[] {"3", "4", "5"}),
+                action(L.t("Icon pack"), IconPacks.label(this), new Runnable() { @Override public void run() { pickIconPack(); } }),
+                choice(L.t("Quiet hours"), "quiet", "off", new String[] {L.t("Off"), "9 PM – 7 AM", "10 PM – 6 AM", L.t("Sundays")}, new String[] {"off", "21", "22", "sun"}),
                 action(L.t("Hidden apps"), L.t("Keep apps out of the app list"), new Runnable() { @Override public void run() {
                     p().edit().putBoolean("want_hidden", true).apply(); finish(); } }),
                 isHome ? null : action(L.t("Make Velthon my home screen"), null, new Runnable() { @Override public void run() { open(Settings.ACTION_HOME_SETTINGS); } }),
@@ -144,6 +269,29 @@ public class SettingsActivity extends Activity {
                             else NavGuard.guide(SettingsActivity.this);
                         } }) : null);
 
+    }
+    private void wellPage() {
+        String w = p().getString("water", "off"), st = p().getString("stand", "off");
+        section(Ico.DROP, L.t("Drink water"), L.t("A reminder, and fresh water washes over your home screen"),
+                choice(L.t("Remind me"), "water", "off", new String[] {L.t("Off"), L.t("Every hour"), L.t("Every 1½ hours"), L.t("Every 2 hours")}, new String[] {"off", "60", "90", "120"}),
+                w.equals("off") ? null : choice(L.t("Water on the screen"), "water_wash", "on", new String[] {L.t("On"), L.t("Off")}, new String[] {"on", "off"}),
+                w.equals("off") ? null : action(L.t("Show me now"), L.t("See the water wash the screen"), new Runnable() { @Override public void run() {
+                    p().edit().putLong("wash_now", System.currentTimeMillis()).apply(); finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } }));
+        section(Ico.HOME, L.t("Stand up"), L.t("A nudge to stand and stretch"),
+                choice(L.t("Remind me"), "stand", "off", new String[] {L.t("Off"), L.t("Every 30 minutes"), L.t("Every 45 minutes"), L.t("Every hour")}, new String[] {"off", "30", "45", "60"}));
+        if (!w.equals("off") || !st.equals("off"))
+            section(Ico.BELL, L.t("When"), L.t("Reminders only in these hours"),
+                    choice(L.t("Hours"), "well_hours", "8-21", new String[] {"7 AM – 8 PM", "8 AM – 9 PM", "9 AM – 10 PM"}, new String[] {"7-20", "8-21", "9-22"}));
+        Reminders.schedule(this);
+    }
+    private void weatherPage() {
+        String city = p().getString("city", "");
+        section(Ico.CLOUD, L.t("Weather"), L.t("Forecast for your city"),
+                action(L.t("Weather city"), city.isEmpty() ? L.t("Your location") : city, new Runnable() { @Override public void run() { askCity(); } }),
+                choice(L.t("Temperature"), "units", "auto", new String[] {L.t("Automatic"), L.t("Celsius (°C)"), L.t("Fahrenheit (°F)")}, new String[] {"auto", "c", "f"}));
+
+    }
+    private void gesturePage() {
         String[] gn = {L.t("Second home page"), L.t("Coptic calendar"), L.t("Search apps"), L.t("Recent apps & VIP"), L.t("All apps"), L.t("Notifications"), L.t("Quick settings"), L.t("Verses"), L.t("Screensaver"), L.t("Weather"), L.t("Lock the phone"), L.t("Launcher settings"), L.t("Phone settings"), L.t("Nothing")};
         String[] gv = {"page", "church", "search", "quick", "apps", "notifications", "quick_settings", "verses", "saver", "weather", "lock", "settings", "phone_settings", "none"};
         section(Ico.HOME, L.t("Gestures"), L.t("Swipe anywhere on the home screen"),
@@ -153,6 +301,8 @@ public class SettingsActivity extends Activity {
                 choice(L.t("Swipe right"), "swipe_right", "church", gn, gv),
                 choice(L.t("Double tap"), "double_tap", "lock", new String[] {L.t("Lock the phone"), L.t("Screensaver"), L.t("All apps"), L.t("Nothing")}, new String[] {"lock", "saver", "apps", "none"}));
 
+    }
+    private void lockPage() {
         boolean lockOn = p().getString("lock_saver", "on").equals("on");
         section(Ico.MOON, L.t("Lock screen & screensaver"), L.t("The window when the phone wakes, rests or charges"),
                 choice(L.t("Velthon lock screen"), "lock_saver", "on", new String[] {L.t("On"), L.t("Off (the phone's own)")}, new String[] {"on", "off"}),
@@ -163,7 +313,11 @@ public class SettingsActivity extends Activity {
                     if (!open(Settings.ACTION_DREAM_SETTINGS)) open(Settings.ACTION_DISPLAY_SETTINGS);
                     Toast.makeText(SettingsActivity.this, L.t("Choose \"Velthon\" as the screen saver"), Toast.LENGTH_LONG).show(); } }));
 
+    }
+    private void backupPage() {
         section(Ico.GEAR, L.t("Backup & uninstall"), L.t("Save your set-up or remove Velthon"),
+                action(L.t("Privacy"), L.t("What Velthon keeps, and where"), new Runnable() { @Override public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://velthon.tech/launcher-privacy"))); } catch (Throwable ignored) { } } }),
                 action(L.t("Backup"), L.t("Save your set-up to a file, or bring one back"), new Runnable() { @Override public void run() {
                     new android.app.AlertDialog.Builder(SettingsActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setTitle(L.t("Backup"))
@@ -192,7 +346,6 @@ public class SettingsActivity extends Activity {
                                 try { startActivityForResult(i, SAVE_BACKUP); } catch (Throwable ignored) { } } })
                             .setNegativeButton(L.t("Cancel"), null).show(); } }));
 
-        footer();
     }
 
     /** Settings that are no longer offered go back to how they work best, once. */
@@ -408,15 +561,21 @@ public class SettingsActivity extends Activity {
         else if (key.equals("@dock")) { e.putString("dock_icon_style", v.equals("glassgold") ? "glass" : v); e.putString("dock_symbol", v.equals("glassgold") ? "gold" : "white"); }
         else if (key.equals("@motion")) { e.putString("anims", v.equals("off") ? "off" : "on"); e.putString("wx_fx", v.equals("on") ? "on" : "off"); }
         else if (key.equals("@columns")) e.putInt("columns", Integer.parseInt(v));
+        else if (key.equals("@plan")) { if (!v.equals(p().getString("plan", "off"))) e.putLong("plan_start", Plans.today()).putString("plan_done", ""); e.putString("plan", v); }
         else e.putString(key, v);
         if (key.equals("units")) e.putLong("wx_at", 0);
         
         if (key.equals("dots") && v.equals("on")) askDots();
+        if (java.util.Arrays.asList("water", "stand", "agpeya", "fast_remind", "plan_remind", "@plan", "well_hours", "church").contains(key)) {
+            e.apply();
+            if (!v.equals("off") && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 43);
+            Reminders.schedule(this);
+        }
         if (key.equals("lock_events") && v.equals("on") && Build.VERSION.SDK_INT >= 23 && !Events.allowed(this))
             requestPermissions(new String[] {android.Manifest.permission.READ_CALENDAR}, 41);
         if (key.equals("double_tap") && v.equals("lock") && LockService.on == null && Build.VERSION.SDK_INT >= 28) {
-            Toast.makeText(this, "Turn on \"Velthon double-tap lock\" in Accessibility › Installed apps", Toast.LENGTH_LONG).show();
-            open(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            U.lockDisclosure(this);
         }
         e.apply();
         scene.refresh();

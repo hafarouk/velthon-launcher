@@ -237,7 +237,8 @@ public class VersesActivity extends Activity {
         StringBuilder t = new StringBuilder();
         if (!langs.equals("ar")) t.append(v.en).append("\n— ").append(v.refEn);
         if (!langs.equals("en")) { if (t.length() > 0) t.append("\n\n"); t.append(v.ar).append("\n— ").append(v.refAr); }
-        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t.toString()), L.t("Share verse")));
+        boolean arb = langs.equals("ar");     // v3.80: shared as a picture over the wallpaper
+        VersePicture.share(this, arb ? v.ar : v.en, arb ? v.refAr : v.refEn, arb);
     }
     private void listen(final U.Verse v) {
         final boolean arabic = U.langs(this).equals("ar");

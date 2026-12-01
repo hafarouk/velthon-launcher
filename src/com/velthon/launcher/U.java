@@ -392,4 +392,15 @@ final class U {
         try { w.getClass().getMethod("setStatusBarContrastEnforced", boolean.class).invoke(w, false); } catch (Throwable ignored) { }
         try { w.getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, false); } catch (Throwable ignored) { }
     }
+
+    /** v3.80: Google Play's required notice before Accessibility is turned on: what it is for, and what it never does. */
+    static void lockDisclosure(final android.app.Activity a) {
+        new android.app.AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(L.t("Double tap to lock"))
+                .setMessage(L.t("Velthon uses Android's Accessibility service for one thing only: to lock the screen when you double-tap an empty spot on the home screen.\n\nIt does not read, collect or share anything on your screen, what you type, or any personal data.\n\nYou can turn it off any time in Accessibility settings."))
+                .setPositiveButton(L.t("Turn on"), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
+                    try { a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Throwable ignored) { }
+                    android.widget.Toast.makeText(a, L.t("Choose \"Velthon double-tap lock\" and turn it on"), android.widget.Toast.LENGTH_LONG).show(); } })
+                .setNegativeButton(L.t("Not now"), null).show();
+    }
 }

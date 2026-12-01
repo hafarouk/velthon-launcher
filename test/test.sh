@@ -298,6 +298,38 @@ sleep 4; adb shell pidof $P >/dev/null && echo "launcher still running" || echo 
 adb logcat -d | grep -E "FATAL EXCEPTION|Process: $P" | head -5
 adb shell input keyevent KEYCODE_HOME
 } > rec/perf.txt 2>&1
+# v3.80: the new Settings menu, wellbeing, the water wash, a reminder, a reading plan, simple mode
+{
+shot() { adb exec-out screencap -p > rec/$1.png; }
+dumpr() { rm -f rec/s.xml; for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1 && adb pull /sdcard/s.xml rec/s.xml >/dev/null 2>&1 && [ -s rec/s.xml ] && return 0; sleep 1; done; }
+pos() { [ -s rec/s.xml ] && center "$1"; }
+adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 3; shot 80_settings_menu; dumpr
+for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"; do grep -q "text=\"$t\"" rec/s.xml && echo "SETTINGS: has $t" || echo "SETTINGS: NO $t"; done
+read wx wy <<< "$(pos Wellbeing)"; [ -n "$wx" ] && adb shell input tap $wx $wy; sleep 2; shot 81_wellbeing; dumpr
+grep -q 'text="Drink water"' rec/s.xml && echo "WELL: page opens" || echo "WELL: page missing"
+adb shell input keyevent KEYCODE_BACK; sleep 1; dumpr
+read fx fy <<< "$(pos Faith)"; [ -n "$fx" ] && adb shell input tap $fx $fy; sleep 2; shot 82_faith; dumpr
+grep -q 'Agpeya' rec/s.xml && echo "FAITH: Agpeya option" || echo "FAITH: NO Agpeya option"
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am force-stop $P; sleep 1
+adb shell cat $F > rec/p80.xml
+python3 - <<'PY'
+s=open('rec/p80.xml').read()
+add='<string name="water">60</string>\n<string name="water_wash">on</string>\n<string name="plan">year</string>\n<long name="plan_start" value="0" />\n<string name="agpeya">main</string>\n<string name="simple">on</string>\n'
+import time; s=s.replace('</map>', add.replace('value="0"','value="%d"'%int(time.time()*1000))+'</map>')
+open('rec/p80_new.xml','w').write(s)
+PY
+adb push rec/p80_new.xml /data/local/tmp/v.xml >/dev/null; adb shell "cat /data/local/tmp/v.xml > $F"
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 8; shot 83_simple_mode
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 1.2; shot 84_wash_a; sleep .6; shot 84_wash_b; sleep .8; shot 84_wash_c
+adb shell dumpsys notification --noredact | grep -A2 "velthon_reminders" | head -6 > rec/notif.txt
+adb shell dumpsys notification --noredact | grep -c "Time for a glass of water" | sed 's/^/NOTIF water: /'
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.plan --es kind plan >/dev/null; sleep 1
+adb shell dumpsys notification --noredact | grep -o "Genesis [0-9–]*" | head -1 | sed 's/^/NOTIF plan: /'
+adb shell dumpsys alarm | grep -c "REMIND" | sed 's/^/ALARMS set: /'
+adb shell cmd statusbar expand-notifications; sleep 2; shot 85_notifications; adb shell cmd statusbar collapse
+} > rec/v380.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
 adb logcat -d | grep -iE "velthon|AndroidRuntime" | tail -60 > rec/log.txt

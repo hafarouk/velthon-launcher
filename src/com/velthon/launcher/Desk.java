@@ -16,6 +16,7 @@ import java.util.ArrayList;
 class Desk extends ViewGroup {
     static final class Cell { int index; boolean widget; int height, cols, start, row = -1, gx = -1, gy, gw, gh; Object item; }
     int columns = 5;
+    boolean big;   // simple mode: taller rows for the big icons
     private int cellW, cellH, iconTop;
     private int highlight = -1;
     private final Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -85,7 +86,7 @@ class Desk extends ViewGroup {
         setMeasuredDimension(w, h);
         cellW = w / columns;
         // rows stretch to fill the whole area down to the dock: no strip left that cannot hold apps
-        int base = U.dpi(getContext(), 86), least = U.dpi(getContext(), 66);   // a second row fits as soon as there is room for it
+        int base = U.dpi(getContext(), big ? 112 : 86), least = U.dpi(getContext(), big ? 92 : 66);   // a second row fits as soon as there is room for it
         int rows = Math.max(1, Math.min(Math.round(h / (float) base), Math.max(1, h / least)));
         cellH = Math.max(1, h / rows);
         boolean[][] used = new boolean[rows][columns];
