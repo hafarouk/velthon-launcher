@@ -103,6 +103,20 @@ adb shell input swipe 900 1300 200 1310 250; sleep 2
 adb shell input swipe 200 1300 900 1310 250; sleep 3; shot 77c_ltr_church
 adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q ChurchActivity && echo "SWIPE L->R: Coptic calendar (good)" || echo "SWIPE L->R: NOT the calendar"
 adb shell input keyevent KEYCODE_BACK; sleep 2
+# v3.78: hold Settings and slide (no menu choice): it follows the finger; to the edge, then onto page 2
+adb shell input motionevent DOWN 898 1260; sleep 1.2; shot 78a_hold
+for X in 940 990 1040 1075; do adb shell input motionevent MOVE $X 1255; done; shot 78b_slide; sleep 1.4
+for Y in 1240 1200 1050; do adb shell input motionevent MOVE 300 $Y; done; adb shell input motionevent UP 300 1050; sleep 2; shot 78c_dropped
+adb shell cat $F | grep -o 'name="desk_p2">[^<]*' | grep -q settings && echo "HOLD-SLIDE: Settings now on page 2 (good)" || echo "HOLD-SLIDE: Settings NOT on page 2"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+# v3.78: the + tile in a folder adds apps
+adb shell input tap 180 1260; sleep 2; dumpr
+read ax ay <<< "$(pos 'Add apps')"; echo "add tile at $ax $ay"
+[ -n "$ax" ] && adb shell input tap $ax $ay; sleep 2; dumpr; shot 79a_picker
+for n in Maps Chrome; do read px py <<< "$(pos $n)"; [ -n "$px" ] && adb shell input tap $px $py; sleep .8; done
+dumpr; read bx by <<< "$(pos 'Add (2)')"; [ -z "$bx" ] && read bx by <<< "$(pos 'Add (1)')"; [ -n "$bx" ] && adb shell input tap $bx $by; sleep 2; shot 79b_folder_after_add
+adb shell cat $F | grep -o 'name="hfolders">[^<]*' | grep -qE 'maps|chrome' && echo "PLUS: apps added to the folder (good)" || echo "PLUS: nothing added"
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input tap 180 1260; sleep 2; shot 74_folder; dumpr; cp rec/s.xml rec/folder.xml 2>/dev/null
 read dx dy <<< "$(pos 'Dummy Test')"; echo "dummy at $dx $dy"
 [ -n "$dx" ] && adb shell input swipe $dx $dy $dx $dy 900; sleep 1.5; shot 75_folder_menu; dumpr
@@ -120,6 +134,7 @@ adb shell input swipe 900 1300 200 1310 250; sleep 3; shot 11_back_page1
 adb shell pm grant $P android.permission.READ_CALENDAR 2>/dev/null
 adb shell input swipe 200 1300 900 1310 250; sleep 9; shot 12_church
 dump; cp rec/s.xml rec/church.xml
+adb shell input swipe 540 1800 540 600 300; sleep 1; adb shell input swipe 540 1800 540 600 300; sleep 1; shot 12b_church_bottom
 adb shell input swipe 300 900 300 1400 300; sleep 2; shot 12b_church_scrolled
 # one page: the church day, then your next events, then the month with feasts and events
 adb shell input swipe 540 1700 540 500 300; sleep 2; shot 12c_church_events

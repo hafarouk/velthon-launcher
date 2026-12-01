@@ -359,6 +359,7 @@ final class L {
         {"Add", "إضافة", "Ajouter", "Añadir", "Hinzufügen", "Adicionar"},
         {"added to ", "أضيفت إلى ", "ajoutées à ", "añadidas a ", "hinzugefügt zu ", "adicionadas a "},
         {"Every app is already in ", "كل التطبيقات موجودة بالفعل في ", "Toutes les applis sont déjà dans ", "Todas las apps ya están en ", "Alle Apps sind schon in ", "Todas as apps já estão em "},
+        {"Developed by", "تطوير", "Développé par", "Desarrollado por", "Entwickelt von", "Desenvolvido por"},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},

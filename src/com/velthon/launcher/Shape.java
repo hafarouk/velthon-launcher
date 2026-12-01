@@ -16,6 +16,16 @@ final class Shape {
     private static final HashMap<String, Bitmap> CACHE = new HashMap<>();
 
     static void clear() { synchronized (CACHE) { CACHE.clear(); } }
+    /** v3.78: the finished home and dock icons are kept on disk too, so after a restart they are not drawn again. */
+    static java.util.HashMap<String, Bitmap> drawnFor(java.util.Collection<String> appKeys) {
+        java.util.HashMap<String, Bitmap> out = new java.util.HashMap<>();
+        synchronized (CACHE) {
+            for (java.util.Map.Entry<String, Bitmap> e : CACHE.entrySet())
+                for (String k : appKeys) if (e.getKey().startsWith(k + "@") || e.getKey().startsWith(k + "#")) { out.put(e.getKey(), e.getValue()); break; }
+        }
+        return out;
+    }
+    static void preload(String cacheKey, Bitmap b) { synchronized (CACHE) { if (!CACHE.containsKey(cacheKey)) CACHE.put(cacheKey, b); } }
     /** v3.78: only one app's drawn icons are thrown away (it was installed or updated), not every icon. */
     static void forget(String pkg) {
         if (pkg == null) { clear(); return; }

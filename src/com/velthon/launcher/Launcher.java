@@ -194,6 +194,7 @@ public class Launcher extends Activity {
         }
         if (!U.prefs(this).getBoolean("homecopy_v378", false)) { HomeCache.forget(this); U.prefs(this).edit().putBoolean("homecopy_v378", true).apply(); }
         try {
+            HomeCache.loadDrawn(this);
             ArrayList<App> cached = HomeCache.load(this);
             if (!cached.isEmpty()) {
                 apps.addAll(cached); for (App a : cached) byKey.put(a.key, a);
@@ -1945,9 +1946,13 @@ public class Launcher extends Activity {
         for (String id : hfolders().keySet()) keys.addAll(folderKeys(id));
         for (String k : keys) { App a = byKey.get(k); if (a != null) on.add(a); }
         final Context c = getApplicationContext();
-        new Thread(new Runnable() { @Override public void run() {
-            try { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) { }
-            HomeCache.save(c, on); } }, "velthon-homecopy").start();
+        final java.util.HashSet<String> hk = new java.util.HashSet<>(keys);
+        ui.postDelayed(new Runnable() { @Override public void run() {     // after the icons are drawn on screen
+            final java.util.HashMap<String, android.graphics.Bitmap> drawn = Shape.drawnFor(hk);
+            new Thread(new Runnable() { @Override public void run() {
+                try { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) { }
+                HomeCache.save(c, on); HomeCache.saveDrawn(c, drawn); } }, "velthon-homecopy").start();
+        } }, 1500);
     }
     private void showDesk() {
         ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120);   // app names take the sky's colours once laid out

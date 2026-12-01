@@ -50,6 +50,7 @@ public class ChurchActivity extends Activity {
         lang = U.langs(this);
         ar = lang.equals("ar");
         loc = U.langLocale(this);
+        dloc = java.util.Locale.getDefault();   // v3.78: dates follow the phone's own language and date format
         scene = new Scene(this);
         View dim = new View(this);
         dim.setBackgroundColor(0x8C060A18);
@@ -76,10 +77,12 @@ public class ChurchActivity extends Activity {
                 }
             }
         });
+        buildFooter();
         setContentView(scene);
         scene.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
-                list.setPadding(dp(20), in.getSystemWindowInsetTop() + dp(14), dp(20), in.getSystemWindowInsetBottom() + dp(40));
+                list.setPadding(dp(20), in.getSystemWindowInsetTop() + dp(14), dp(20), in.getSystemWindowInsetBottom() + dp(78));   // room for the footer
+                foot.setPadding(dp(16), dp(14), dp(16), in.getSystemWindowInsetBottom() + dp(6));
                 if (closeBtn != null) {   // the X sits just under the status bar, top right
                     FrameLayout.LayoutParams xl = (FrameLayout.LayoutParams) closeBtn.getLayoutParams();
                     xl.topMargin = in.getSystemWindowInsetTop() + dp(10); xl.rightMargin = dp(14); closeBtn.setLayoutParams(xl);
@@ -141,13 +144,13 @@ public class ChurchActivity extends Activity {
         TextView prev = text(24, 0xFFF2B640, U.sansBold(this)); prev.setText("‹"); prev.setPadding(dp(2), 0, dp(14), 0);
         TextView next = text(24, 0xFFF2B640, U.sansBold(this)); next.setText("›"); next.setPadding(dp(14), 0, dp(2), 0);
         TextView title = text(16, Color.WHITE, U.sansBold(this)); title.setGravity(Gravity.CENTER);
-        SimpleDateFormat md = new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(loc, "MMMd"), loc);
+        SimpleDateFormat md = new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "MMMd"), dloc);
         title.setText(md.format(first.getTime()) + "  –  " + md.format(last.getTime()));
         prev.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { weekStart.add(Calendar.DAY_OF_MONTH, -7); build(); } });
         next.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { weekStart.add(Calendar.DAY_OF_MONTH, 7); build(); } });
         head.addView(prev); head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f)); head.addView(next);
         card.addView(head);
-        SimpleDateFormat wd = new SimpleDateFormat("EEE", loc);
+        SimpleDateFormat wd = new SimpleDateFormat("EEE", dloc);
         Calendar d = (Calendar) first.clone();
         for (int k = 0; k < 7; k++, d.add(Calendar.DAY_OF_MONTH, 1)) {
             boolean isToday = d.get(Calendar.YEAR) == today.get(Calendar.YEAR) && d.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR);
@@ -215,12 +218,12 @@ public class ChurchActivity extends Activity {
         k.setLetterSpacing(.12f);
         list.addView(k);
         TextView d = text(30, Color.WHITE, U.sansBold(this));
-        d.setText(orthodox ? Church.copticDate(now, lang) : new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEMMMMd"), loc).format(now.getTime()));
+        d.setText(orthodox ? Church.copticDate(now, lang) : new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "EEEEMMMMd"), dloc).format(now.getTime()));
         d.setPadding(0, dp(4), 0, 0);
         list.addView(d);
         if (orthodox) {
             TextView g = text(15, 0xD9FFFFFF, U.sans(this));
-            g.setText(new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(loc, "EEEEMMMMdyyyy"), loc).format(now.getTime()));
+            g.setText(new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "EEEEMMMMdyyyy"), dloc).format(now.getTime()));
             list.addView(g);
         }
         String[] season = Church.season(this);
@@ -298,18 +301,10 @@ public class ChurchActivity extends Activity {
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, dp(7), 0, dp(7));
                 Calendar on = (Calendar) day.clone(); on.add(Calendar.DAY_OF_MONTH, f.days);
-                LinearLayout when = new LinearLayout(this);
-                when.setOrientation(LinearLayout.VERTICAL);
-                when.setGravity(Gravity.CENTER);
-                TextView dd = text(19, f.days == 0 ? 0xFFF2B640 : Color.WHITE, U.sansBold(this));
-                dd.setGravity(Gravity.CENTER);
-                dd.setText(String.valueOf(on.get(Calendar.DAY_OF_MONTH)));
-                when.addView(dd);
-                TextView mm = text(11, 0xB3FFFFFF, U.sans(this));
-                mm.setGravity(Gravity.CENTER);
-                mm.setText(new SimpleDateFormat("MMM", loc).format(on.getTime()).toUpperCase(loc));
-                when.addView(mm);
-                row.addView(when, new LinearLayout.LayoutParams(dp(46), -2));
+                TextView when = text(14, f.days == 0 ? 0xFFF2B640 : Color.WHITE, U.sansBold(this));   // "25 Feb" on one line, the phone's way
+                when.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                when.setText(dayMonth(on));
+                row.addView(when, new LinearLayout.LayoutParams(dp(64), -2));
                 LinearLayout tx = new LinearLayout(this);
                 tx.setOrientation(LinearLayout.VERTICAL);
                 tx.setPadding(dp(12), 0, 0, 0);
@@ -342,18 +337,10 @@ public class ChurchActivity extends Activity {
                 LinearLayout row = new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, dp(7), 0, dp(7));
-                LinearLayout when = new LinearLayout(this);
-                when.setOrientation(LinearLayout.VERTICAL);
-                when.setGravity(Gravity.CENTER);
-                TextView dd = text(19, in == 0 ? HOLIDAY : Color.WHITE, U.sansBold(this));
-                dd.setGravity(Gravity.CENTER);
-                dd.setText(String.valueOf(on.get(Calendar.DAY_OF_MONTH)));
-                when.addView(dd);
-                TextView mm = text(11, 0xB3FFFFFF, U.sans(this));
-                mm.setGravity(Gravity.CENTER);
-                mm.setText(new SimpleDateFormat("MMM", loc).format(on.getTime()).toUpperCase(loc));
-                when.addView(mm);
-                row.addView(when, new LinearLayout.LayoutParams(dp(46), -2));
+                TextView when = text(14, in == 0 ? HOLIDAY : Color.WHITE, U.sansBold(this));   // "25 Feb" on one line, the phone's way
+                when.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                when.setText(dayMonth(on));
+                row.addView(when, new LinearLayout.LayoutParams(dp(64), -2));
                 LinearLayout tx = new LinearLayout(this);
                 tx.setOrientation(LinearLayout.VERTICAL);
                 tx.setPadding(dp(12), 0, 0, 0);
@@ -383,11 +370,37 @@ public class ChurchActivity extends Activity {
             card.addView(m);
             add(card);
         }
-        TextView src = text(11.5f, 0x99FFFFFF, U.sans(this));
-        src.setText(t("Synaxarium: CopticChurch.net") + (!holidaysShown ? "" : "  ·  " + t("Holidays: Nager.Date")));
-        src.setGravity(Gravity.CENTER);
-        src.setPadding(0, dp(18), 0, 0);
-        list.addView(src);
+        if (footSrc != null) footSrc.setText(t("Synaxarium: CopticChurch.net") + (!holidaysShown ? "" : "  ·  " + t("Holidays: Nager.Date")));
+    }
+    private java.util.Locale dloc;
+    private String dayMonth(Calendar on) {
+        return new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "dMMM"), dloc).format(on.getTime());
+    }
+    // v3.78: a small fixed footer: the sources, and "Developed by VELTHON" with the logo; the page scrolls above it
+    private TextView footSrc; private LinearLayout foot;
+    private void buildFooter() {
+        foot = new LinearLayout(this);
+        foot.setOrientation(LinearLayout.VERTICAL);
+        foot.setGravity(Gravity.CENTER_HORIZONTAL);
+        foot.setPadding(dp(16), dp(14), dp(16), dp(8));
+        foot.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[] {0xF2060A18, 0xCC060A18, 0x00060A18}));
+        footSrc = text(9.5f, 0x8CFFFFFF, U.sans(this));
+        footSrc.setGravity(Gravity.CENTER);
+        foot.addView(footSrc);
+        LinearLayout by = new LinearLayout(this);
+        by.setGravity(Gravity.CENTER_VERTICAL);
+        by.setPadding(0, dp(4), 0, 0);
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        try { logo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(getAssets().open("logo_small.png"))); } catch (Throwable ignored) { }
+        logo.setAlpha(.85f);
+        by.addView(logo, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        TextView dev = text(9.5f, 0xA6FFFFFF, U.sans(this));
+        dev.setText(t("Developed by") + " VELTHON");
+        dev.setPadding(dp(5), 0, 0, 0);
+        by.addView(dev);
+        foot.addView(by);
+        scene.addView(foot, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
     }
 
     private boolean holidaysShown;

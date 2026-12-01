@@ -100,10 +100,48 @@ final class HomeCache {
         try (FileOutputStream o = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
         tmp.renameTo(out);
     }
+    // ---- the finished icons (in the chosen shape and style), named by their cache key
+    private static File drawnDir(Context c) { return new File(dir(c), "drawn"); }
+    static void saveDrawn(Context c, java.util.Map<String, Bitmap> m) {
+        try {
+            File d = drawnDir(c); d.mkdirs();
+            StringBuilder idx = new StringBuilder(); ArrayList<String> keep = new ArrayList<>();
+            for (java.util.Map.Entry<String, Bitmap> e : m.entrySet()) {
+                String fn = Integer.toHexString(e.getKey().hashCode()) + "_" + e.getKey().length() + ".png";
+                keep.add(fn); idx.append(e.getKey()).append('\t').append(fn).append('\n');
+                File f = new File(d, fn);
+                if (f.exists()) continue;
+                File tmp = new File(d, fn + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) { e.getValue().compress(Bitmap.CompressFormat.PNG, 100, o); }
+                tmp.renameTo(f);
+            }
+            File tmp = new File(d, "index.tsv.tmp");
+            try (OutputStreamWriter w = new OutputStreamWriter(new FileOutputStream(tmp), "UTF-8")) { w.write(idx.toString()); }
+            tmp.renameTo(new File(d, "index.tsv"));
+            File[] all = d.listFiles();
+            if (all != null) for (File f : all) if (f.getName().endsWith(".png") && !keep.contains(f.getName())) f.delete();
+        } catch (Throwable ignored) { }
+    }
+    static void loadDrawn(Context c) {
+        try {
+            File idx = new File(drawnDir(c), "index.tsv");
+            if (!idx.exists()) return;
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inPremultiplied = true;
+            for (String line : new String(readAll(idx), "UTF-8").split("\n")) {
+                String[] f = line.split("\t");
+                if (f.length < 2) continue;
+                Bitmap b = BitmapFactory.decodeFile(new File(drawnDir(c), f[1]).getPath(), o);
+                if (b != null) Shape.preload(f[0], b);
+            }
+        } catch (Throwable ignored) { }
+    }
+
     /** Icons change when an app updates or the icon style changes: start the copy afresh. */
     static void forget(Context c) {
         File[] all = dir(c).listFiles();
-        if (all != null) for (File f : all) f.delete();
+        if (all != null) for (File f : all) if (f.isFile()) f.delete();
+        File[] dr = drawnDir(c).listFiles();
+        if (dr != null) for (File f : dr) f.delete();
     }
 
     private static byte[] readAll(File f) throws java.io.IOException {
