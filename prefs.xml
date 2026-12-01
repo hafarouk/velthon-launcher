@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="wx_alert">wind,19,1</string>
+    <boolean name="dock_filled6" value="true" />
+    <string name="lock_log">03:01:36 unlocked</string>
+    <string name="syn_day">3_22</string>
+    <string name="swipe_left">page</string>
+    <string name="wx_region">Washington</string>
+    <string name="swipe_right">church</string>
+    <string name="wx_official"></string>
+    <long name="lon" value="-4585063390332029030" />
+    <string name="syn_all">The Martyrdom of Saints Cosmas, Damian, Their Brothers and Their Mother</string>
+    <boolean name="asked_loc" value="true" />
+    <int name="wx_temp" value="49" />
+    <boolean name="swipe_v377" value="true" />
+    <boolean name="homecopy_v378" value="true" />
+    <long name="syn_at" value="1796094084642" />
+    <long name="wx_at" value="1796094088253" />
+    <string name="wx_cc">US</string>
+    <string name="dock">com.android.dialer/com.android.dialer.main.impl.MainActivity|com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity|com.android.camera2/com.android.camera.CameraLauncher|com.android.chrome/com.google.android.apps.chrome.Main|com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity|com.android.contacts/com.android.contacts.activities.PeopleActivity</string>
+    <string name="wx_city"></string>
+    <string name="syn_name">The Martyrdom of Saints Cosmas, Damian, Their Brothers and Their Mother</string>
+    <long name="lat" value="4631897455793836078" />
+    <boolean name="wx_f" value="true" />
+    <int name="wx_code" value="3" />
+    <string name="wx_fc">22,49,51,0;01,48,3,0;04,47,3,0;07,46,3,0;10,47,3,1;</string>
+</map>

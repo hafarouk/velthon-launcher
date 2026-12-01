@@ -1,0 +1,60 @@
+== warm: Settings, then Home (6 times)
+warm total_ms 497
+resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 33|resume entrance 113|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 4|resume showWeather 6|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 5|resume rest 0|resume first_frame 177|apps loaded 19 in 680|apps shown in 9|
+Warning: Activity not started, its current task has been brought to the front
+warm total_ms 215
+resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 2|resume entrance 5|resume super.onResume 0|resume super.onResume 5|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 1|resume showWeather 4|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 13|resume rest 0|resume first_frame 52|
+Warning: Activity not started, its current task has been brought to the front
+warm total_ms 165
+resume NavGuard.check 1|resume LockSaver.watch 0|resume showAlarm 5|resume entrance 4|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 1|resume showWeather 17|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 12|resume rest 0|resume first_frame 58|apps loaded 19 in 307|apps shown in 2|
+Warning: Activity not started, its current task has been brought to the front
+warm total_ms 177
+apps loaded 19 in 486|apps shown in 24|resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 5|resume entrance 4|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 1|resume showWeather 5|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 7|resume rest 0|resume first_frame 56|
+Warning: Activity not started, its current task has been brought to the front
+warm total_ms 177
+resume NavGuard.check 1|resume LockSaver.watch 1|resume showAlarm 2|resume entrance 5|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 2|resume showWeather 6|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 7|resume rest 0|resume first_frame 31|
+Warning: Activity not started, its current task has been brought to the front
+warm total_ms 157
+resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 1|resume entrance 8|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 1|resume scene.refresh 0|resume showVerse 1|resume showWeather 7|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 11|resume rest 0|resume first_frame 42|
+== killed: Android closes the launcher while another app is open, then Home (4 times)
+Warning: Activity not started, its current task has been brought to the front
+killed total_ms 2523
+home from saved copy: 5 apps in 492|create total 493|resume NavGuard.check 2|resume LockSaver.watch 6|resume showAlarm 4|resume entrance 0|resume super.onResume 1|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 37|resume showWeather 28|resume showDesk+Dock 0|resume scheduleHour 1|resume startTilt 4|resume rest 0|resume first_frame 173|apps loaded 19 in 278|apps shown in 123|
+Warning: Activity not started, its current task has been brought to the front
+killed total_ms 1917
+home from saved copy: 9 apps in 181|create total 182|resume NavGuard.check 0|resume LockSaver.watch 1|resume showAlarm 8|resume entrance 0|resume super.onResume 45|resume super.onResume 0|resume scene.refresh 1|resume scene.refresh 0|resume showVerse 189|resume showWeather 16|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 65|resume rest 1|apps loaded 19 in 372|resume first_frame 456|apps shown in 36|
+Warning: Activity not started, its current task has been brought to the front
+killed total_ms 1946
+home from saved copy: 9 apps in 168|create total 169|resume NavGuard.check 1|resume LockSaver.watch 1|resume showAlarm 5|resume entrance 0|resume super.onResume 0|resume super.onResume 1|resume scene.refresh 3|resume scene.refresh 0|resume showVerse 78|resume showWeather 43|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 6|resume rest 0|resume first_frame 187|apps loaded 19 in 317|apps shown in 18|
+Warning: Activity not started, its current task has been brought to the front
+killed total_ms 1850
+home from saved copy: 9 apps in 196|create total 198|resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 6|resume entrance 0|resume super.onResume 1|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 72|resume showWeather 26|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 64|resume rest 0|apps loaded 19 in 228|resume first_frame 254|apps shown in 60|
+== with Chrome open in between (heavier app)
+chrome total_ms 260
+resume NavGuard.check 0|resume LockSaver.watch 1|resume showAlarm 3|resume entrance 8|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 3|resume showWeather 8|resume showDesk+Dock 0|resume scheduleHour 6|resume startTilt 9|resume rest 0|resume first_frame 68|
+chrome total_ms 163
+resume NavGuard.check 0|resume LockSaver.watch 0|resume showAlarm 0|resume entrance 13|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 0|resume showVerse 1|resume showWeather 20|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 4|resume rest 1|resume first_frame 56|
+chrome total_ms 171
+resume NavGuard.check 0|resume LockSaver.watch 1|resume showAlarm 4|resume entrance 4|resume super.onResume 0|resume super.onResume 0|resume scene.refresh 0|resume scene.refresh 1|resume showVerse 0|resume showWeather 5|resume showDesk+Dock 0|resume scheduleHour 0|resume startTilt 9|resume rest 0|resume first_frame 50|
+== opening the app list (5 times)
+drawer first_frame 87|
+drawer first_frame 133|
+
+drawer first_frame 104|
+drawer first_frame 104|
+== start-up steps after Android closed it
+Warning: Activity not started, its current task has been brought to the front
+create Scene 76
+create buildHome 103
+create buildDropBar 105
+create buildDrawer 132
+create setContentView 132
+home from saved copy: 9 apps in 166
+create loadApps 166
+create total 167
+apps loaded 19 in 374
+resume first_frame 374
+apps shown in 21
+== warm screens right after Home
+Warning: Activity not started, its current task has been brought to the front
+           TOTAL PSS:    64210            TOTAL RSS:   161192       TOTAL SWAP PSS:      257
