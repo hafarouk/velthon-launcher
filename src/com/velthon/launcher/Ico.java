@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
 final class Ico extends Drawable {
     static final int HOME = 0, HEART = 1, GRID = 2, BELL = 3, SEARCH = 4, SHARE = 5, SOUND = 6, BOOK = 7,
             GEAR = 8, CLOSE = 9, HEART_FULL = 10, SHUFFLE = 11, BACK = 12, NEXT = 13,
-            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19, BRIEFCASE = 20;
+            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19, BRIEFCASE = 20, PILL = 21, CLOCK = 22;
     final int type;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -115,6 +115,19 @@ final class Ico extends Drawable {
                 path.moveTo(10.6f, 13.4f); path.quadTo(12, 12, 13.4f, 13.4f);
                 path.moveTo(3.4f, 13.6f); path.lineTo(2, 9.5f);
                 path.moveTo(20.6f, 13.6f); path.lineTo(22, 9.5f);
+                c.drawPath(path, p); break;
+            case CLOCK:   // a round clock face at about ten past ten
+                c.drawCircle(12, 12, 9, p);
+                path.moveTo(12, 6.5f); path.lineTo(12, 12); path.lineTo(15.8f, 14.2f);
+                c.drawPath(path, p); break;
+            case PILL:   // a capsule lying on a slant, split in two halves, with a small round tablet beside it
+                c.save(); c.rotate(-45, 10.5f, 13.5f);
+                c.drawRoundRect(new android.graphics.RectF(3, 10, 18, 17), 3.5f, 3.5f, p);
+                path.moveTo(10.5f, 10); path.lineTo(10.5f, 17);
+                c.drawPath(path, p); path.reset();
+                c.restore();
+                c.drawCircle(18.5f, 18.5f, 3.2f, p);
+                path.moveTo(16.3f, 20.7f); path.lineTo(20.7f, 16.3f);
                 c.drawPath(path, p); break;
             case BRIEFCASE:   // a work bag: body, handle, a band across the middle
                 c.drawRoundRect(new android.graphics.RectF(3, 7.5f, 21, 19.5f), 2.4f, 2.4f, p);

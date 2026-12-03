@@ -314,7 +314,7 @@ public class SettingsActivity extends Activity {
         section(Ico.HOME, L.t("Stand up"), L.t("A nudge to stand and stretch"),
                 choice(L.t("Remind me"), "stand", "off", new String[] {L.t("Off"), L.t("Every 30 minutes"), L.t("Every 45 minutes"), L.t("Every hour")}, new String[] {"off", "30", "45", "60"}));
         if (!w.equals("off") || !st.equals("off"))
-            section(Ico.BELL, L.t("When"), L.t("Reminders only in these hours"),
+            section(Ico.CLOCK, L.t("Reminder hours"), L.t("Water and stand reminders come only between these hours. Medicines always come on time."),
                     choice(L.t("Hours"), "well_hours", "8-21", new String[] {"7 AM – 8 PM", "8 AM – 9 PM", "9 AM – 10 PM"}, new String[] {"7-20", "8-21", "9-22"}));
         // v3.83: medicines — name, times, every day or from a date to a date
         java.util.ArrayList<View> mr = new java.util.ArrayList<>();
@@ -328,7 +328,7 @@ public class SettingsActivity extends Activity {
                 java.util.ArrayList<Meds.Med> l = Meds.all(SettingsActivity.this);
                 p().edit().putString("med_due", l.get(0).id).putLong("med_due_at", System.currentTimeMillis()).putLong("med_at", System.currentTimeMillis()).apply();
                 finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } }));
-        section(Ico.BELL, L.t("Medicines"), L.t("A reminder that pops up with the medicine's name and time"), mr.toArray(new View[0]));
+        section(Ico.PILL, L.t("Medicines"), L.t("A reminder that pops up with the medicine's name and time"), mr.toArray(new View[0]));
         Reminders.schedule(this);
     }
     private void weatherPage() {

@@ -478,6 +478,8 @@ final class L {
         {"Times", "الأوقات", "Heures", "Horas", "Uhrzeiten", "Horários"},
         {"Your medicine times", "مواعيد أدويتك", "Vos heures de médicaments", "Tus horas de medicina", "Ihre Medikamentenzeiten", "Seus horários de remédio"},
         {"I took it", "تناولته", "Je l'ai pris", "Ya la tomé", "Genommen", "Já tomei"},
+        {"Reminder hours", "ساعات التذكير", "Heures des rappels", "Horas de recordatorios", "Erinnerungszeiten", "Horário dos lembretes"},
+        {"Water and stand reminders come only between these hours. Medicines always come on time.", "تذكير الماء والوقوف يأتي فقط بين هذه الساعات. أما الأدوية فتأتي دائماً في وقتها.", "Les rappels eau et se lever arrivent seulement entre ces heures. Les médicaments arrivent toujours à l'heure.", "Los avisos de agua y levantarse solo llegan entre estas horas. Las medicinas siempre llegan a su hora.", "Wasser- und Aufsteh-Erinnerungen kommen nur zwischen diesen Uhrzeiten. Medikamente kommen immer pünktlich.", "Os lembretes de água e levantar só chegam entre esses horários. Os remédios sempre chegam na hora."},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},
