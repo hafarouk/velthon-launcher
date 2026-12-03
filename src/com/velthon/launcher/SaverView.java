@@ -79,7 +79,9 @@ class SaverView extends View {
     /** The lock screen's battery and network row, drawn right under the verse (null elsewhere). */
     StatusLine status;
     /** Where the date (and feast) lines end: the room under them is free. */
-    float infoBottom() { return getHeight() * .07f + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
+    /** v3.83: where the clock starts — the clock, verse, line and events sit together in the middle of the screen. */
+    private float baseTop;
+    float infoBottom() { return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private static final class Leaf { float x, y, vy, size, rot, vr, sway, phase, flip; int sprite; boolean snow; }
@@ -184,9 +186,8 @@ class SaverView extends View {
         int tw = Math.round(w * .86f);
         int len = (langs.equals("ar") ? 0 : verse.en.length()) + (!langs.equals("ar") ? 0 : verse.ar.length());
         // a calm, readable size: like the home screen, a little larger for short verses, never oversized
-        float size = w * (len > 260 ? .050f : len > 180 ? .055f : len > 110 ? .060f : .065f);
+        float size = w * (len > 260 ? .040f : len > 180 ? .044f : len > 110 ? .048f : .052f);   // v3.83: the verse in smaller type under the clock
         int evCount = Events.next(getContext(), 2).size();
-        if (evCount > 0) size *= len > 120 ? .74f : .84f;   // room for the "Up next" card under it
         String ts = U.prefs(getContext()).getString("text_scale", "auto");
         if (ts.equals("small")) size *= .88f; else if (ts.equals("large")) size *= 1.12f;
         enP.setTextSize(size); arP.setTextSize(size * 1.02f); refP.setTextSize(size * .62f);
@@ -222,7 +223,14 @@ class SaverView extends View {
         if (text != null) text.recycle();
         text = Bitmap.createBitmap(w, Math.max(1, th + Math.round(size)), Bitmap.Config.ARGB_8888);
         textC = new Canvas(text);
-        float clockBottom = h * .07f + clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
+        // v3.83: clock, date, verse, a gold line and the next events as one group in the middle of the free space
+        float infoH = clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
+        float evH = evCount > 0 ? evLineH() * (evCount + 1.2f) : 0;
+        float rowRoom0 = status != null ? status.rowHeight() * 1.25f : 0;
+        float group = infoH + h * .02f + th + rowRoom0 + evH;
+        float free = h - reserveBottom;
+        baseTop = Math.max(h * .06f, Math.min(h * .2f, (free - group) / 2f));
+        float clockBottom = baseTop + clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
         float glassBottom = oy + GLASS_BOTTOM * k;
         float bottomLimit = Math.min(glassBottom, h * .9f);
         float rowRoom = status != null ? status.rowHeight() * 1.25f : 0;   // the battery and network row under the verse
@@ -246,7 +254,7 @@ class SaverView extends View {
         }
         // room for the calendar events under the verse: lift the verse by half their height
         if (evCount > 0) {   // the verse right under the date, the card right under the verse
-            float clockB = h * .07f + clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
+            float clockB = baseTop + clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
             textTop = clockB + h * .01f;
         }
         // colours by what is behind each part: dark letters on the bright sun or moon, white on a dark sky
@@ -258,7 +266,7 @@ class SaverView extends View {
         if (mixed) { sr2 = U.dp(getContext(), 2.2f); sc2 = vl ? 0xB3FFFFFF : 0xB3000000; }   // a halo in the opposite tone
         enP.setShadowLayer(sr2, 0, U.dp(getContext(), vl ? .6f : 1.2f), sc2); arP.setShadowLayer(sr2, 0, U.dp(getContext(), vl ? .6f : 1.2f), sc2);
         refP.setShadowLayer(sr2, 0, U.dp(getContext(), vl ? .6f : 1.2f), sc2);
-        float dy = h * .07f + clockH + dateP.getTextSize() * 1.9f;
+        float dy = baseTop + clockH + dateP.getTextSize() * 1.9f;
         boolean dl = lum(w * .2f, dy - dateP.getTextSize(), w * .8f, dy) > Launcher.LIGHT;
         dateP.setColor(dl ? Launcher.INK : Color.WHITE);
         dateP.setShadowLayer(sr2, 0, U.dp(getContext(), dl ? .6f : 1.2f), dl ? 0xB3FFFFFF : 0xB3000000);
@@ -370,7 +378,7 @@ class SaverView extends View {
         int m = cal.get(Calendar.MINUTE);
         float drift = (m % 7 - 3) * U.dp(getContext(), 1.5f), driftY = (m % 5 - 2) * U.dp(getContext(), 1.5f);
         String t = DateFormat.format(DateFormat.is24HourFormat(getContext()) ? "HH:mm" : "hh:mm", cal).toString();
-        float top = h * .07f + driftY;
+        float top = baseTop + driftY;
         String key = t + "@" + w;
         if (!key.equals(clockKey)) {
             clockKey = key;
@@ -473,47 +481,38 @@ class SaverView extends View {
         }
     }
 
-    private final Paint cardP = new Paint(Paint.ANTI_ALIAS_FLAG), markP = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint evTitle = new TextPaint(Paint.ANTI_ALIAS_FLAG), evWhen = new TextPaint(Paint.ANTI_ALIAS_FLAG), evHead = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    /** "UP NEXT", then each event: an amber marker, its title in bold and when it is, on a light frosted card. */
+    private final Paint markP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint evTitle = new TextPaint(Paint.ANTI_ALIAS_FLAG), evWhen = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private float evLineH() { return getWidth() * .036f * 1.65f; }
+    /** v3.83: no card and no border — a short gold line under the verse, then each event on one line:
+     *  its time or date in gold, a thin bar, then the event in white. */
     private void drawEvents(Canvas c, int w, float top) {
         java.util.ArrayList<String[]> ev = Events.next(getContext(), 2);
         if (ev.isEmpty()) return;
         float d = getResources().getDisplayMetrics().density;
-        float ts = w * .038f;
-        evTitle.setTextSize(ts); evTitle.setTypeface(U.sansBold(getContext()));
-        evWhen.setTextSize(ts * .8f); evWhen.setTypeface(U.sans(getContext()));
-        evHead.setTextSize(ts * .62f); evHead.setTypeface(U.sansBold(getContext())); evHead.setLetterSpacing(.18f);
-        float pad = 12 * d, rowH = ts * 1.2f + ts * .8f * 1.25f + 7 * d;
-        float cw = w * .84f, cx = (w - cw) / 2f;
-        float ch = pad + evHead.getTextSize() * 1.6f + rowH * ev.size() + pad * .5f;
-        // on the clear wood below the Bible and the mug (or just under the verse when there is no sill)
-        // on the lock screen (the unlock button below): right under the verse; elsewhere on the clear wood under the sill
-        float y0 = reserveBottom > 0 || !(sky && sill != null) ? top + 6 * d : Math.max(top + 14 * d, getHeight() - ch - 44 * d);
-        boolean bright = lum(cx, y0, cx + cw, y0 + ch) > Launcher.LIGHT;
-        int ink2 = bright ? Launcher.INK : Color.WHITE, soft2 = bright ? 0xCC23334A : 0xD9FFFFFF;
-        evTitle.setColor(ink2); evWhen.setColor(soft2); evHead.setColor(bright ? 0xFF874C0C : 0xFFF2BC4E);
-        android.graphics.RectF card = new android.graphics.RectF(cx, y0, cx + cw, y0 + ch);
-        cardP.setColor(bright ? 0x4DFFFFFF : 0x29FFFFFF);
-        c.drawRoundRect(card, 22 * d, 22 * d, cardP);
-        cardP.setStyle(Paint.Style.STROKE); cardP.setStrokeWidth(d); cardP.setColor(bright ? 0x59FFFFFF : 0x33FFFFFF);
-        c.drawRoundRect(card, 22 * d, 22 * d, cardP);
-        cardP.setStyle(Paint.Style.FILL);
-        float x = cx + pad, y = y0 + pad + evHead.getTextSize();
-        c.drawText(L.t("Up next").toUpperCase(), x, y, evHead);
-        y += evHead.getTextSize() * .6f;
-        for (int i = 0; i < ev.size(); i++) {
-            float ry = y + i * rowH + 6 * d;
-            boolean live = ev.get(i).length > 2;          // happening now: a green marker
-            markP.setColor(live ? 0xFF4CC38A : 0xFFF0A93A);
-            c.drawRoundRect(new android.graphics.RectF(x, ry + 2 * d, x + 4 * d, ry + rowH - 8 * d), 2 * d, 2 * d, markP);
-            float tx = x + 14 * d, avail = cw - pad * 2 - 14 * d;
-            c.drawText(TextUtils.ellipsize(ev.get(i)[0], evTitle, avail, TextUtils.TruncateAt.END).toString(), tx, ry + ts, evTitle);
-            c.drawText(ev.get(i)[1], tx, ry + ts + evWhen.getTextSize() * 1.35f, evWhen);
-            if (i < ev.size() - 1) {
-                markP.setColor(bright ? 0x262B3D55 : 0x26FFFFFF);
-                c.drawRect(tx, ry + rowH - 3 * d, cx + cw - pad, ry + rowH - 3 * d + Math.max(1, d * .6f), markP);
-            }
+        float ts = w * .036f, lh = evLineH();
+        boolean bright = lum(w * .1f, top, w * .9f, top + lh * (ev.size() + 1)) > Launcher.LIGHT;
+        int ink = bright ? Launcher.INK : Color.WHITE, gold = bright ? 0xFF874C0C : 0xFFF2BC4E;
+        float sr = U.dp(getContext(), 1.4f); int sc = bright ? 0xB3FFFFFF : 0xB3000000;
+        evTitle.setTextSize(ts); evTitle.setTypeface(U.sans(getContext())); evTitle.setColor(ink); evTitle.setShadowLayer(sr, 0, d, sc);
+        evWhen.setTextSize(ts); evWhen.setTypeface(U.sansBold(getContext())); evWhen.setShadowLayer(sr, 0, d, sc);
+        // the gold line
+        float y = top + lh * .45f;
+        markP.setColor(gold); markP.setStrokeWidth(Math.max(2f, 1.6f * d)); markP.setStrokeCap(Paint.Cap.ROUND);
+        c.drawLine(w / 2f - 32 * d, y, w / 2f + 32 * d, y, markP);
+        y += lh * .55f;
+        for (String[] e : ev) {
+            y += lh;
+            boolean live = e.length > 2;
+            evWhen.setColor(live ? 0xFF4CC38A : gold);
+            String when = e[1], bar = "  |  ";
+            float ww = evWhen.measureText(when), bw = evTitle.measureText(bar), max = w * .86f;
+            String title = TextUtils.ellipsize(e[0], evTitle, Math.max(w * .25f, max - ww - bw), TextUtils.TruncateAt.END).toString();
+            float tw = evTitle.measureText(title), x = (w - (ww + bw + tw)) / 2f;
+            c.drawText(when, x, y - lh * .3f, evWhen);
+            int keep = evTitle.getColor(); evTitle.setColor((gold & 0x00FFFFFF) | 0x99000000);
+            c.drawText(bar, x + ww, y - lh * .3f, evTitle); evTitle.setColor(keep);
+            c.drawText(title, x + ww + bw, y - lh * .3f, evTitle);
         }
     }
 

@@ -68,9 +68,10 @@ final class Events {
                     if (end <= now) continue;
                 }
                 if (begin <= now) {   // happening now: first, with when it ends
-                    String until = allDay ? L.in(U.langs(c), "All day")
-                            : L.in(U.langs(c), "until ") + DateFormat.getTimeFormat(c).format(new java.util.Date(end));
-                    live.add(new String[] {title.trim(), L.in(U.langs(c), "Now  ·  ") + until, "live"});
+                    // v3.83: the time in the phone's own language and format, not the verse language
+                    String until = allDay ? L.t("All day")
+                            : L.t("until ") + DateFormat.getTimeFormat(c).format(new java.util.Date(end));
+                    live.add(new String[] {title.trim(), L.t("Now  ·  ") + until, "live"});
                 } else coming.add(new String[] {title.trim(), when(c, begin, allDay, ar)});
             }
             out.addAll(live); out.addAll(coming);
@@ -83,10 +84,13 @@ final class Events {
         Calendar at = Calendar.getInstance(); at.setTimeInMillis(t);
         Calendar today = Calendar.getInstance();
         int dd = dayIndex(at) - dayIndex(today);
-        String day = dd <= 0 ? L.in(U.langs(c), "Today") : dd == 1 ? L.in(U.langs(c), "Tomorrow")
-                : new java.text.SimpleDateFormat(dd < 7 ? "EEE" : DateFormat.getBestDateTimePattern(U.langLocale(c), "EEEdMMM"), U.langLocale(c)).format(at.getTime());
-        if (allDay) return day;
-        return day + " " + DateFormat.getTimeFormat(c).format(at.getTime());
+        // v3.83: today just the time; another day its date — in the phone's language and date format
+        java.util.Locale loc = java.util.Locale.getDefault();
+        String time = DateFormat.getTimeFormat(c).format(at.getTime());
+        if (dd <= 0) return allDay ? L.t("Today") : time;
+        String day = dd == 1 ? L.t("Tomorrow")
+                : new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(loc, "EEEdMMM"), loc).format(at.getTime());
+        return allDay ? day : day + " " + time;
     }
     private static int dayIndex(Calendar c) { return c.get(Calendar.YEAR) * 400 + c.get(Calendar.DAY_OF_YEAR); }
 
