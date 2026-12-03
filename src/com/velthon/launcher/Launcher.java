@@ -160,6 +160,7 @@ public class Launcher extends Activity {
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         // text follows the phone's font size only a little, so the home screen keeps room for apps
         textScale = Math.max(.9f, Math.min(1.5f, getResources().getConfiguration().fontScale));   // follows the phone's text size
+        if (simple()) textScale = Math.max(textScale * 1.25f, 1.3f);   // v3.82 Easy view: larger text everywhere
 
         widgetManager = AppWidgetManager.getInstance(this);
         widgetHost = new Widgets.Host(this, Widgets.HOST);
@@ -495,6 +496,7 @@ public class Launcher extends Activity {
         pt("showVerse");
         showWeather();
         pt("showWeather");
+        if (recreateHome) { recreateHome = false; HomeCache.forget(this); recreate(); return; }   // Easy view on or off: every size changes
         if (quietNow() != wasQuiet) homeDirty = true;     // quiet hours began or ended while away
         if (homeDirty) { showDesk(); showDock(); }
         else { ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120); }   // the names still follow the sky's colours
@@ -913,7 +915,7 @@ public class Launcher extends Activity {
         dockBar.addView(dockBox, new LinearLayout.LayoutParams(-1, -1));
         dockBar.setClipChildren(false); dockBar.setClipToPadding(false);
         dockBox.setClipChildren(false); dockRow.setClipChildren(false); dockRow.setClipToPadding(false);
-        dockWrap.addView(dockBar, new FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM));
+        dockWrap.addView(dockBar, new FrameLayout.LayoutParams(-1, dp(simple() ? 80 : 66), Gravity.BOTTOM));
         dockBubble = new Bubble(this);
         dockBubble.setVisibility(View.GONE);
         dockBubble.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
@@ -1102,6 +1104,7 @@ public class Launcher extends Activity {
         for (int pass = 0; pass < 2; pass++) {
             String ts = U.prefs(this).getString("text_scale", "auto");
             float f = ts.equals("small") ? .88f : ts.equals("large") ? 1.12f : 1f;
+            if (simple()) f *= 1.15f;
             int len = verse.en.length();
             float top = both ? 19 : len < 70 ? 23 : len < 140 ? 22 : 21;
             for (float sz = top * f; sz >= (both ? 14 : 15f) * f; sz -= .5f) {
@@ -1990,7 +1993,7 @@ public class Launcher extends Activity {
 
     private final Runnable recolor = new Runnable() { @Override public void run() { verseColors(); } };
     // v3.76: coming back home rebuilds the icons and widgets only when something about them changed
-    private boolean homeDirty = true;
+    private boolean homeDirty = true, recreateHome;
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener homeChanged = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String k) {
             if (k == null) { homeDirty = true; return; }
@@ -1999,6 +2002,7 @@ public class Launcher extends Activity {
             if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
                     || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
             homeDirty = true;
+            if (k.equals("simple")) { recreateHome = true; }
             if (k.equals("velthon_icons") || k.equals("icon_style") || k.equals("icon_pack")) { HomeCache.forget(Launcher.this); Shape.clear(); clearIcons = true; }
         }
     };
@@ -2046,13 +2050,14 @@ public class Launcher extends Activity {
             int qi = 0; for (String k : vipKeys()) m.put(qi++, k);
             deskHint.setText(L.t("Quiet hours · only your VIP apps")); deskHint.setVisibility(View.VISIBLE);
         }
-        final int isz = simple() ? 64 : 50;
+        final int isz = simple() ? 72 : 50;
         for (java.util.Map.Entry<Integer, String> e : m.entrySet()) {
             final App a = e.getValue().startsWith("folder:") ? homeFolder(e.getValue().substring(7)) : byKey.get(e.getValue());
             if (a == null) continue;
             View t = tile(a, true, isz);
             if (simple() && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1 && ((LinearLayout) t).getChildAt(1) instanceof TextView)
-                ((TextView) ((LinearLayout) t).getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f);
+                { TextView nm = (TextView) ((LinearLayout) t).getChildAt(1);
+                  nm.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f); nm.setTypeface(U.sansBold(this)); nm.setShadowLayer(dp(3), 0, dp(1), 0xE6000000); }
             if (U.prefs(this).getString("show_names", "on").equals("off") && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1)
                 ((LinearLayout) t).getChildAt(1).setVisibility(View.GONE);   // v3.81: names can be hidden
             // on the home screen the tile is a deeper, smoky glass: the symbol stands out on a bright sky
@@ -2197,8 +2202,8 @@ public class Launcher extends Activity {
                     new Intent(Intent.ACTION_VIEW).setType("image/*"), new Intent(Intent.ACTION_VIEW, Uri.parse("content://contacts/people")),
                     new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=")),
                     new Intent(android.provider.Settings.ACTION_SETTINGS), new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.velthon.launcher"))};
-            for (Intent j : jobs) { if (l.size() >= 6) break; String k = appFor(j); if (k != null && byKey.get(k) != null && !l.contains(k)) l.add(k); }
-            for (App a : apps) { if (l.size() >= 6) break; if (a.cn != null && a.mine && !l.contains(a.key) && !a.cn.getPackageName().equals(getPackageName())) l.add(a.key); }
+            for (Intent j : jobs) { if (l.size() >= dockSlots()) break; String k = appFor(j); if (k != null && byKey.get(k) != null && !l.contains(k)) l.add(k); }
+            for (App a : apps) { if (l.size() >= dockSlots()) break; if (a.cn != null && a.mine && !l.contains(a.key) && !a.cn.getPackageName().equals(getPackageName())) l.add(a.key); }
             saveDock(l); U.prefs(this).edit().putBoolean("dock_filled6", true).apply();
         }
         return l;
@@ -2213,6 +2218,8 @@ public class Launcher extends Activity {
         String b = U.prefs(this).getString("dock_bar", "glass");
         dockBar.setBandColor(b.equals("dark") ? 0xB80E1220 : b.equals("light") ? 0xCCF5F2EC : b.equals("clear") ? 0 : 0x75E6E0D6);
     }
+    private int dockDp() { return simple() ? 58 : 46; }
+    private int dockSlots() { return simple() ? 5 : 6; }
     private void showDock() {
         dockBarLook();
         if (apps.isEmpty()) return;
@@ -2224,15 +2231,15 @@ public class Launcher extends Activity {
             if (a == null) continue;
             final int index = dockApps.size();
             dockApps.add(a);
-            View t = tile(a, false, 46);   // a little smaller, so each icon has room around it
+            View t = tile(a, false, dockDp());   // a little smaller, so each icon has room around it
             // the dock follows the chosen icon style (glass symbol, colour icon in glass, or the app's own icon)
             if (t instanceof LinearLayout && ((LinearLayout) t).getChildAt(0) instanceof ImageView) {
                 // the dock can have its own style (Settings, Dock icons), or follow the apps
                 String st = U.prefs(this).getString("dock_icon_style", "same");
                 if (st.equals("same")) st = U.prefs(this).getString("icon_style", "glass");
-                android.graphics.Bitmap ib = st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(46))
-                        : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(46), false)
-                        : Shape.glass(this, a.key, a.icon, dp(46));
+                android.graphics.Bitmap ib = st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(dockDp()))
+                        : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(dockDp()), false)
+                        : Shape.glass(this, a.key, a.icon, dp(dockDp()));
                 // Settings › Dock symbols: the white glass symbols can be gold, like the sun and moon above
                 if (st.equals("glass")) ib = tintSymbols(ib, U.prefs(this).getString("dock_symbol", "white"));
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(), ib));
@@ -2243,11 +2250,11 @@ public class Launcher extends Activity {
         }
         dockN = dockApps.size();
         // the empty places, faint, until an app is dragged there
-        for (int k = dockN; k < 6; k++) {
+        for (int k = dockN; k < dockSlots(); k++) {
             View e = new View(this) {
                 final Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
                 @Override protected void onDraw(Canvas c) {
-                    float sz = dp(46), x = (getWidth() - sz) / 2f, y = (getHeight() - sz) / 2f;
+                    float sz = dp(dockDp()), x = (getWidth() - sz) / 2f, y = (getHeight() - sz) / 2f;
                     pp.setColor(0x1FFFFFFF); pp.setStyle(Paint.Style.FILL);
                     c.drawRoundRect(new android.graphics.RectF(x, y, x + sz, y + sz), sz * .27f, sz * .27f, pp);
                 }
@@ -2263,7 +2270,7 @@ public class Launcher extends Activity {
     /** Each icon box is a clear window in the band; around the boxes the band keeps its milky glass. */
     private void dockHoles() {
         dockBar.holes.clear();
-        float sz = dp(46), in = dp(1.2f);
+        float sz = dp(dockDp()), in = dp(1.2f);
         int[] b = new int[2], v = new int[2];
         dockBar.getLocationInWindow(b);
         for (int i = 0; i < dockRow.getChildCount(); i++) {
@@ -3735,8 +3742,9 @@ public class Launcher extends Activity {
         @Override public long getItemId(int i) { return i; }
         @Override public View getView(int i, View v, ViewGroup parent) {
             App a = shown.get(i);
-            if (v == null) v = tile(a, true, 50);
-            ((ImageView) ((LinearLayout) v).getChildAt(0)).setImageDrawable(shaped(a, 50));
+            int isz = simple() ? 62 : 50;
+            if (v == null) v = tile(a, true, isz);
+            ((ImageView) ((LinearLayout) v).getChildAt(0)).setImageDrawable(shaped(a, isz));
             ((TextView) ((LinearLayout) v).getChildAt(1)).setText(a.label);
             v.setTag(a);
             return v;

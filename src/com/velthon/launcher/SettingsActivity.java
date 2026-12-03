@@ -55,6 +55,7 @@ public class SettingsActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         U.orient(this);
+        EASY = p().getString("simple", "off").equals("on");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         U.clearBars(getWindow());   // no dark band: the picture runs behind the status bar
@@ -102,6 +103,7 @@ public class SettingsActivity extends Activity {
     // v3.80: Settings is a short menu of topics; each opens its own page, and options appear only when
     // the thing they belong to is turned on
     private String pageSel;
+    private boolean EASY;
     private static final String[] SYM = Launcher.SYMBOLS;
     private static final String[] SYM_NAMES = {L.t("White"), L.t("Gold"), L.t("Sky blue"), L.t("Mint"), L.t("Rose"), L.t("Lavender"), L.t("Coral")};
     private void build() {
@@ -140,7 +142,7 @@ public class SettingsActivity extends Activity {
                 return L.t("Verses") + " · " + (ch.equals("off") ? L.t("Church calendar off") : L.t(ch.equals("catholic") ? "Catholic" : "Coptic Orthodox"))
                         + (p().getString("plan", "off").equals("off") ? "" : " · " + L.t("Reading plan"));
             }
-            case "home": return p().getString("simple", "off").equals("on") ? L.t("Simple mode") : L.t("Icons, dock, folders and quiet hours");
+            case "home": return p().getString("simple", "off").equals("on") ? "👓 " + L.t("Easy view") : L.t("Icons, dock, folders and quiet hours");
             case "look": return L.t("Picture, colours and motion");
             case "well": {
                 String w = p().getString("water", "off"), st = p().getString("stand", "off");
@@ -160,6 +162,28 @@ public class SettingsActivity extends Activity {
         }
     }
     private void overview() {
+        final boolean easy = p().getString("simple", "off").equals("on");
+        Glass ez = new Glass(this, 26, easy ? Glass.GOLD_EDGE : Glass.WARM);
+        ez.setOrientation(LinearLayout.HORIZONTAL);
+        ez.setGravity(Gravity.CENTER_VERTICAL);
+        ez.setPadding(dp(16), dp(14), dp(16), dp(14));
+        ImageView gi = new ImageView(this);
+        gi.setImageDrawable(new Ico(Ico.GLASSES, 0xFFF2B640));
+        ez.addView(gi, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout et = new LinearLayout(this); et.setOrientation(LinearLayout.VERTICAL); et.setPadding(dp(12), 0, dp(8), 0);
+        TextView e1 = text(18, Color.WHITE, U.sansBold(this)); e1.setText(L.t("Easy view")); et.addView(e1);
+        TextView e2 = text(12.5f, 0xB3FFFFFF, U.sans(this)); e2.setText(L.t("Bigger icons, names, text and dock — easier on the eyes")); et.addView(e2);
+        ez.addView(et, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView sw = text(14, easy ? 0xFF2A1C00 : Color.WHITE, U.sansBold(this));
+        sw.setText(easy ? L.t("On") : L.t("Off")); sw.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable sg = new android.graphics.drawable.GradientDrawable();
+        sg.setCornerRadius(dp(18)); sg.setColor(easy ? 0xFFF2B640 : 0x33FFFFFF); sw.setBackground(sg);
+        ez.addView(sw, new LinearLayout.LayoutParams(dp(64), dp(36)));
+        ez.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            p().edit().putString("simple", easy ? "off" : "on").apply();
+            recreate(); } });
+        LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(-1, -2); el.topMargin = dp(14);
+        list.addView(ez, el);
         Glass card = new Glass(this, 26, Glass.WARM);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(0, dp(6), 0, dp(6));
@@ -249,6 +273,8 @@ public class SettingsActivity extends Activity {
 
     }
     private void homePage() {
+        section(Ico.GLASSES, L.t("Easy view"), L.t("Bigger icons, names, text and dock — easier on the eyes"),
+                choice(L.t("Easy view"), "simple", "off", new String[] {L.t("Off"), L.t("On")}, new String[] {"off", "on"}));
         String icons = p().getBoolean("velthon_icons", false) ? "line" : p().getString("icon_style", "glass");
         String dock = p().getString("dock_icon_style", "same");
         if (dock.equals("glass") && p().getString("dock_symbol", "white").equals("gold")) dock = "glassgold";
@@ -262,7 +288,6 @@ public class SettingsActivity extends Activity {
                         ? choice(L.t("Symbol colour in the dock"), "dock_symbol", "white", SYM_NAMES, SYM) : null,
                 choice(L.t("Dock bar"), "dock_bar", "glass", new String[] {L.t("Glass"), L.t("Dark"), L.t("Light"), L.t("Clear")}, new String[] {"glass", "dark", "light", "clear"}),
                 choice(L.t("App names on the home screen"), "show_names", "on", new String[] {L.t("Show"), L.t("Hide")}, new String[] {"on", "off"}),
-                choice(L.t("Simple mode"), "simple", "off", new String[] {L.t("Off"), L.t("On: big icons and text, fewer things")}, new String[] {"off", "on"}),
                 p().getString("simple", "off").equals("on") ? null : choice(L.t("Columns"), "@columns", String.valueOf(p().getInt("columns", 3)), new String[] {"3", "4", "5"}, new String[] {"3", "4", "5"}),
                 action(L.t("Icon pack"), IconPacks.label(this), new Runnable() { @Override public void run() { pickIconPack(); } }),
                 choice(L.t("Quiet hours"), "quiet", "off", new String[] {L.t("Off"), "9 PM – 7 AM", "10 PM – 6 AM", L.t("Sundays")}, new String[] {"off", "21", "22", "sun"}),
@@ -480,7 +505,7 @@ public class SettingsActivity extends Activity {
 
     private TextView text(float sp, int color, android.graphics.Typeface tf) {
         TextView t = new TextView(this);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sp);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sp * (EASY ? 1.2f : 1f));
         t.setTextColor(color);
         t.setTypeface(tf != null ? tf : U.sans(this));
         t.setShadowLayer(dp(3), 0, dp(1), 0x66000000);

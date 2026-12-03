@@ -322,6 +322,9 @@ open('rec/p80_new.xml','w').write(s)
 PY
 adb push rec/p80_new.xml /data/local/tmp/v.xml >/dev/null; adb shell "cat /data/local/tmp/v.xml > $F"
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 8; shot 83_simple_mode
+adb shell input swipe 540 1900 540 700 200; sleep 2; shot 83b_easy_applist; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 3; shot 83c_easy_settings; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 2
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 (adb shell screenrecord --time-limit 12 --bit-rate 4000000 /sdcard/wash.mp4 &) ; sleep 1
 adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 4; shot 84_water_card; dumpr

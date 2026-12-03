@@ -447,6 +447,8 @@ final class L {
         {"Mint", "نعناعي", "Menthe", "Menta", "Mint", "Menta"},
         {"Lavender", "لافندر", "Lavande", "Lavanda", "Lavendel", "Lavanda"},
         {"Coral", "مرجاني", "Corail", "Coral", "Koralle", "Coral"},
+        {"Easy view", "العرض السهل", "Affichage facile", "Vista fácil", "Einfache Ansicht", "Vista fácil"},
+        {"Bigger icons, names, text and dock — easier on the eyes", "أيقونات وأسماء ونصوص وشريط أكبر — أريح للعين", "Icônes, noms, texte et dock plus grands — plus reposant pour les yeux", "Iconos, nombres, texto y dock más grandes — más fácil para la vista", "Größere Symbole, Namen, Schrift und Dock — schonender für die Augen", "Ícones, nomes, texto e dock maiores — mais fácil para os olhos"},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},

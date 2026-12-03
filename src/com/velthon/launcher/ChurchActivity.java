@@ -438,7 +438,7 @@ public class ChurchActivity extends Activity {
     }
     private TextView text(float sp, int color, Typeface tf) {
         TextView t = new TextView(this);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sp);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sp * (U.prefs(this).getString("simple", "off").equals("on") ? 1.2f : 1f));
         t.setTextColor(color);
         t.setTypeface(tf != null ? tf : U.sans(this));
         t.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
