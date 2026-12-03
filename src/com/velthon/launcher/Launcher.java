@@ -135,6 +135,69 @@ public class Launcher extends Activity {
     private Glass dropRemove, dropInfo, dropUninstall;
     private FrameLayout drawer;
     private Glass sheet;
+    // v3.83: the Work tab — apps from Android's work profile, on their own, with their own look
+    private boolean workTab;
+    private TextView tabMine, tabWork, workCount, workSub, workBtn;
+    private Glass workPanel;
+    private android.widget.Switch workPause;
+    private boolean workPaused() {
+        if (Build.VERSION.SDK_INT < 24) return false;
+        try {
+            UserManager um = (UserManager) getSystemService(Context.USER_SERVICE);
+            for (UserHandle u : ((LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE)).getProfiles())
+                if (!u.equals(Process.myUserHandle()) && um.isQuietModeEnabled(u)) return true;
+        } catch (Throwable ignored) { }
+        return false;
+    }
+    private UserHandle workUser() {
+        try {
+            for (UserHandle u : ((LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE)).getProfiles())
+                if (!u.equals(Process.myUserHandle())) return u;
+        } catch (Throwable ignored) { }
+        return null;
+    }
+    private void setWorkTab(boolean on) {
+        workTab = on;
+        int b = on ? 0xFF6FB6FF : 0xFFF2B640;
+        for (TextView t : new TextView[] {tabMine, tabWork}) {
+            boolean sel = (t == tabWork) == on;
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setCornerRadius(dp(999));
+            if (sel) g.setColor(b); else g.setColor(0x00000000);
+            t.setBackground(g);
+            t.setTextColor(sel ? 0xFF10141C : 0xE6FFFFFF);
+            t.setTypeface(sel ? U.sansBold(this) : U.sans(this));
+        }
+        Drawable wi = new Ico(Ico.BRIEFCASE, on ? 0xFF10141C : 0xE6FFFFFF);
+        wi.setBounds(0, 0, dp(15), dp(15));
+        tabWork.setCompoundDrawablesRelative(wi, null, null, null);
+        sheet.setStyle(on ? Glass.BLUE : Glass.DARK);
+        if (query != null && query.getText().length() > 0) query.setText("");
+        query.setHint(L.t(on ? "Search work apps" : "Search apps"));
+        filter();
+        grid.setSelection(0);
+    }
+    private void showWorkPanel(int n) {
+        if (workPanel == null) return;
+        boolean has = workUser() != null;
+        boolean paused = has && workPaused();
+        workCount.setText(has ? L.t("Work apps") + " · " + n : L.t("No work profile on this phone"));
+        workSub.setText(!has ? L.t("Your company sets it up with its own app, such as Company Portal or Android Device Policy. Work apps then show here, apart from your own.")
+                : paused ? L.t("Work apps are paused: no work notifications until you turn them back on.")
+                : L.t("From your work profile. Kept apart from your personal apps."));
+        workPause.setVisibility(has && Build.VERSION.SDK_INT >= 28 ? View.VISIBLE : View.GONE);
+        workPause.setOnCheckedChangeListener(null);
+        workPause.setChecked(has && !paused);
+        workPause.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton v, boolean on) {
+                // you asked for it with the switch: Android pauses or resumes the work profile (and may ask to unlock it)
+                try { ((UserManager) getSystemService(Context.USER_SERVICE)).requestQuietModeEnabled(!on, workUser()); }
+                catch (Throwable t) { try { startActivity(new Intent(android.provider.Settings.ACTION_SYNC_SETTINGS)); } catch (Throwable ignored) { } }
+                ui.postDelayed(new Runnable() { @Override public void run() { showWorkPanel(countWork()); adapter.notifyDataSetChanged(); } }, 900);
+            } });
+        workBtn.setVisibility(has ? View.GONE : View.VISIBLE);
+    }
+    private int countWork() { int n = 0; for (App a : apps) if (!a.mine) n++; return n; }
     private EditText query;
     private GridView grid;
     private LinearLayout chips;
@@ -220,6 +283,11 @@ public class Launcher extends Activity {
         f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED); f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packages, f);
+        IntentFilter wf = new IntentFilter();   // the work profile was paused, resumed, added or removed
+        wf.addAction("android.intent.action.MANAGED_PROFILE_AVAILABLE"); wf.addAction("android.intent.action.MANAGED_PROFILE_UNAVAILABLE");
+        wf.addAction("android.intent.action.MANAGED_PROFILE_ADDED"); wf.addAction("android.intent.action.MANAGED_PROFILE_REMOVED");
+        wf.addAction("android.intent.action.MANAGED_PROFILE_UNLOCKED");
+        registerReceiver(workChanged, wf);
         android.util.Log.i("velthon-perf", "create total " + (android.os.SystemClock.uptimeMillis() - c0));
         handleRemind(getIntent());
         Reminders.schedule(this);
@@ -1735,6 +1803,9 @@ public class Launcher extends Activity {
             Uri u = i.getData(); Shape.forget(u == null ? null : u.getSchemeSpecificPart());
         }
     };
+    private final BroadcastReceiver workChanged = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { ui.removeCallbacks(reload); ui.postDelayed(reload, 600); }
+    };
     private final Runnable reload = new Runnable() { @Override public void run() { loadApps(); } };
     private volatile boolean loading, loadAgain, clearIcons;
 
@@ -1814,7 +1885,7 @@ public class Launcher extends Activity {
     }
 
     /** Folder order in the Folders view. */
-    private static final String[] GROUPS = {"Faith", "Work", "Communication", "Social", "Internet", "Photos & Video", "Music & Audio",
+    private static final String[] GROUPS = {"Faith", "Communication", "Social", "Internet", "Photos & Video", "Music & Audio",
             "Games", "News & Reading", "Productivity", "Travel & Maps", "Shopping", "Finance", "Health & Fitness", "Tools"};
 
     /** Sorts an app into a folder by its type: what Android says it is, then its name. */
@@ -1825,12 +1896,8 @@ public class Launcher extends Activity {
         if (Build.VERSION.SDK_INT >= 26) c = i.getApplicationInfo().category;
         boolean game = (i.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_IS_GAME) != 0 || c == 0;
         if (game) return "Games";
-        // v3.81: Work — every app in Android's work profile (the briefcase apps), and the usual work tools
+        // v3.83: apps in Android's work profile live on their own Work tab, never in a personal folder
         if (!i.getUser().equals(android.os.Process.myUserHandle())) return "Work";
-        if (has(s, "outlook", "teams", "slack", "zoom", "webex", "microsoft 365", "office", "word", "excel", "powerpoint", "onenote",
-                "sharepoint", "onedrive", "jira", "confluence", "salesforce", "workday", "adp", "citrix", "okta", "intune",
-                "company portal", "authenticator", "duo mobile", "smartsheet", "asana", "trello", "monday", "notion", "workplace",
-                "google meet", "remote desktop", "anydesk", "teamviewer")) return "Work";
         if (has(s, "phone", "dialer", "contacts", "message", "messaging", "mms", "sms", "mail", "gmail", "outlook", "whatsapp", "telegram",
                 "signal", "messenger", "viber", "skype", "meet", "zoom", "teams", "duo", "botim", "imo")) return "Communication";
         if (c == 4 || has(s, "facebook", "instagram", "tiktok", "twitter", "snapchat", "reddit", "linkedin", "pinterest", "threads",
@@ -3327,7 +3394,44 @@ public class Launcher extends Activity {
             }
         });
         sbox.addView(query, new LinearLayout.LayoutParams(0, -1, 1f));
+        // v3.83: Personal | Work — two tabs, like two separate app lists. Work holds only the apps from Android's work profile.
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setPadding(dp(3), dp(3), dp(3), dp(3));
+        android.graphics.drawable.GradientDrawable tb = new android.graphics.drawable.GradientDrawable();
+        tb.setColor(0x26FFFFFF); tb.setCornerRadius(dp(999)); tb.setStroke(Math.max(1, dp(.8f)), 0x33FFFFFF);
+        tabs.setBackground(tb);
+        tabMine = text(13.5f, Color.WHITE, U.sans(this)); tabMine.setText(L.t("Personal"));
+        tabWork = text(13.5f, Color.WHITE, U.sans(this)); tabWork.setText(L.t("Work"));
+        for (final TextView t : new TextView[] {tabMine, tabWork}) {
+            t.setGravity(Gravity.CENTER); t.setCompoundDrawablePadding(dp(6));
+            tabs.addView(t, new LinearLayout.LayoutParams(0, dp(34), 1f));
+            t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { hideKeyboard(); setWorkTab(t == tabWork); } });
+        }
+        LinearLayout.LayoutParams tbl0 = lp(-1, -2); tbl0.bottomMargin = dp(10);
+        sheet.addView(tabs, tbl0);
         sheet.addView(sbox, lp(-1, dp(44)));
+        // the Work header: its own blue card, the count, and a switch to pause work apps (you choose; Velthon never does it alone)
+        workPanel = new Glass(this, 22, Glass.BLUE);
+        workPanel.setOrientation(LinearLayout.VERTICAL);
+        workPanel.setPadding(dp(16), dp(14), dp(12), dp(14));
+        LinearLayout wr = new LinearLayout(this); wr.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView wico = new ImageView(this); wico.setImageDrawable(new Ico(Ico.BRIEFCASE, 0xFF9FD0FF));
+        wr.addView(wico, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        workCount = text(16, Color.WHITE, U.sansBold(this)); workCount.setPadding(dp(10), 0, 0, 0);
+        wr.addView(workCount, new LinearLayout.LayoutParams(0, -2, 1f));
+        workPause = new android.widget.Switch(this);
+        workPause.setContentDescription(L.t("Pause work apps"));
+        wr.addView(workPause);
+        workPanel.addView(wr);
+        workSub = text(12.5f, 0xD9E6F2FF, U.sans(this)); workSub.setPadding(0, dp(6), 0, 0);
+        workPanel.addView(workSub);
+        workBtn = text(13, 0xFF9FD0FF, U.sansBold(this)); workBtn.setText(L.t("How to set it up") + "  ›"); workBtn.setPadding(0, dp(10), 0, 0);
+        workBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://support.google.com/work/android/answer/6191949"))); } catch (Throwable ignored) { } } });
+        workPanel.addView(workBtn);
+        LinearLayout.LayoutParams wpl = lp(-1, -2); wpl.topMargin = dp(12); wpl.bottomMargin = dp(4);
+        sheet.addView(workPanel, wpl);
+        workPanel.setVisibility(View.GONE);
 
         // above: folders (VIP first). Below: the apps, one category at a time; swipe left or right for the next.
         TextView fh = text(12, 0xFFF2B640, U.sansBold(this));
@@ -3340,7 +3444,7 @@ public class Launcher extends Activity {
         vipBox = new FrameLayout(this);
         frow.addView(vipBox, new LinearLayout.LayoutParams(-2, -2));
         View sep = new View(this); sep.setBackgroundColor(0x33FFFFFF);
-        LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(Math.max(1, dp(.8f)), dp(44)); spl.topMargin = dp(10); spl.leftMargin = spl.rightMargin = dp(4);
+        LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(Math.max(1, dp(.8f)), dp(40)); spl.topMargin = dp(8); spl.leftMargin = spl.rightMargin = dp(2);
         frow.addView(sep, spl);
         HorizontalScrollView fs = new HorizontalScrollView(this);
         fs.setHorizontalScrollBarEnabled(false); fs.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -3571,7 +3675,14 @@ public class Launcher extends Activity {
         return c;
     }
     private View folderTile(final App f) {
-        View t = tint(tile(f, true, 50), GOLD);
+        // v3.83: six folders across the row (VIP + five), sized to the screen
+        int w = folderW();
+        View t = tint(tile(f, true, Math.min(50, Math.round(w / getResources().getDisplayMetrics().density) - 14)), GOLD);
+        if (t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1 && ((LinearLayout) t).getChildAt(1) instanceof TextView) {
+            TextView nm = (TextView) ((LinearLayout) t).getChildAt(1);
+            nm.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10.5f * Math.min(textScale, 1.15f));   // short names under small folders
+            nm.setPadding(dp(1), dp(4), dp(1), 0);
+        }
         t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             if (f.items.isEmpty()) { Toast.makeText(Launcher.this, "Long-press any app and choose \"Add to VIP\"", Toast.LENGTH_LONG).show(); return; }
             openFolder(f); } });
@@ -3583,14 +3694,21 @@ public class Launcher extends Activity {
                 @Override public boolean onMenuItemClick(android.view.MenuItem it) { folderToHome(f); return true; } });
             pm.show(); return true; } });
         t.setOnTouchListener(PRESS);
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(78), -2);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(w, -2);
         t.setLayoutParams(l);
         return t;
+    }
+    /** One folder's width so that six fit across the app list: the sheet's inner width, less the VIP divider, over six. */
+    private int folderW() {
+        int sw = getResources().getDisplayMetrics().widthPixels;
+        if (sheet != null && sheet.getWidth() > 0) sw = sheet.getWidth();
+        int inner = sw - dp(28) - dp(5);
+        return Math.max(dp(52), inner / 6);
     }
     private LinkedHashMap<String, ArrayList<App>> groups() {
         LinkedHashMap<String, ArrayList<App>> g = new LinkedHashMap<>();
         for (String name : GROUPS) g.put(name, new ArrayList<App>());
-        for (App a : apps) { if (hidden(a)) continue; String k = a.verses ? "Faith" : a.group == null ? "Tools" : a.group;
+        for (App a : apps) { if (hidden(a) || !a.mine) continue; String k = a.verses ? "Faith" : a.group == null ? "Tools" : a.group;
             if (!g.containsKey(k)) g.put(k, new ArrayList<App>()); g.get(k).add(a); }
         return g;
     }
@@ -3741,25 +3859,30 @@ public class Launcher extends Activity {
         showRecent();
         String q = query == null ? "" : query.getText().toString().trim().toLowerCase(Locale.ROOT);
         boolean typing = !q.isEmpty();
-        for (View v : searchHide) v.setVisibility(typing ? View.GONE : View.VISIBLE);
-        if (typing && recentBox != null) recentBox.setVisibility(View.GONE);
+        for (View v : searchHide) v.setVisibility(typing || workTab ? View.GONE : View.VISIBLE);
+        if ((typing || workTab) && recentBox != null) recentBox.setVisibility(View.GONE);
+        if (workPanel != null) workPanel.setVisibility(workTab && !typing ? View.VISIBLE : View.GONE);
         if (searchHead != null) searchHead.setVisibility(typing ? View.VISIBLE : View.GONE);
         shown.clear();
         for (App a : apps) {
+            if (a.mine == workTab) continue;            // Personal shows your apps, Work only the work-profile apps
             if (q.isEmpty() && hidden(a)) continue;      // hidden apps still come up when searched for
-            if (q.isEmpty() && !cat.equals("All")) {
+            if (q.isEmpty() && !workTab && !cat.equals("All")) {
                 String k = a.verses ? "Faith" : a.group == null ? "Tools" : a.group;
                 if (!k.equals(cat)) continue;
             }
             if (!q.isEmpty() && !a.label.toLowerCase(Locale.ROOT).contains(q)) continue;
             shown.add(a);
         }
+        if (workTab && !typing) showWorkPanel(shown.size());
         if (typing && searchHead != null)
             searchHead.setText(shown.isEmpty() ? L.t("No apps found · press Enter to search the web") : L.t("Apps") + " · " + shown.size());
         adapter.notifyDataSetChanged();
     }
 
+    private boolean workPaused;
     private final BaseAdapter adapter = new BaseAdapter() {
+        @Override public void notifyDataSetChanged() { workPaused = workTab && workPaused(); super.notifyDataSetChanged(); }
         @Override public int getCount() { return shown.size(); }
         @Override public Object getItem(int i) { return shown.get(i); }
         @Override public long getItemId(int i) { return i; }
@@ -3769,6 +3892,7 @@ public class Launcher extends Activity {
             if (v == null) v = tile(a, true, isz);
             ((ImageView) ((LinearLayout) v).getChildAt(0)).setImageDrawable(shaped(a, isz));
             ((TextView) ((LinearLayout) v).getChildAt(1)).setText(a.label);
+            v.setAlpha(!a.mine && workPaused ? .42f : 1f);   // paused work apps look switched off
             v.setTag(a);
             return v;
         }
@@ -3995,6 +4119,7 @@ public class Launcher extends Activity {
                 android.util.Log.i("velthon-perf", "drawer first_frame " + (android.os.SystemClock.uptimeMillis() - od0));
                 return true; } });
         query.setText("");
+        if (workTab || tabMine.getBackground() == null) setWorkTab(false);   // the list always opens on your own apps
         grid.setNumColumns(cols());
         drawer.setVisibility(View.VISIBLE);
         sheet.setTranslationY(scene.getHeight());

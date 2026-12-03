@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
 final class Ico extends Drawable {
     static final int HOME = 0, HEART = 1, GRID = 2, BELL = 3, SEARCH = 4, SHARE = 5, SOUND = 6, BOOK = 7,
             GEAR = 8, CLOSE = 9, HEART_FULL = 10, SHUFFLE = 11, BACK = 12, NEXT = 13,
-            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19;
+            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19, BRIEFCASE = 20;
     final int type;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -115,6 +115,11 @@ final class Ico extends Drawable {
                 path.moveTo(10.6f, 13.4f); path.quadTo(12, 12, 13.4f, 13.4f);
                 path.moveTo(3.4f, 13.6f); path.lineTo(2, 9.5f);
                 path.moveTo(20.6f, 13.6f); path.lineTo(22, 9.5f);
+                c.drawPath(path, p); break;
+            case BRIEFCASE:   // a work bag: body, handle, a band across the middle
+                c.drawRoundRect(new android.graphics.RectF(3, 7.5f, 21, 19.5f), 2.4f, 2.4f, p);
+                path.moveTo(9, 7.5f); path.lineTo(9, 5.2f); path.quadTo(9, 4.2f, 10, 4.2f); path.lineTo(14, 4.2f); path.quadTo(15, 4.2f, 15, 5.2f); path.lineTo(15, 7.5f);
+                path.moveTo(3, 12.6f); path.lineTo(21, 12.6f);
                 c.drawPath(path, p); break;
             case DROP:
                 path.moveTo(12, 2.8f); path.cubicTo(12, 2.8f, 5.5f, 10, 5.5f, 14.3f); path.cubicTo(5.5f, 18, 8.4f, 21, 12, 21);

@@ -361,6 +361,20 @@ adb shell am start -n $P/.ChurchActivity >/dev/null; sleep 6; shot 93_tablet_lan
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell settings put system user_rotation 0; adb shell wm size reset; adb shell wm density reset; sleep 4
 adb shell pidof $P >/dev/null && echo "TABLET: launcher still running" || echo "TABLET: LAUNCHER DIED"
+# v3.83: a real work profile, the Personal | Work tabs, and six folders across
+adb shell pm create-user --profileOf 0 --managed TestWork 2>&1 | tee rec/workuser.txt
+WU=$(grep -o "id [0-9]*" rec/workuser.txt | grep -o "[0-9]*" | head -1)
+if [ -n "$WU" ]; then adb shell am start-user $WU >/dev/null 2>&1; sleep 4
+  for pk in com.android.chrome com.google.android.calendar com.android.contacts com.google.android.deskclock; do adb shell pm install-existing --user $WU $pk >/dev/null 2>&1; done; sleep 6; fi
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME; sleep 4
+adb shell input swipe 540 1700 540 700 250; sleep 3; shot 95_drawer_personal_folders
+adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1; adb pull /sdcard/w.xml rec/w.xml >/dev/null 2>&1
+B=$(grep -o 'text="Work"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' rec/w.xml | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+if [ -n "$B" ]; then set -- $(echo $B | tr '[],' '   '); adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 3; shot 96_drawer_work_tab
+  adb shell uiautomator dump /sdcard/w2.xml >/dev/null 2>&1; adb pull /sdcard/w2.xml rec/w2.xml >/dev/null 2>&1
+  grep -o 'text="Work apps[^"]*"' rec/w2.xml | head -1 | sed 's/^/WORK: /'; grep -o 'text="Chrome"' rec/w2.xml | head -1 | sed 's/^/WORK app: /'
+else echo "WORK: tab not found"; fi
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
 } > rec/v380.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
