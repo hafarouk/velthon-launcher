@@ -168,9 +168,11 @@ public class Launcher extends Activity {
             t.setTextColor(sel ? 0xFF10141C : 0xE6FFFFFF);
             t.setTypeface(sel ? U.sansBold(this) : U.sans(this));
         }
-        Drawable wi = new Ico(Ico.BRIEFCASE, on ? 0xFF10141C : 0xE6FFFFFF);
-        wi.setBounds(0, 0, dp(15), dp(15));
-        tabWork.setCompoundDrawablesRelative(wi, null, null, null);
+        Drawable wi = new Ico(Ico.BRIEFCASE, on ? 0xFF10141C : 0xE6FFFFFF);   // the bag sits right beside the word
+        wi.setBounds(0, 0, dp(16), dp(16));
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder("  " + L.t("Work"));
+        sb.setSpan(new android.text.style.ImageSpan(wi, android.text.style.DynamicDrawableSpan.ALIGN_BASELINE), 0, 1, 0);
+        tabWork.setText(sb);
         sheet.setStyle(on ? Glass.BLUE : Glass.DARK);
         if (query != null && query.getText().length() > 0) query.setText("");
         query.setHint(L.t(on ? "Search work apps" : "Search apps"));
