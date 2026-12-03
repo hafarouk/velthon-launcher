@@ -949,6 +949,7 @@ public class Launcher extends Activity {
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) awake();
         lastRawX = e.getRawX(); lastRawY = e.getRawY();
+        if (remCard != null) return super.dispatchTouchEvent(e);   // a reminder card is up: it gets every touch
         if (holdTouch(e, false)) return true;
         if (moveTouch(e)) return true;
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {

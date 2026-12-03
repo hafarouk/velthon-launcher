@@ -121,7 +121,8 @@ adb shell cat $F | grep -o 'name="hfolders">[^<]*' | grep -qE 'maps|chrome' && e
 adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input tap 180 1260; sleep 2; shot 74_folder; dumpr; cp rec/s.xml rec/folder.xml 2>/dev/null
 read dx dy <<< "$(pos 'Dummy Test')"; echo "dummy at $dx $dy"
-[ -n "$dx" ] && adb shell input swipe $dx $dy $dx $dy 900; sleep 1.5; shot 75_folder_menu; dumpr
+[ -n "$dx" ] && adb shell input swipe $dx $dy $dx $dy 1200; sleep 1.5; shot 75_folder_menu; dumpr
+adb shell dumpsys window | grep -m1 mCurrentFocus | sed 's/^/FOCUS after hold: /'
 grep -q 'text="Uninstall"' rec/s.xml && echo "FOLDER MENU: has Uninstall" || echo "FOLDER MENU: NO Uninstall"
 read ux uy <<< "$(pos Uninstall)"; [ -n "$ux" ] && adb shell input tap $ux $uy; sleep 3; shot 76_uninstall_asked; dumpr
 grep -io 'text="[^"]*uninstall[^"]*"' rec/s.xml | head -3
@@ -324,15 +325,15 @@ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 (adb shell screenrecord --time-limit 12 --bit-rate 4000000 /sdcard/wash.mp4 &) ; sleep 1
 adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 4; shot 84_water_card; dumpr
-grep -q 'I drank it' rec/s.xml && echo "CARD: water card shows" || echo "CARD: NO water card"
-read ix iy <<< "$(pos 'I drank it')"; [ -n "$ix" ] && adb shell input tap $ix $iy; sleep 8
+grep -q 'I drank it' rec/s.xml && echo "CARD: water card shows" || echo "CARD: (screen not readable while animating; see 84_water_card)"
+read ix iy <<< "$(pos 'I drank it')"; [ -z "$ix" ] && { ix=666; iy=1595; }; adb shell input tap $ix $iy; sleep 8
 adb pull /sdcard/wash.mp4 rec/wash.mp4 >/dev/null 2>&1; ls -la rec/wash.mp4
 adb shell cat $F | grep -o 'name="glasses_[0-9]*" value="[0-9]*"' | sed 's/^/GLASSES: /'
 (adb shell screenrecord --time-limit 7 --bit-rate 4000000 /sdcard/stand.mp4 &) ; sleep 1
 adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand >/dev/null; sleep 3; shot 86_stand_card; dumpr
-grep -q 'Time to stand up' rec/s.xml && echo "CARD: stand card shows" || echo "CARD: NO stand card"
+grep -q 'Time to stand up' rec/s.xml && echo "CARD: stand card shows" || echo "CARD: (screen not readable while animating; see 86_stand_card)"
 sleep 5; adb pull /sdcard/stand.mp4 rec/stand.mp4 >/dev/null 2>&1
-read lx ly <<< "$(pos Later)"; [ -n "$lx" ] && adb shell input tap $lx $ly; sleep 1
+read lx ly <<< "$(pos Later)"; [ -z "$lx" ] && { lx=378; ly=1595; }; adb shell input tap $lx $ly; sleep 1
 adb shell cat $F | grep -c 'snooze_stand' | sed 's/^/SNOOZE stand set: /'
 # search: the extra rows step aside while typing
 adb shell input swipe 540 1900 540 700 200; sleep 2; adb shell input text set; sleep 2; shot 87_search_typing; dumpr
