@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
 final class Ico extends Drawable {
     static final int HOME = 0, HEART = 1, GRID = 2, BELL = 3, SEARCH = 4, SHARE = 5, SOUND = 6, BOOK = 7,
             GEAR = 8, CLOSE = 9, HEART_FULL = 10, SHUFFLE = 11, BACK = 12, NEXT = 13,
-            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19, BRIEFCASE = 20, PILL = 21, CLOCK = 22;
+            LEAF = 14, CLOUD = 15, MOON = 16, CROSS = 17, DROP = 18, GLASSES = 19, BRIEFCASE = 20, PILL = 21, CLOCK = 22, STAND = 23, SWIPE = 24, PALETTE = 25, SAVE = 26, PLAN = 27;
     final int type;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -115,6 +115,37 @@ final class Ico extends Drawable {
                 path.moveTo(10.6f, 13.4f); path.quadTo(12, 12, 13.4f, 13.4f);
                 path.moveTo(3.4f, 13.6f); path.lineTo(2, 9.5f);
                 path.moveTo(20.6f, 13.6f); path.lineTo(22, 9.5f);
+                c.drawPath(path, p); break;
+            case STAND:   // a person standing tall, arms raised in a stretch
+                c.drawCircle(12, 4, 2.1f, p);
+                path.moveTo(5, 6); path.lineTo(9.3f, 9.6f); path.lineTo(14.7f, 9.6f); path.lineTo(19, 6);
+                path.moveTo(12, 9.6f); path.lineTo(12, 15);
+                path.moveTo(12, 15); path.lineTo(9, 21.5f);
+                path.moveTo(12, 15); path.lineTo(15, 21.5f);
+                c.drawPath(path, p); break;
+            case SWIPE:   // a fingertip with a curved swipe arrow over it
+                path.moveTo(9.5f, 21); path.lineTo(9.5f, 12.5f); path.quadTo(9.5f, 11, 11, 11); path.quadTo(12.5f, 11, 12.5f, 12.5f);
+                path.lineTo(12.5f, 15.5f); path.lineTo(16.8f, 16.4f); path.quadTo(18.4f, 16.8f, 18.1f, 18.4f); path.lineTo(17.6f, 21);
+                path.moveTo(4, 7); path.quadTo(11, 2, 18, 7);
+                path.moveTo(15.5f, 4.6f); path.lineTo(18, 7); path.lineTo(14.8f, 7.8f);
+                c.drawPath(path, p); break;
+            case PALETTE:   // a painter's palette with three wells
+                path.moveTo(12, 3); path.cubicTo(6.5f, 3, 2.5f, 7, 2.5f, 12); path.cubicTo(2.5f, 17, 6.5f, 21, 11.5f, 21);
+                path.cubicTo(13.3f, 21, 13.8f, 19.6f, 13, 18.4f); path.cubicTo(12.2f, 17.2f, 12.9f, 15.6f, 14.5f, 15.6f);
+                path.lineTo(17, 15.6f); path.cubicTo(19.6f, 15.6f, 21.5f, 13.6f, 21.5f, 11); path.cubicTo(21.5f, 6.5f, 17.3f, 3, 12, 3);
+                c.drawPath(path, p);
+                c.drawCircle(7.5f, 11, 1.3f, p); c.drawCircle(10.5f, 7, 1.3f, p); c.drawCircle(15.5f, 7.5f, 1.3f, p);
+                break;
+            case SAVE:   // an arrow going down into a tray
+                path.moveTo(12, 3); path.lineTo(12, 14.5f);
+                path.moveTo(7.5f, 10.2f); path.lineTo(12, 14.5f); path.lineTo(16.5f, 10.2f);
+                path.moveTo(3.5f, 15); path.lineTo(3.5f, 19); path.quadTo(3.5f, 21, 5.5f, 21); path.lineTo(18.5f, 21); path.quadTo(20.5f, 21, 20.5f, 19); path.lineTo(20.5f, 15);
+                c.drawPath(path, p); break;
+            case PLAN:   // a calendar page with a tick: the day's reading done
+                c.drawRoundRect(new RectF(3, 5, 21, 21), 2.5f, 2.5f, p);
+                path.moveTo(3, 10); path.lineTo(21, 10);
+                path.moveTo(8, 3); path.lineTo(8, 7); path.moveTo(16, 3); path.lineTo(16, 7);
+                path.moveTo(8.5f, 15.3f); path.lineTo(11, 17.6f); path.lineTo(15.8f, 13);
                 c.drawPath(path, p); break;
             case CLOCK:   // a round clock face at about ten past ten
                 c.drawCircle(12, 12, 9, p);

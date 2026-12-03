@@ -158,8 +158,8 @@ public class SettingsActivity extends Activity {
     }
     private int pageIcon(String k) {
         switch (k) {
-            case "faith": return Ico.CROSS; case "home": return Ico.HOME; case "look": return Ico.LEAF; case "well": return Ico.DROP;
-            case "weather": return Ico.CLOUD; case "gestures": return Ico.GRID; case "lock": return Ico.MOON; default: return Ico.GEAR;
+            case "faith": return Ico.CROSS; case "home": return Ico.HOME; case "look": return Ico.PALETTE; case "well": return Ico.DROP;
+            case "weather": return Ico.CLOUD; case "gestures": return Ico.SWIPE; case "lock": return Ico.MOON; case "backup": return Ico.SAVE; default: return Ico.GEAR;
         }
     }
     private void overview() {
@@ -244,7 +244,7 @@ public class SettingsActivity extends Activity {
                 choice(L.t("Church calendar"), "church", "orthodox", new String[] {L.t("Coptic Orthodox"), L.t("Catholic"), L.t("Off")}, new String[] {"orthodox", "catholic", "off"}),
                 orth ? choice(L.t("Agpeya prayer hours"), "agpeya", "off", new String[] {L.t("Off"), L.t("Morning, noon and evening"), L.t("All seven hours")}, new String[] {"off", "main", "all"}) : null,
                 ch.equals("off") ? null : choice(L.t("Fasting reminders"), "fast_remind", "on", new String[] {L.t("On: the evening before a fast"), L.t("Off")}, new String[] {"on", "off"}));
-        section(Ico.BOOK, L.t("Reading plan"), L.t("A little of the Bible every day"),
+        section(Ico.PLAN, L.t("Reading plan"), L.t("A little of the Bible every day"),
                 choice(L.t("Plan"), "@plan", plan, new String[] {L.t("Off"), L.t("The Bible in a year"), L.t("Psalms in 30 days"), L.t("The Gospels in 40 days")}, new String[] {"off", "year", "psalms", "gospels"}),
                 plan.equals("off") ? null : action(L.t("Today's reading"), Plans.todayText(this), new Runnable() { @Override public void run() { Plans.open(SettingsActivity.this); } }),
                 plan.equals("off") ? null : choice(L.t("Daily reminder"), "plan_remind", "20", new String[] {L.t("Off"), "7 AM", "12 PM", "8 PM"}, new String[] {"off", "7", "12", "20"}));
@@ -264,7 +264,7 @@ public class SettingsActivity extends Activity {
                     build(); } }).show();
     }
     private void lookPage() {
-        section(Ico.LEAF, L.t("Look"), L.t("Picture, colours and motion"),
+        section(Ico.PALETTE, L.t("Look"), L.t("Picture, colours and motion"),
                 backgrounds(),
                 choice(L.t("Text colour"), "text_theme", "auto", new String[] {L.t("Automatic (by the sky)"), L.t("White"), L.t("Cream"), L.t("Gold"), L.t("Light blue"), L.t("Rose")},
                         new String[] {"auto", "white", "cream", "gold", "blue", "rose"}),
@@ -314,7 +314,7 @@ public class SettingsActivity extends Activity {
                 w.equals("off") ? null : choice(L.t("Water on the screen"), "water_wash", "on", new String[] {L.t("On"), L.t("Off")}, new String[] {"on", "off"}),
                 w.equals("off") ? null : action(L.t("Show me now"), L.t("See the water wash the screen"), new Runnable() { @Override public void run() {
                     p().edit().putLong("wash_now", System.currentTimeMillis()).apply(); finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } }));
-        section(Ico.HOME, L.t("Stand up"), L.t("A nudge to stand and stretch"),
+        section(Ico.STAND, L.t("Stand up"), L.t("A nudge to stand and stretch"),
                 choice(L.t("Remind me"), "stand", "off", new String[] {L.t("Off"), L.t("Every 30 minutes"), L.t("Every 45 minutes"), L.t("Every hour")}, new String[] {"off", "30", "45", "60"}),
                 st.equals("off") ? null : choice(L.t("Between"), "stand_hours", wh, hn, hv));
         // v3.83: medicines — name, times, every day or from a date to a date
@@ -342,7 +342,7 @@ public class SettingsActivity extends Activity {
     private void gesturePage() {
         String[] gn = {L.t("Second home page"), L.t("Coptic calendar"), L.t("Search apps"), L.t("Recent apps & VIP"), L.t("All apps"), L.t("Notifications"), L.t("Quick settings"), L.t("Verses"), L.t("Screensaver"), L.t("Weather"), L.t("Lock the phone"), L.t("Launcher settings"), L.t("Phone settings"), L.t("Nothing")};
         String[] gv = {"page", "church", "search", "quick", "apps", "notifications", "quick_settings", "verses", "saver", "weather", "lock", "settings", "phone_settings", "none"};
-        section(Ico.HOME, L.t("Gestures"), L.t("Swipe anywhere on the home screen"),
+        section(Ico.SWIPE, L.t("Gestures"), L.t("Swipe anywhere on the home screen"),
                 choice(L.t("Swipe up"), "swipe_up", "search", gn, gv),
                 choice(L.t("Swipe down"), "swipe_down", "quick", gn, gv),
                 choice(L.t("Swipe left"), "swipe_left", "page", gn, gv),
@@ -364,7 +364,7 @@ public class SettingsActivity extends Activity {
 
     }
     private void backupPage() {
-        section(Ico.GEAR, L.t("Backup & uninstall"), L.t("Save your set-up or remove Velthon"),
+        section(Ico.SAVE, L.t("Backup & uninstall"), L.t("Save your set-up or remove Velthon"),
                 action(L.t("Privacy"), L.t("What Velthon keeps, and where"), new Runnable() { @Override public void run() {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://velthon.tech/launcher-privacy"))); } catch (Throwable ignored) { } } }),
                 action(L.t("Backup"), L.t("Save your set-up to a file, or bring one back"), new Runnable() { @Override public void run() {
