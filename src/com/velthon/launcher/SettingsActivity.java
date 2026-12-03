@@ -342,9 +342,10 @@ public class SettingsActivity extends Activity {
                 lockOn && !LockSaver.ready(this) ? action(L.t("Finish setting up the lock screen"), LockSaver.readyText(this), new Runnable() { @Override public void run() { LockSetup.show(SettingsActivity.this); } }) : null,
                 lockOn ? choice(L.t("Unlock with"), "lock_unlock", "phone", new String[] {L.t("The phone's fingerprint, face or PIN"), L.t("A tap (Velthon only)")}, new String[] {"phone", "velthon"}) : null,
                 lockOn ? choice(L.t("Calendar events"), "lock_events", "on", new String[] {L.t("On"), L.t("Off")}, new String[] {"on", "off"}) : null,
-                action(L.t("Make it my screensaver"), L.t("Choose \"Velthon\" in the list"), new Runnable() { @Override public void run() {
+                choice(L.t("Screensaver"), "saver_on", "on", new String[] {L.t("On"), L.t("Off")}, new String[] {"on", "off"}),
+                p().getString("saver_on", "on").equals("on") ? action(L.t("Make it my screensaver"), L.t("Choose \"Velthon\" in the list"), new Runnable() { @Override public void run() {
                     if (!open(Settings.ACTION_DREAM_SETTINGS)) open(Settings.ACTION_DISPLAY_SETTINGS);
-                    Toast.makeText(SettingsActivity.this, L.t("Choose \"Velthon\" as the screen saver"), Toast.LENGTH_LONG).show(); } }));
+                    Toast.makeText(SettingsActivity.this, L.t("Choose \"Velthon\" as the screen saver"), Toast.LENGTH_LONG).show(); } }) : null);
 
     }
     private void backupPage() {
@@ -599,6 +600,13 @@ public class SettingsActivity extends Activity {
         if (key.equals("units")) e.putLong("wx_at", 0);
         
         if (key.equals("dots") && v.equals("on")) askDots();
+        if (key.equals("saver_on")) {   // v3.82: the screensaver can be switched off; Android then uses its own
+            try { getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, VerseDream.class),
+                    v.equals("on") ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP); } catch (Throwable ignored) { }
+            if (v.equals("on")) { if (!open(Settings.ACTION_DREAM_SETTINGS)) open(Settings.ACTION_DISPLAY_SETTINGS);
+                Toast.makeText(this, L.t("Choose \"Velthon\" as the screen saver"), Toast.LENGTH_LONG).show(); }
+        }
         if (java.util.Arrays.asList("water", "stand", "agpeya", "fast_remind", "plan_remind", "@plan", "well_hours", "church").contains(key)) {
             e.apply();
             if (!v.equals("off") && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)

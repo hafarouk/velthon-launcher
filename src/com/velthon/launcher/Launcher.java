@@ -87,6 +87,16 @@ public class Launcher extends Activity {
     private Scene scene;
     private LinearLayout home;
     private Glass wxPill, card, search, dockBar;
+    private View verseRule; private TextView meetLine;
+    /** The next meeting from your calendar, on one small line under the verse. */
+    private void showMeeting() {
+        if (meetLine == null) return;
+        java.util.ArrayList<String[]> ev = null;
+        try { ev = Events.upcoming(this, 1, 7); } catch (Throwable ignored) { }
+        if (ev == null || ev.isEmpty()) { meetLine.setVisibility(View.GONE); return; }
+        meetLine.setText("◷  " + ev.get(0)[0] + "  ·  " + ev.get(0)[1]);
+        meetLine.setVisibility(View.VISIBLE);
+    }
     private ImageView wxIcon, saveIcon;
     private TextView alarmLine;
     /** "⏰ 6:30 AM · Sat": the phone's next alarm, or nothing if none is set. */
@@ -504,6 +514,7 @@ public class Launcher extends Activity {
         Weather.refresh(this, false, wxDone);
         ui.removeCallbacks(wxTick); ui.postDelayed(wxTick, Weather.EVERY + 1000);
         ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 900);
+        showMeeting();
         ui.postDelayed(new Runnable() { @Override public void run() { OwnWidgets.updateAll(Launcher.this); } }, 2500);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
@@ -768,7 +779,7 @@ public class Launcher extends Activity {
         en = text(24, Color.WHITE, U.sans(Launcher.this));
         en.setGravity(Gravity.CENTER); en.setLineSpacing(0, 1.06f); shadow(en, 4);
         card.addView(en, lp(-1, -2));
-        enRef = text(15, 0xFFF0B43C, U.sansBold(Launcher.this));
+        enRef = text(13, 0xFFF0B43C, U.sansBold(Launcher.this));
         enRef.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams rl = lp(-2, -2); rl.topMargin = dp(6); rl.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(enRef, rl);
@@ -777,7 +788,7 @@ public class Launcher extends Activity {
         ar.setTextDirection(View.TEXT_DIRECTION_RTL);
         LinearLayout.LayoutParams al = lp(-1, -2); al.topMargin = dp(8);
         card.addView(ar, al);
-        arRef = text(15, 0xFFF0B43C, U.arabic(Launcher.this));
+        arRef = text(13, 0xFFF0B43C, U.arabic(Launcher.this));
         arRef.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams arl = lp(-2, -2); arl.topMargin = dp(3); arl.gravity = Gravity.CENTER_HORIZONTAL;
         card.addView(arRef, arl);
@@ -795,6 +806,18 @@ public class Launcher extends Activity {
         clock.setTranslationZ(dp(1));            // the clock stays on top, so a tap on it always opens the alarms
         home.addView(card, cardL);
         enter.add(card);
+        // v3.82: under the verse, a short gold line, then the next meeting and the weather in smaller type
+        verseRule = new View(this);
+        verseRule.setBackgroundColor(0xE6F2B640);
+        LinearLayout.LayoutParams vrl = lp(dp(64), Math.max(2, dp(1.6f))); vrl.gravity = Gravity.CENTER_HORIZONTAL; vrl.topMargin = dp(8); vrl.bottomMargin = dp(8);
+        home.addView(verseRule, vrl);
+        meetLine = text(12.5f, 0xFFE8F0FF, U.sans(this));
+        meetLine.setGravity(Gravity.CENTER); meetLine.setSingleLine(true); meetLine.setEllipsize(TextUtils.TruncateAt.END);
+        shadow(meetLine, 4);
+        meetLine.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { startActivity(new Intent(Launcher.this, ChurchActivity.class)); } });
+        LinearLayout.LayoutParams mll = lp(-1, -2); mll.leftMargin = mll.rightMargin = dp(24); mll.bottomMargin = dp(2);
+        home.addView(meetLine, mll);
+        meetLine.setVisibility(View.GONE);
         card.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
             @Override public void onGlobalLayout() { focusSky(); }
         });
@@ -809,13 +832,13 @@ public class Launcher extends Activity {
         wxIcon.setVisibility(View.GONE);
         LinearLayout.LayoutParams wil = lp(dp(24), dp(24)); wil.rightMargin = dp(6);
         now.addView(wxIcon, wil);
-        wxTemp = text(13.5f, Color.WHITE, U.sansBold(this));
+        wxTemp = text(12.5f, Color.WHITE, U.sansBold(this));
         wxTemp.setSingleLine(true);
         shadow(wxTemp, 5);
         now.addView(wxTemp);
         wxNow = now;
         wxPill.addView(now, lp(-2, -2));
-        wxText = text(12.5f, Color.WHITE, U.sans(this));
+        wxText = text(11.5f, 0xD9FFFFFF, U.sans(this));
         wxText.setSingleLine(true); wxText.setEllipsize(TextUtils.TruncateAt.END);
         wxText.setGravity(Gravity.CENTER);
         shadow(wxText, 4);
@@ -1106,8 +1129,8 @@ public class Launcher extends Activity {
             float f = ts.equals("small") ? .88f : ts.equals("large") ? 1.12f : 1f;
             if (simple()) f *= 1.15f;
             int len = verse.en.length();
-            float top = both ? 19 : len < 70 ? 23 : len < 140 ? 22 : 21;
-            for (float sz = top * f; sz >= (both ? 14 : 15f) * f; sz -= .5f) {
+            float top = both ? 16.5f : len < 70 ? 19 : len < 140 ? 18 : 17;    // v3.82: the verse sits under the clock in smaller type
+            for (float sz = top * f; sz >= (both ? 13 : 13.5f) * f; sz -= .5f) {
                 en.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sz);
                 ar.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sz * 1.04f);
                 card.measure(wSpec, hSpec);
