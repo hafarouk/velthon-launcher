@@ -102,6 +102,8 @@ public class SettingsActivity extends Activity {
     // v3.80: Settings is a short menu of topics; each opens its own page, and options appear only when
     // the thing they belong to is turned on
     private String pageSel;
+    private static final String[] SYM = Launcher.SYMBOLS;
+    private static final String[] SYM_NAMES = {L.t("White"), L.t("Gold"), L.t("Sky blue"), L.t("Mint"), L.t("Rose"), L.t("Lavender"), L.t("Coral")};
     private void build() {
         list.removeAllViews();
         tidyOnce();
@@ -253,8 +255,13 @@ public class SettingsActivity extends Activity {
         boolean isHome = isDefaultHome();
         section(Ico.HOME, L.t("Home screen"), L.t("Apps and icons"),
                 choice(L.t("App icons"), "@icons", icons, new String[] {L.t("Glass"), L.t("Colour glass"), L.t("Classic"), L.t("Velthon line icons")}, new String[] {"glass", "colorglass", "classic", "line"}),
-                choice(L.t("Dock"), "@dock", dock, new String[] {L.t("Same as the apps"), L.t("Glass, white symbols"), L.t("Glass, gold symbols"), L.t("Colour glass"), L.t("Classic")},
-                        new String[] {"same", "glass", "glassgold", "colorglass", "classic"}),
+                icons.equals("glass") ? choice(L.t("Symbol colour on the home screen"), "icon_symbol", "white", SYM_NAMES, SYM) : null,
+                choice(L.t("Dock"), "@dock", dock.equals("glassgold") ? "glass" : dock, new String[] {L.t("Same as the apps"), L.t("Glass"), L.t("Colour glass"), L.t("Classic")},
+                        new String[] {"same", "glass", "colorglass", "classic"}),
+                (dock.equals("glass") || dock.equals("glassgold") || (dock.equals("same") && icons.equals("glass")))
+                        ? choice(L.t("Symbol colour in the dock"), "dock_symbol", "white", SYM_NAMES, SYM) : null,
+                choice(L.t("Dock bar"), "dock_bar", "glass", new String[] {L.t("Glass"), L.t("Dark"), L.t("Light"), L.t("Clear")}, new String[] {"glass", "dark", "light", "clear"}),
+                choice(L.t("App names on the home screen"), "show_names", "on", new String[] {L.t("Show"), L.t("Hide")}, new String[] {"on", "off"}),
                 choice(L.t("Simple mode"), "simple", "off", new String[] {L.t("Off"), L.t("On: big icons and text, fewer things")}, new String[] {"off", "on"}),
                 p().getString("simple", "off").equals("on") ? null : choice(L.t("Columns"), "@columns", String.valueOf(p().getInt("columns", 3)), new String[] {"3", "4", "5"}, new String[] {"3", "4", "5"}),
                 action(L.t("Icon pack"), IconPacks.label(this), new Runnable() { @Override public void run() { pickIconPack(); } }),
@@ -559,7 +566,7 @@ public class SettingsActivity extends Activity {
         SharedPreferences.Editor e = p().edit();
         if (key.equals("@velthon_icons")) e.putBoolean("velthon_icons", v.equals("1"));
         else if (key.equals("@icons")) { e.putBoolean("velthon_icons", v.equals("line")); e.putString("icon_style", v.equals("line") ? "glass" : v); }
-        else if (key.equals("@dock")) { e.putString("dock_icon_style", v.equals("glassgold") ? "glass" : v); e.putString("dock_symbol", v.equals("glassgold") ? "gold" : "white"); }
+        else if (key.equals("@dock")) e.putString("dock_icon_style", v);
         else if (key.equals("@motion")) { e.putString("anims", v.equals("off") ? "off" : "on"); e.putString("wx_fx", v.equals("on") ? "on" : "off"); }
         else if (key.equals("@columns")) e.putInt("columns", Integer.parseInt(v));
         else if (key.equals("@plan")) { if (!v.equals(p().getString("plan", "off"))) e.putLong("plan_start", Plans.today()).putString("plan_done", ""); e.putString("plan", v); }

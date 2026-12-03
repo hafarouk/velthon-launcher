@@ -582,13 +582,29 @@ public class Launcher extends Activity {
     // ---- v3.80: reminders — fresh water washes the screen; a tapped reminder opens what it is about
     private WaterWash wash;
     private final Runnable washCheck = new Runnable() { @Override public void run() { maybeWash(); } };
+    private ReminderCard remCard;
+    /** v3.81: a water or stand reminder that is due shows its animated remCard over the home screen
+     *  (water also washes the screen once the glass is drunk). */
     private void maybeWash() {
-        if (!visible) return;
+        if (!visible || remCard != null) return;
         android.content.SharedPreferences sp = U.prefs(this);
-        if (sp.getString("water_wash", "on").equals("off") && sp.getLong("wash_now", 0) <= sp.getLong("wash_played", 0)) return;
-        long due = Math.max(sp.getLong("wash_at", 0), sp.getLong("wash_now", 0));
-        if (due <= sp.getLong("wash_played", 0) || System.currentTimeMillis() - due > 30 * 60 * 1000L) return;
-        sp.edit().putLong("wash_played", System.currentTimeMillis()).apply();
+        long now = System.currentTimeMillis();
+        long water = Math.max(sp.getLong("wash_at", 0), sp.getLong("wash_now", 0));
+        long stand = sp.getLong("stand_at", 0);
+        if (water > sp.getLong("card_water", 0) && now - water < 45 * 60000L) { sp.edit().putLong("card_water", now).apply(); showCard("water"); return; }
+        if (stand > sp.getLong("card_stand", 0) && now - stand < 45 * 60000L) { sp.edit().putLong("card_stand", now).apply(); showCard("stand"); }
+    }
+    private void showCard(final String kind) {
+        try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(kind.hashCode()); } catch (Throwable ignored) { }
+        remCard = new ReminderCard(this, kind, new ReminderCard.Done() { @Override public void done(boolean did) {
+            remCard = null;
+            if (did && kind.equals("water") && !U.prefs(Launcher.this).getString("water_wash", "on").equals("off")) playWash();
+            ui.postDelayed(washCheck, 600);     // another one waiting?
+        } });
+        scene.addView(remCard, new FrameLayout.LayoutParams(-1, -1));
+        remCard.bringToFront();
+    }
+    private void playWash() {
         if (wash == null) { wash = new WaterWash(this); scene.addView(wash, new FrameLayout.LayoutParams(-1, -1)); }
         wash.play(null);
     }
@@ -597,7 +613,7 @@ public class Launcher extends Activity {
         if (k == null) return;
         i.removeExtra("remind");
         switch (k) {
-            case "water": ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 700); break;
+            case "water": case "stand": ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 700); break;
             case "agpeya":
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://copticchurch.net/liturgy/agpeya/" + Reminders.hourNow()[3]))); } catch (Throwable ignored) { }
                 break;
@@ -619,6 +635,7 @@ public class Launcher extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (remCard != null) { scene.removeView(remCard); remCard = null; return; }
         if (moving != null) { endMove(); return; }
         if (resizing != null) { endResize(); return; }
         if (quickShowing()) { hideQuick(); return; }
@@ -1770,7 +1787,7 @@ public class Launcher extends Activity {
     }
 
     /** Folder order in the Folders view. */
-    private static final String[] GROUPS = {"Faith", "Communication", "Social", "Internet", "Photos & Video", "Music & Audio",
+    private static final String[] GROUPS = {"Faith", "Work", "Communication", "Social", "Internet", "Photos & Video", "Music & Audio",
             "Games", "News & Reading", "Productivity", "Travel & Maps", "Shopping", "Finance", "Health & Fitness", "Tools"};
 
     /** Sorts an app into a folder by its type: what Android says it is, then its name. */
@@ -1781,6 +1798,12 @@ public class Launcher extends Activity {
         if (Build.VERSION.SDK_INT >= 26) c = i.getApplicationInfo().category;
         boolean game = (i.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_IS_GAME) != 0 || c == 0;
         if (game) return "Games";
+        // v3.81: Work — every app in Android's work profile (the briefcase apps), and the usual work tools
+        if (!i.getUser().equals(android.os.Process.myUserHandle())) return "Work";
+        if (has(s, "outlook", "teams", "slack", "zoom", "webex", "microsoft 365", "office", "word", "excel", "powerpoint", "onenote",
+                "sharepoint", "onedrive", "jira", "confluence", "salesforce", "workday", "adp", "citrix", "okta", "intune",
+                "company portal", "authenticator", "duo mobile", "smartsheet", "asana", "trello", "monday", "notion", "workplace",
+                "google meet", "remote desktop", "anydesk", "teamviewer")) return "Work";
         if (has(s, "phone", "dialer", "contacts", "message", "messaging", "mms", "sms", "mail", "gmail", "outlook", "whatsapp", "telegram",
                 "signal", "messenger", "viber", "skype", "meet", "zoom", "teams", "duo", "botim", "imo")) return "Communication";
         if (c == 4 || has(s, "facebook", "instagram", "tiktok", "twitter", "snapchat", "reddit", "linkedin", "pinterest", "threads",
@@ -1887,7 +1910,7 @@ public class Launcher extends Activity {
         return new android.graphics.drawable.BitmapDrawable(getResources(),
                 st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(iconDp))
                 : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(iconDp), false)
-                : Shape.glass(this, a.key, a.icon, dp(iconDp)));
+                : tintSymbols(Shape.glass(this, a.key, a.icon, dp(iconDp)), U.prefs(this).getString("icon_symbol", "white")));
     }
 
     /** An icon that shows a small dot when its app has a notification waiting (Settings › Notification dots). */
@@ -1970,8 +1993,8 @@ public class Launcher extends Activity {
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener homeChanged = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String k) {
             if (k == null) { homeDirty = true; return; }
-            if (k.equals("wash_at") || k.equals("wash_now")) { ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 400); return; }
-            if (k.startsWith("plan_") || k.equals("wash_played")) return;
+            if (k.equals("wash_at") || k.equals("wash_now") || k.equals("stand_at")) { ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 400); return; }
+            if (k.startsWith("plan_") || k.equals("wash_played") || k.startsWith("card_") || k.startsWith("glasses_") || k.startsWith("snooze_")) return;
             if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
                     || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
             homeDirty = true;
@@ -2029,12 +2052,15 @@ public class Launcher extends Activity {
             View t = tile(a, true, isz);
             if (simple() && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1 && ((LinearLayout) t).getChildAt(1) instanceof TextView)
                 ((TextView) ((LinearLayout) t).getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15.5f);
+            if (U.prefs(this).getString("show_names", "on").equals("off") && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1)
+                ((LinearLayout) t).getChildAt(1).setVisibility(View.GONE);   // v3.81: names can be hidden
             // on the home screen the tile is a deeper, smoky glass: the symbol stands out on a bright sky
             String st = U.prefs(this).getString("icon_style", "glass");
             if (a.items == null && !st.equals("classic")
                     && t instanceof LinearLayout && ((LinearLayout) t).getChildAt(0) instanceof ImageView)
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(),
-                        st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(isz), true) : Shape.glassDark(this, a.key, a.icon, dp(isz))));
+                        st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(isz), true)
+                        : tintSymbols(Shape.glassDark(this, a.key, a.icon, dp(isz)), U.prefs(this).getString("icon_symbol", "white"))));
             if (a.items != null && a.icon instanceof FolderIcon)    // the same smoky glass, or the colour chosen for this folder
                 ((FolderIcon) a.icon).bg.setColor(folderColor(a.key, 0x99202C40));
             final int index = e.getKey();
@@ -2181,7 +2207,13 @@ public class Launcher extends Activity {
         for (String k : l) { if (b.length() > 0) b.append('|'); b.append(k); }
         U.prefs(this).edit().putString("dock", b.toString()).apply();
     }
+    private void dockBarLook() {
+        if (dockBar == null) return;
+        String b = U.prefs(this).getString("dock_bar", "glass");
+        dockBar.setBandColor(b.equals("dark") ? 0xB80E1220 : b.equals("light") ? 0xCCF5F2EC : b.equals("clear") ? 0 : 0x75E6E0D6);
+    }
     private void showDock() {
+        dockBarLook();
         if (apps.isEmpty()) return;
         dockRow.removeAllViews();
         dockApps.clear();
@@ -2201,7 +2233,7 @@ public class Launcher extends Activity {
                         : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(46), false)
                         : Shape.glass(this, a.key, a.icon, dp(46));
                 // Settings › Dock symbols: the white glass symbols can be gold, like the sun and moon above
-                if (st.equals("glass") && U.prefs(this).getString("dock_symbol", "white").equals("gold")) ib = goldSymbols(ib);
+                if (st.equals("glass")) ib = tintSymbols(ib, U.prefs(this).getString("dock_symbol", "white"));
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(), ib));
             }
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(final View v) { pressDock(index, v); } });
@@ -2245,6 +2277,40 @@ public class Launcher extends Activity {
     }
     private final HashMap<android.graphics.Bitmap, android.graphics.Bitmap> goldCache = new HashMap<>();
     /** The same icon, with only its light symbol turned gold (the faint glass tile stays as it is). */
+    // v3.81: the glass icons' symbols can take a colour of your choice (dock and home screen each)
+    static final String[] SYMBOLS = {"white", "gold", "sky", "mint", "rose", "lavender", "coral"};
+    static int symbolColor(String k) {
+        switch (k) {
+            case "gold": return 0xF2B640; case "sky": return 0x7CC8FF; case "mint": return 0x6EE0B0;
+            case "rose": return 0xFF8FB1; case "lavender": return 0xB9A2FF; case "coral": return 0xFF8A65;
+            default: return 0xFFFFFF;
+        }
+    }
+    private final HashMap<String, android.graphics.Bitmap> tintCache = new HashMap<>();
+    private android.graphics.Bitmap tintSymbols(android.graphics.Bitmap src, String key) {
+        if (key == null || key.equals("white")) return src;
+        if (key.equals("gold")) return goldSymbols(src);
+        String ck = System.identityHashCode(src) + key;
+        android.graphics.Bitmap done = tintCache.get(ck);
+        if (done != null) return done;
+        int col = symbolColor(key), cr = (col >> 16) & 255, cg = (col >> 8) & 255, cb = col & 255;
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i], a = c >>> 24;
+            if (a < 0x40) continue;
+            int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+            int lum = (r * 3 + g * 6 + b) / 10;
+            if (lum < 90 || Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) > 40) continue;   // only the light symbol
+            float k = Math.min(1f, lum / 235f);
+            px[i] = (a << 24) | (Math.round(cr * k) << 16) | (Math.round(cg * k) << 8) | Math.round(cb * k);
+        }
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        if (tintCache.size() > 300) tintCache.clear();
+        tintCache.put(ck, out);
+        return out;
+    }
     private android.graphics.Bitmap goldSymbols(android.graphics.Bitmap src) {
         android.graphics.Bitmap done = goldCache.get(src);
         if (done != null) return done;
@@ -3235,6 +3301,7 @@ public class Launcher extends Activity {
         // above: folders (VIP first). Below: the apps, one category at a time; swipe left or right for the next.
         TextView fh = text(12, 0xFFF2B640, U.sansBold(this));
         fh.setText(L.t("Folders")); fh.setPadding(dp(6), dp(12), 0, dp(4));
+        searchHide.add(fh);
         sheet.addView(fh);
         // VIP stays put at the start; the other folders scroll beside it
         LinearLayout frow = new LinearLayout(this);
@@ -3251,7 +3318,9 @@ public class Launcher extends Activity {
         fs.addView(folderRow);
         frow.addView(fs, new LinearLayout.LayoutParams(0, -2, 1f));
         sheet.addView(frow, lp(-1, -2));
+        searchHide.add(frow);
         View line = new View(this); line.setBackgroundColor(0x24FFFFFF);
+        searchHide.add(line);
         LinearLayout.LayoutParams ll = lp(-1, Math.max(1, dp(.7f))); ll.topMargin = dp(8); ll.leftMargin = ll.rightMargin = dp(6);
         sheet.addView(line, ll);
         catScroll = new HorizontalScrollView(this);
@@ -3261,6 +3330,10 @@ public class Launcher extends Activity {
         catScroll.addView(catRow);
         LinearLayout.LayoutParams tbl = lp(-1, -2); tbl.topMargin = dp(10); tbl.bottomMargin = dp(8);
         sheet.addView(catScroll, tbl);
+        searchHide.add(catScroll);
+        searchHead = text(12, 0xFFF2B640, U.sansBold(this));
+        searchHead.setPadding(dp(6), dp(12), 0, dp(6)); searchHead.setVisibility(View.GONE);
+        sheet.addView(searchHead);
         cat = U.prefs(this).getString("drawer_cat", "All");
 
         recentBox = new LinearLayout(this);
@@ -3628,10 +3701,18 @@ public class Launcher extends Activity {
         recentBox.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
     }
 
+    // v3.81: while typing, the folders, categories and recent apps step aside so the results sit right under the
+    // search box, above the keyboard
+    private final ArrayList<View> searchHide = new ArrayList<>();
+    private TextView searchHead;
     private void filter() {
         drawerChrome();
         showRecent();
         String q = query == null ? "" : query.getText().toString().trim().toLowerCase(Locale.ROOT);
+        boolean typing = !q.isEmpty();
+        for (View v : searchHide) v.setVisibility(typing ? View.GONE : View.VISIBLE);
+        if (typing && recentBox != null) recentBox.setVisibility(View.GONE);
+        if (searchHead != null) searchHead.setVisibility(typing ? View.VISIBLE : View.GONE);
         shown.clear();
         for (App a : apps) {
             if (q.isEmpty() && hidden(a)) continue;      // hidden apps still come up when searched for
@@ -3642,6 +3723,8 @@ public class Launcher extends Activity {
             if (!q.isEmpty() && !a.label.toLowerCase(Locale.ROOT).contains(q)) continue;
             shown.add(a);
         }
+        if (typing && searchHead != null)
+            searchHead.setText(shown.isEmpty() ? L.t("No apps found · press Enter to search the web") : L.t("Apps") + " · " + shown.size());
         adapter.notifyDataSetChanged();
     }
 

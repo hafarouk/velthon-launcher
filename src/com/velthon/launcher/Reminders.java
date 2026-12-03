@@ -54,9 +54,16 @@ final class Reminders {
         k.set(Calendar.HOUR_OF_DAY, hour); k.set(Calendar.MINUTE, min); k.set(Calendar.SECOND, 0); k.set(Calendar.MILLISECOND, 0);
         return k;
     }
+    /** "Later": the same reminder again in a few minutes. */
+    static void snooze(Context c, String kind, int minutes) {
+        U.prefs(c).edit().putLong("snooze_" + kind, System.currentTimeMillis() + minutes * 60000L).apply();
+        schedule(c);
+    }
     /** When the reminder of this kind comes next (ms), or -1 when it is off. */
     static long next(Context c, String kind, long now) {
         android.content.SharedPreferences p = U.prefs(c);
+        long sn = p.getLong("snooze_" + kind, 0);
+        if (sn > now) return sn;
         switch (kind) {
             case "water": case "stand": {
                 String v = p.getString(kind, "off");
@@ -125,6 +132,7 @@ final class Reminders {
                 U.prefs(c).edit().putLong("wash_at", System.currentTimeMillis()).apply();   // the home screen gets its wash
                 break;
             case "stand":
+                U.prefs(c).edit().putLong("stand_at", System.currentTimeMillis()).apply();   // the home screen shows its card
                 title = L.t("Time to stand up");
                 text = L.t("Stand, stretch and take a few steps.");
                 break;

@@ -78,6 +78,8 @@ class Glass extends LinearLayout {
     }
 
     private android.graphics.Paint bandFill, bandFade, holePaint;
+    int bandColor = 0x75E6E0D6;     // v3.81: the dock bar's colour can be chosen (glass, dark, light, clear)
+    void setBandColor(int col) { if (col != bandColor) { bandColor = col; if (bandFill != null) bandFill.setColor(col); invalidate(); } }
     /** BAND only: clear windows cut in the band (the dock's icon boxes), so the sky shows through them. */
     final java.util.ArrayList<android.graphics.RectF> holes = new java.util.ArrayList<>();
     float holeR;
@@ -89,7 +91,7 @@ class Glass extends LinearLayout {
             if (bandFill == null || w != lw) {
                 lw = w; lh = h;
                 bandFill = new android.graphics.Paint();
-                bandFill.setColor(0x75E6E0D6);          // more see-through
+                bandFill.setColor(bandColor);
                 bandFade = new android.graphics.Paint();
                 bandFade.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
                 bandFade.setShader(new android.graphics.LinearGradient(0, 0, w, 0,
@@ -97,7 +99,7 @@ class Glass extends LinearLayout {
                         android.graphics.Shader.TileMode.CLAMP));
             }
             int layer = c.saveLayer(0, 0, w, h, null);
-            if (blur) { Scene s = Scene.of(this); if (s != null) s.drawBlurBehind(c, this); }
+            if (blur && bandColor != 0) { Scene s = Scene.of(this); if (s != null) s.drawBlurBehind(c, this); }
             c.drawRect(0, 0, w, h, bandFill);
             c.drawRect(0, 0, w, h, bandFade);
             if (!holes.isEmpty()) {
