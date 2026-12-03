@@ -191,10 +191,14 @@ final class Reminders {
         PendingIntent pi = PendingIntent.getActivity(c, ("open" + kind).hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel) : new Notification.Builder(c);
-        int ic = c.getResources().getIdentifier("ic_velthon_note", "drawable", c.getPackageName());
+        // v3.83: each reminder carries its own sign — a drop, a standing figure, a capsule, the cross, a book
+        String icn = kind.equals("water") ? "ic_n_water" : kind.equals("stand") ? "ic_n_stand" : kind.equals("med") ? "ic_n_med"
+                : kind.equals("plan") ? "ic_n_book" : "ic_velthon_note";
+        int ic = c.getResources().getIdentifier(icn, "drawable", c.getPackageName());
+        if (ic == 0) ic = c.getResources().getIdentifier("ic_velthon_note", "drawable", c.getPackageName());
         b.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_popup_reminder).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi)
                 .setStyle(new Notification.BigTextStyle().bigText(text));
-        if (Build.VERSION.SDK_INT >= 21) b.setColor(0xFFF2B640);
+        if (Build.VERSION.SDK_INT >= 21) b.setColor(kind.equals("water") ? 0xFF3FA2F2 : kind.equals("stand") ? 0xFF3CC47C : kind.equals("med") ? 0xFFE84F6A : 0xFFF2B640);
         if (kind.equals("med")) { b.setPriority(Notification.PRIORITY_HIGH); if (Build.VERSION.SDK_INT >= 21) b.setCategory(Notification.CATEGORY_REMINDER); }
         nm.notify(kind.hashCode(), b.build());
     }
