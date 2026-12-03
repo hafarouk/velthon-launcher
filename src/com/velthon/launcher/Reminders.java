@@ -45,8 +45,8 @@ final class Reminders {
         Intent i = new Intent(c, ReminderReceiver.class).setAction("com.velthon.launcher.REMIND." + kind).putExtra("kind", kind);
         return PendingIntent.getBroadcast(c, kind.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
-    private static int[] window(Context c) {
-        String w = U.prefs(c).getString("well_hours", "8-21");
+    private static int[] window(Context c, String kind) {   // v3.83: water and stand each have their own hours
+        String w = U.prefs(c).getString(kind + "_hours", U.prefs(c).getString("well_hours", "8-21"));
         try { String[] p = w.split("-"); return new int[] {Integer.parseInt(p[0]), Integer.parseInt(p[1])}; } catch (Throwable e) { return new int[] {8, 21}; }
     }
     private static Calendar at(long base, int hour, int min) {
@@ -69,7 +69,7 @@ final class Reminders {
                 String v = p.getString(kind, "off");
                 if (v.equals("off")) return -1;
                 int every = Integer.parseInt(v);
-                int[] w = window(c);
+                int[] w = window(c, kind);
                 long t = now + every * 60000L;
                 Calendar k = Calendar.getInstance(); k.setTimeInMillis(t);
                 int h = k.get(Calendar.HOUR_OF_DAY);

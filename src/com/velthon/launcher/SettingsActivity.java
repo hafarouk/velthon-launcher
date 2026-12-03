@@ -306,16 +306,17 @@ public class SettingsActivity extends Activity {
     }
     private void wellPage() {
         String w = p().getString("water", "off"), st = p().getString("stand", "off");
+        String wh = p().getString("well_hours", "8-21");
+        String[] hn = {"7 AM – 8 PM", "8 AM – 9 PM", "9 AM – 10 PM"}, hv = {"7-20", "8-21", "9-22"};
         section(Ico.DROP, L.t("Drink water"), L.t("A reminder, and fresh water washes over your home screen"),
                 choice(L.t("Remind me"), "water", "off", new String[] {L.t("Off"), L.t("Every hour"), L.t("Every 1½ hours"), L.t("Every 2 hours")}, new String[] {"off", "60", "90", "120"}),
+                w.equals("off") ? null : choice(L.t("Between"), "water_hours", wh, hn, hv),
                 w.equals("off") ? null : choice(L.t("Water on the screen"), "water_wash", "on", new String[] {L.t("On"), L.t("Off")}, new String[] {"on", "off"}),
                 w.equals("off") ? null : action(L.t("Show me now"), L.t("See the water wash the screen"), new Runnable() { @Override public void run() {
                     p().edit().putLong("wash_now", System.currentTimeMillis()).apply(); finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } }));
         section(Ico.HOME, L.t("Stand up"), L.t("A nudge to stand and stretch"),
-                choice(L.t("Remind me"), "stand", "off", new String[] {L.t("Off"), L.t("Every 30 minutes"), L.t("Every 45 minutes"), L.t("Every hour")}, new String[] {"off", "30", "45", "60"}));
-        if (!w.equals("off") || !st.equals("off"))
-            section(Ico.CLOCK, L.t("Reminder hours"), L.t("Water and stand reminders come only between these hours. Medicines always come on time."),
-                    choice(L.t("Hours"), "well_hours", "8-21", new String[] {"7 AM – 8 PM", "8 AM – 9 PM", "9 AM – 10 PM"}, new String[] {"7-20", "8-21", "9-22"}));
+                choice(L.t("Remind me"), "stand", "off", new String[] {L.t("Off"), L.t("Every 30 minutes"), L.t("Every 45 minutes"), L.t("Every hour")}, new String[] {"off", "30", "45", "60"}),
+                st.equals("off") ? null : choice(L.t("Between"), "stand_hours", wh, hn, hv));
         // v3.83: medicines — name, times, every day or from a date to a date
         java.util.ArrayList<View> mr = new java.util.ArrayList<>();
         for (final Meds.Med m : Meds.all(this))
@@ -621,7 +622,7 @@ public class SettingsActivity extends Activity {
             if (v.equals("on")) { if (!open(Settings.ACTION_DREAM_SETTINGS)) open(Settings.ACTION_DISPLAY_SETTINGS);
                 Toast.makeText(this, L.t("Choose \"Velthon\" as the screen saver"), Toast.LENGTH_LONG).show(); }
         }
-        if (java.util.Arrays.asList("water", "stand", "agpeya", "fast_remind", "plan_remind", "@plan", "well_hours", "church").contains(key)) {
+        if (java.util.Arrays.asList("water", "stand", "agpeya", "fast_remind", "plan_remind", "@plan", "well_hours", "water_hours", "stand_hours", "church").contains(key)) {
             e.apply();
             if (!v.equals("off") && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 43);
