@@ -40,7 +40,7 @@ final class ReminderCard extends FrameLayout {
         anim = new Anim(c, kind);
         card.addView(anim, new LinearLayout.LayoutParams(-1, (int) (230 * d)));
         TextView t = new TextView(c);
-        t.setText(L.t(kind.equals("water") ? "Time for a glass of water" : "Time to stand up"));
+        t.setText(L.t(kind.equals("water") ? "Time for a glass of water" : kind.equals("med") ? "Time for your medicine" : "Time to stand up"));
         t.setTextColor(Color.WHITE); t.setTextSize(21); t.setTypeface(U.sansBold(c)); t.setGravity(Gravity.CENTER);
         t.setPadding(0, (int) (10 * d), 0, (int) (4 * d));
         card.addView(t);
@@ -48,6 +48,9 @@ final class ReminderCard extends FrameLayout {
         if (kind.equals("water")) {
             int n = glassesToday(c);
             s.setText(L.t("Glasses today") + ": " + n + " / 8");
+        } else if (kind.equals("med")) {
+            s.setText(Meds.dueNames(c) + "\n" + Meds.clock(c, Reminders.minuteOf(U.prefs(c).getLong("med_due_at", System.currentTimeMillis()))));
+            s.setTextColor(Color.WHITE); s.setTextSize(17); s.setTypeface(U.sansBold(c));
         } else s.setText(L.t("Stand, stretch and take a few steps."));
         s.setTextColor(0xCCFFFFFF); s.setTextSize(14); s.setTypeface(U.sans(c)); s.setGravity(Gravity.CENTER);
         card.addView(s);
@@ -55,7 +58,7 @@ final class ReminderCard extends FrameLayout {
         row.setGravity(Gravity.CENTER);
         row.setPadding(0, (int) (16 * d), 0, 0);
         row.addView(button(c, L.t("Later"), false, new OnClickListener() { @Override public void onClick(View v) { close(false); } }));
-        row.addView(button(c, L.t(kind.equals("water") ? "I drank it" : "Done"), true, new OnClickListener() { @Override public void onClick(View v) { close(true); } }));
+        row.addView(button(c, L.t(kind.equals("water") ? "I drank it" : kind.equals("med") ? "I took it" : "Done"), true, new OnClickListener() { @Override public void onClick(View v) { close(true); } }));
         card.addView(row);
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams((int) Math.min(c.getResources().getDisplayMetrics().widthPixels - 40 * d, 420 * d), -2, Gravity.CENTER);
         addView(card, cl);
@@ -78,6 +81,11 @@ final class ReminderCard extends FrameLayout {
     }
     private void close(boolean did) {
         if (did && kind.equals("water")) addGlass(getContext());
+        if (did && kind.equals("med")) {   // a small record of what was taken today (on the phone only)
+            android.content.SharedPreferences sp = U.prefs(getContext());
+            String k = "medlog_" + today();
+            sp.edit().putString(k, sp.getString(k, "") + sp.getString("med_due", "") + "@" + Reminders.minuteOf(System.currentTimeMillis()) + ";").apply();
+        }
         if (!did) Reminders.snooze(getContext(), kind, 15);
         animate().alpha(0f).setDuration(220).withEndAction(new Runnable() { @Override public void run() {
             anim.stop();
@@ -105,7 +113,7 @@ final class ReminderCard extends FrameLayout {
             d = c.getResources().getDisplayMetrics().density;
             line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND);
             va = ValueAnimator.ofFloat(0f, 1f);
-            va.setDuration(kind.equals("water") ? 4200 : 6000);
+            va.setDuration(kind.equals("water") ? 4200 : kind.equals("med") ? 4000 : 6000);
             va.setRepeatCount(ValueAnimator.INFINITE);
             va.setInterpolator(new android.view.animation.LinearInterpolator());
             va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
@@ -114,7 +122,7 @@ final class ReminderCard extends FrameLayout {
         }
         void stop() { va.cancel(); }
         @Override protected void onDraw(Canvas c) {
-            if (kind.equals("water")) drawWater(c); else drawStretch(c);
+            if (kind.equals("water")) drawWater(c); else if (kind.equals("med")) drawMed(c); else drawStretch(c);
         }
         // ---- water: a jug tips and pours, the glass fills with a moving surface and rising bubbles
         private void drawWater(Canvas c) {
@@ -176,6 +184,65 @@ final class ReminderCard extends FrameLayout {
             c.drawPath(path, line);
             line.setColor(0x55FFFFFF); line.setStrokeWidth(5 * d);
             c.drawLine(cx - gw / 2f + 12 * d, gt + 14 * d, cx - gw / 2f + 17 * d, gb - 22 * d, line);   // the shine
+        }
+        // ---- medicine: the bottle's cap lifts, a capsule tumbles out and lands by a glass of water, then a tick
+        private void drawMed(Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2f, floor = h - 18 * d;
+            p.setShader(null);
+            p.setColor(0x33000000); c.drawOval(cx - 110 * d, floor - 6 * d, cx + 110 * d, floor + 6 * d, p);
+            // the bottle (amber), on the left, tipping a little while the capsule comes out
+            float bx = cx - 62 * d, bw = 62 * d, bh = 96 * d;
+            float tip = t < .15f ? 0 : t < .45f ? (t - .15f) / .3f : t < .7f ? 1 : Math.max(0, 1 - (t - .7f) / .15f);
+            c.save(); c.rotate(tip * 28, bx + bw / 2f, floor);
+            r.set(bx, floor - bh, bx + bw, floor);
+            p.setShader(new LinearGradient(bx, 0, bx + bw, 0, 0xFFE08A2A, 0xFFB45F12, Shader.TileMode.CLAMP));
+            c.drawRoundRect(r, 12 * d, 12 * d, p); p.setShader(null);
+            p.setColor(0xF2FFFFFF); r.set(bx + 8 * d, floor - bh * .68f, bx + bw - 8 * d, floor - bh * .3f);
+            c.drawRoundRect(r, 4 * d, 4 * d, p);                                 // the label
+            p.setColor(0xFFE08A2A); r.set(bx + bw / 2f - 2 * d, floor - bh * .62f, bx + bw / 2f + 2 * d, floor - bh * .36f); c.drawRect(r, p);
+            r.set(bx + bw / 2f - 12 * d, floor - bh * .51f, bx + bw / 2f + 12 * d, floor - bh * .47f); c.drawRect(r, p);   // a small cross
+            // the cap lifts off and floats
+            float lift = Math.min(1f, t / .15f) * (t < .85f ? 1 : Math.max(0, 1 - (t - .85f) / .15f));
+            p.setColor(0xFFF4F4F4);
+            r.set(bx - 3 * d, floor - bh - 18 * d - lift * 26 * d, bx + bw + 3 * d, floor - bh - lift * 26 * d);
+            c.drawRoundRect(r, 6 * d, 6 * d, p);
+            c.restore();
+            // the capsule: out of the bottle along an arc, a bounce, then rests by the glass
+            float gx = cx + 58 * d;
+            if (t > .2f) {
+                float k = Math.min(1f, (t - .2f) / .4f);
+                float sx = bx + bw + 6 * d, sy = floor - bh - 4 * d, ex = cx + 6 * d, ey = floor - 9 * d;
+                float px = sx + (ex - sx) * k, py = sy + (ey - sy) * k * k - (float) Math.sin(k * Math.PI) * 30 * d;
+                if (k >= 1f) py -= Math.abs((float) Math.sin((t - .6f) * 30)) * 6 * d * Math.max(0, 1 - (t - .6f) / .12f);
+                c.save(); c.rotate(k * 300 + (k >= 1 ? 60 : 0), px, py);
+                r.set(px - 16 * d, py - 7 * d, px, py + 7 * d); p.setColor(0xFFE84F6A);
+                c.drawRoundRect(r, 7 * d, 7 * d, p); c.drawRect(px - 8 * d, py - 7 * d, px, py + 7 * d, p);
+                r.set(px, py - 7 * d, px + 16 * d, py + 7 * d); p.setColor(0xFFF7F2E8);
+                c.drawRoundRect(r, 7 * d, 7 * d, p); c.drawRect(px, py - 7 * d, px + 8 * d, py + 7 * d, p);
+                p.setColor(0x66FFFFFF); c.drawRect(px - 12 * d, py - 5 * d, px + 12 * d, py - 3 * d, p);
+                c.restore();
+            }
+            // a glass of water beside it
+            float gw = 48 * d, gh = 70 * d, gt = floor - gh, level = gt + 20 * d + (float) Math.sin(t * 20) * 1.2f * d;
+            path.reset();
+            path.moveTo(gx - gw / 2f + 3 * d, level); path.lineTo(gx + gw / 2f - 3 * d, level);
+            path.lineTo(gx + gw / 2f - 7 * d, floor - 3 * d); path.lineTo(gx - gw / 2f + 7 * d, floor - 3 * d); path.close();
+            water.setShader(new LinearGradient(0, level, 0, floor, 0xCC8FCFFF, 0xF24A98E0, Shader.TileMode.CLAMP));
+            c.drawPath(path, water);
+            path.reset();
+            path.moveTo(gx - gw / 2f, gt); path.lineTo(gx - gw / 2f + 5 * d, floor); path.lineTo(gx + gw / 2f - 5 * d, floor); path.lineTo(gx + gw / 2f, gt);
+            line.setColor(0xE6FFFFFF); line.setStrokeWidth(2.4f * d); c.drawPath(path, line);
+            // a tick when it is done
+            if (t > .7f) {
+                float k = Math.min(1f, (t - .7f) / .15f);
+                float tx = cx + 2 * d, ty = 40 * d;
+                p.setColor(0x334CD787); c.drawCircle(tx, ty, 26 * d * k, p);
+                line.setColor(0xFF4CD787); line.setStrokeWidth(4.5f * d);
+                path.reset(); path.moveTo(tx - 11 * d, ty); path.lineTo(tx - 3 * d, ty + 8 * d); path.lineTo(tx + 12 * d, ty - 9 * d);
+                android.graphics.PathMeasure pm = new android.graphics.PathMeasure(path, false);
+                Path part = new Path(); pm.getSegment(0, pm.getLength() * k, part, true);
+                c.drawPath(part, line);
+            }
         }
         // ---- stand: a plain figure (no face) reaches up, bends to each side, then lifts each knee
         private void drawStretch(Canvas c) {

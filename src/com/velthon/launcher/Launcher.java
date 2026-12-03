@@ -673,7 +673,9 @@ public class Launcher extends Activity {
         long water = Math.max(sp.getLong("wash_at", 0), sp.getLong("wash_now", 0));
         long stand = sp.getLong("stand_at", 0);
         if (water > sp.getLong("card_water", 0) && now - water < 45 * 60000L) { sp.edit().putLong("card_water", now).apply(); showCard("water"); return; }
-        if (stand > sp.getLong("card_stand", 0) && now - stand < 45 * 60000L) { sp.edit().putLong("card_stand", now).apply(); showCard("stand"); }
+        if (stand > sp.getLong("card_stand", 0) && now - stand < 45 * 60000L) { sp.edit().putLong("card_stand", now).apply(); showCard("stand"); return; }
+        long med = sp.getLong("med_at", 0);
+        if (med > sp.getLong("card_med", 0) && now - med < 60 * 60000L) { sp.edit().putLong("card_med", now).apply(); showCard("med"); }
     }
     private void showCard(final String kind) {
         try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(kind.hashCode()); } catch (Throwable ignored) { }
@@ -694,7 +696,7 @@ public class Launcher extends Activity {
         if (k == null) return;
         i.removeExtra("remind");
         switch (k) {
-            case "water": case "stand": ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 700); break;
+            case "water": case "stand": case "med": ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 700); break;
             case "agpeya":
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://copticchurch.net/liturgy/agpeya/" + Reminders.hourNow()[3]))); } catch (Throwable ignored) { }
                 break;
@@ -2087,8 +2089,9 @@ public class Launcher extends Activity {
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener homeChanged = new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override public void onSharedPreferenceChanged(android.content.SharedPreferences sp, String k) {
             if (k == null) { homeDirty = true; return; }
-            if (k.equals("wash_at") || k.equals("wash_now") || k.equals("stand_at")) { ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 400); return; }
-            if (k.startsWith("plan_") || k.equals("wash_played") || k.startsWith("card_") || k.startsWith("glasses_") || k.startsWith("snooze_")) return;
+            if (k.equals("wash_at") || k.equals("wash_now") || k.equals("stand_at") || k.equals("med_at")) { ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 400); return; }
+            if (k.startsWith("plan_") || k.equals("wash_played") || k.startsWith("card_") || k.startsWith("glasses_") || k.startsWith("snooze_")
+                    || k.startsWith("med") || k.startsWith("medlog_")) return;
             if (k.startsWith("wx") || k.startsWith("hol_") || k.startsWith("syn_") || k.equals("lat") || k.equals("lon")
                     || k.equals("lock_log") || k.startsWith("nav_") || k.equals("saved")) return;   // weather, holidays, saint: not the icons
             homeDirty = true;

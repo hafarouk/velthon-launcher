@@ -146,8 +146,9 @@ public class SettingsActivity extends Activity {
             case "look": return L.t("Picture, colours and motion");
             case "well": {
                 String w = p().getString("water", "off"), st = p().getString("stand", "off");
-                if (w.equals("off") && st.equals("off")) return L.t("Water and stand reminders");
-                return (w.equals("off") ? "" : L.t("Water") + " ✓  ") + (st.equals("off") ? "" : L.t("Stand") + " ✓");
+                int nm = Meds.all(this).size();
+                if (w.equals("off") && st.equals("off") && nm == 0) return L.t("Water, stand and medicine reminders");
+                return (w.equals("off") ? "" : L.t("Water") + " ✓  ") + (st.equals("off") ? "" : L.t("Stand") + " ✓  ") + (nm == 0 ? "" : "💊 " + nm);
             }
             case "weather": { String c = p().getString("city", ""); return c.isEmpty() ? L.t("Your location") : c; }
             case "gestures": return L.t("Swipe anywhere on the home screen");
@@ -315,6 +316,19 @@ public class SettingsActivity extends Activity {
         if (!w.equals("off") || !st.equals("off"))
             section(Ico.BELL, L.t("When"), L.t("Reminders only in these hours"),
                     choice(L.t("Hours"), "well_hours", "8-21", new String[] {"7 AM – 8 PM", "8 AM – 9 PM", "9 AM – 10 PM"}, new String[] {"7-20", "8-21", "9-22"}));
+        // v3.83: medicines — name, times, every day or from a date to a date
+        java.util.ArrayList<View> mr = new java.util.ArrayList<>();
+        for (final Meds.Med m : Meds.all(this))
+            mr.add(action("💊  " + m.name + (m.dose.isEmpty() ? "" : " · " + m.dose), m.summary(this), new Runnable() { @Override public void run() {
+                Meds.edit(SettingsActivity.this, m, new Meds.Saved() { @Override public void saved() { build(); } }); } }));
+        mr.add(action("+  " + L.t("Add medicine"), L.t("Name, time, every day or from a date to a date"), new Runnable() { @Override public void run() {
+            Meds.edit(SettingsActivity.this, null, new Meds.Saved() { @Override public void saved() { build(); } }); } }));
+        if (!Meds.all(this).isEmpty())
+            mr.add(action(L.t("Show me now"), L.t("See the medicine reminder"), new Runnable() { @Override public void run() {
+                java.util.ArrayList<Meds.Med> l = Meds.all(SettingsActivity.this);
+                p().edit().putString("med_due", l.get(0).id).putLong("med_due_at", System.currentTimeMillis()).putLong("med_at", System.currentTimeMillis()).apply();
+                finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } }));
+        section(Ico.BELL, L.t("Medicines"), L.t("A reminder that pops up with the medicine's name and time"), mr.toArray(new View[0]));
         Reminders.schedule(this);
     }
     private void weatherPage() {

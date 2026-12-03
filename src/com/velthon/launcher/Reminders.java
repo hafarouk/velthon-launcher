@@ -16,7 +16,7 @@ import java.util.Calendar;
 final class Reminders {
     private Reminders() { }
     static final String CH = "velthon_reminders";
-    static final String[] KINDS = {"water", "stand", "agpeya", "fast", "plan"};
+    static final String[] KINDS = {"water", "stand", "agpeya", "fast", "plan", "med"};
     // the Agpeya hours: hour of day, name, what the hour remembers, its page on CopticChurch.net
     static final Object[][] HOURS = {
             {7, "Prime", "the Resurrection", "1.firsthour.html"},
@@ -99,6 +99,12 @@ final class Reminders {
                 }
                 return -1;
             }
+            case "med": {   // v3.83: the next medicine time; which medicines it is for is kept for when it rings
+                Object[] n = Meds.next(c, now);
+                if (n == null) return -1;
+                p.edit().putString("med_pending", (String) n[1]).putLong("med_pending_at", (Long) n[0]).apply();
+                return (Long) n[0];
+            }
             case "plan": {
                 if (p.getString("plan", "off").equals("off")) return -1;
                 String h = p.getString("plan_remind", "20");
@@ -125,7 +131,20 @@ final class Reminders {
     }
     private static void show(Context c, String kind) {
         String title, text;
+        String channel = CH;
         switch (kind) {
+            case "med": {
+                android.content.SharedPreferences p = U.prefs(c);
+                boolean snoozed = p.getLong("snooze_med", 0) > 0 && System.currentTimeMillis() - p.getLong("snooze_med", 0) < 5 * 60000L;
+                if (!snoozed) p.edit().putString("med_due", p.getString("med_pending", "")).putLong("med_due_at", p.getLong("med_pending_at", System.currentTimeMillis())).apply();
+                String names = Meds.dueNames(c);
+                if (names.isEmpty()) return;
+                p.edit().putLong("med_at", System.currentTimeMillis()).apply();   // the home screen shows its card
+                title = L.t("Time for your medicine");
+                text = names + "  ·  " + Meds.clock(c, minuteOf(p.getLong("med_due_at", System.currentTimeMillis())));
+                channel = "velthon_meds";
+                break;
+            }
             case "water":
                 title = L.t("Time for a glass of water");
                 text = L.t("A few sips now keep you fresh all day.");
@@ -162,15 +181,22 @@ final class Reminders {
             ch.setDescription(L.t("Water, stand, prayer hours, fasts and the day's reading"));
             nm.createNotificationChannel(ch);
         }
+        if (Build.VERSION.SDK_INT >= 26 && channel.equals("velthon_meds") && nm.getNotificationChannel(channel) == null) {
+            NotificationChannel ch = new NotificationChannel(channel, L.t("Medicines"), NotificationManager.IMPORTANCE_HIGH);   // pops up on the screen
+            ch.setDescription(L.t("Your medicine times"));
+            nm.createNotificationChannel(ch);
+        }
         Intent open = new Intent(c, Launcher.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("remind", kind);
         PendingIntent pi = PendingIntent.getActivity(c, ("open" + kind).hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel) : new Notification.Builder(c);
         int ic = c.getResources().getIdentifier("ic_velthon_note", "drawable", c.getPackageName());
         b.setSmallIcon(ic != 0 ? ic : android.R.drawable.ic_popup_reminder).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi)
                 .setStyle(new Notification.BigTextStyle().bigText(text));
         if (Build.VERSION.SDK_INT >= 21) b.setColor(0xFFF2B640);
+        if (kind.equals("med")) { b.setPriority(Notification.PRIORITY_HIGH); if (Build.VERSION.SDK_INT >= 21) b.setCategory(Notification.CATEGORY_REMINDER); }
         nm.notify(kind.hashCode(), b.build());
     }
+    static int minuteOf(long ms) { Calendar k = Calendar.getInstance(); k.setTimeInMillis(ms); return k.get(Calendar.HOUR_OF_DAY) * 60 + k.get(Calendar.MINUTE); }
 }

@@ -375,6 +375,17 @@ if [ -n "$B" ]; then set -- $(echo $B | tr '[],' '   '); adb shell input tap $((
   grep -o 'text="Work apps[^"]*"' rec/w2.xml | head -1 | sed 's/^/WORK: /'; grep -o 'text="Chrome"' rec/w2.xml | head -1 | sed 's/^/WORK app: /'
 else echo "WORK: tab not found"; fi
 adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
+# v3.83: a medicine reminder pops up with its name and time; "I took it" records it
+adb shell am force-stop $P; NOW=$(( $(adb shell date +%s | tr -d '\r') * 1000 ))
+adb shell "sed -i 's#</map>#<string name=\"meds\">m1|Aspirin|1 tablet|480,1200|range|20261201|20261231</string><string name=\"med_pending\">m1</string><long name=\"med_pending_at\" value=\"$NOW\" /></map>#' $F"
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 5
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.med --es kind med >/dev/null; sleep 4
+adb shell dumpsys notification --noredact | grep -o "Aspirin[^,]*" | head -1 | sed 's/^/NOTIF med: /'
+sleep 2; shot 97_med_card; sleep 2; shot 97b_med_card_tick
+adb shell input tap 666 1595; sleep 2
+adb shell cat $F | grep -o 'medlog_[0-9]*">[^<]*' | sed 's/^/MED taken: /'
+adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 3; shot 98_settings_menu
+adb shell input keyevent KEYCODE_HOME; sleep 2
 } > rec/v380.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
