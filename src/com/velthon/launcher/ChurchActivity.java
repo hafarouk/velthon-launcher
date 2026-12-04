@@ -221,23 +221,20 @@ public class ChurchActivity extends Activity {
         boolean orthodox = Church.calendar(this).equals("orthodox");
         Calendar now = Calendar.getInstance();
         // the date
-        TextView k = text(13, 0xFFF2B640, U.sansBold(this));
-        k.setText(ar ? "التقويم القبطي" : t(orthodox ? "Coptic calendar" : "Church calendar").toUpperCase(loc));
-        k.setLetterSpacing(.12f);
-        list.addView(k);
-        TextView d = text(30, Color.WHITE, U.sansBold(this));
+        // v3.83: no "Coptic calendar" label; the Coptic date at the size of the date under it, everything closer together
+        TextView d = text(16, Color.WHITE, U.sansBold(this));
         d.setText(orthodox ? Church.copticDate(now, lang) : new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "EEEEMMMMd"), dloc).format(now.getTime()));
-        d.setPadding(0, dp(4), 0, 0);
         list.addView(d);
         if (orthodox) {
-            TextView g = text(15, 0xD9FFFFFF, U.sans(this));
+            TextView g = text(16, 0xD9FFFFFF, U.sans(this));
+            g.setPadding(0, dp(2), 0, 0);
             g.setText(new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(dloc, "EEEEMMMMdyyyy"), dloc).format(now.getTime()));
             list.addView(g);
         }
         String[] season = Church.season(this);
         if (season != null) {
             TextView s = chip(lang.equals("ar") ? season[1] : lang.equals("fr") && season.length > 2 ? season[2] : lang.equals("es") && season.length > 3 ? season[3] : season[0]);
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = dp(10);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = dp(6);
             list.addView(s, sl);
         }
 
@@ -257,7 +254,7 @@ public class ChurchActivity extends Activity {
             Bitmap bm = Synax.picture(this);
             if (bm != null) pic.setImageBitmap(bm);
             else { pic.setImageDrawable(new Ico(Ico.CROSS, 0xFFF2B640)); pic.setPadding(dp(16), dp(16), dp(16), dp(16)); }
-            head.addView(pic, new LinearLayout.LayoutParams(dp(64), dp(64)));
+            head.addView(pic, new LinearLayout.LayoutParams(dp(52), dp(52)));
             LinearLayout hl = new LinearLayout(this);
             hl.setOrientation(LinearLayout.VERTICAL);
             hl.setPadding(dp(14), 0, 0, 0);
@@ -265,7 +262,7 @@ public class ChurchActivity extends Activity {
             t1.setText(t("Saint of the day"));
             hl.addView(t1);
             String st = Synax.saint(this);
-            TextView t2 = text(18, Color.WHITE, U.sansBold(this));
+            TextView t2 = text(16, Color.WHITE, U.sansBold(this));
             t2.setText(st == null ? t("Loading the Synaxarium…") : tidy(st));
             hl.addView(t2);
             head.addView(hl, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -274,19 +271,19 @@ public class ChurchActivity extends Activity {
             if (all != null && all.contains("\n")) {
                 TextView h2 = text(13, 0xCCFFFFFF, U.sansBold(this));
                 h2.setText(t("Also remembered today"));
-                h2.setPadding(0, dp(14), 0, dp(4));
+                h2.setPadding(0, dp(8), 0, dp(2));
                 card.addView(h2);
                 String[] lines = all.split("\n");
                 for (int i = 1; i < lines.length; i++) {
-                    TextView li = text(15, Color.WHITE, U.sans(this));
+                    TextView li = text(14.5f, Color.WHITE, U.sans(this));
                     li.setText("•  " + tidy(lines[i]));
-                    li.setPadding(0, dp(4), 0, dp(4));
+                    li.setPadding(0, dp(1), 0, dp(1));
                     card.addView(li);
                 }
             }
             TextView read = text(14.5f, 0xFFF2B640, U.sansBold(this));
             read.setText(t("Read today's Synaxarium  ›"));
-            read.setPadding(0, dp(16), 0, dp(2));
+            read.setPadding(0, dp(8), 0, 0);
             read.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Synax.url(ChurchActivity.this)))); } catch (Throwable ignored) { } } });
             card.addView(read);
@@ -417,14 +414,14 @@ public class ChurchActivity extends Activity {
     private LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(18), dp(16), dp(18), dp(16));
+        c.setPadding(dp(16), dp(12), dp(16), dp(12));
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setColor(0x5C0A1020); g.setCornerRadius(dp(24));
         c.setBackground(g);
         return c;
     }
     private void add(View v) {
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(16);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(10);
         list.addView(v, l);
     }
     private TextView chip(String s) {
