@@ -280,11 +280,11 @@ class SaverView extends View {
             float freeBottom = h - reserveBottom;
             if (U.isSky(getContext()) && sill != null) freeBottom = Math.min(freeBottom, h - sill.getHeight() * (w / (float) sill.getWidth()) * 1.08f);
             float evH2 = evCount > 0 ? evLineH() * (evCount + 1.1f) : 0, gapV = h * .02f;
-            float below = evH2 + gapV + th + h * .035f;
+            float below = evH2 + gapV + th + h * .03f - clockH * .22f;
             if (freeTop + clockH + below > freeBottom) clockH = Math.max(fullClockH * .55f, freeBottom - freeTop - below);
             baseTop = Math.max(freeTop, Math.min(h * .5f - clockH * .62f, freeBottom - below - clockH));
             // the clock, a gold line right under it, then the verse, then the next events
-            textTop = baseTop + clockH + h * .035f;
+            textTop = baseTop + clockH * .78f + h * .03f;
             eventsTop = textTop + th + gapV * .6f;
         }
         boolean vl = lum(w * .1f, textTop, w * .9f, textTop + th) > Launcher.LIGHT;
@@ -425,8 +425,12 @@ class SaverView extends View {
         }
         if (lockLayout()) {
             if (solidClock == null) { solidClock = new Paint(Paint.ANTI_ALIAS_FLAG); solidClock.setColor(0xF2FFFFFF); }
+            // no fade: the numbers are cut straight where the shadow used to fade them out, and the gold line sits on the cut
+            float cut = clockH * .78f;
+            c.save(); c.clipRect(-w, -h, 2 * w, cut);
             c.drawPath(clockPath, solidClock);
-            float cw = GlassClock.width(t) * clockH / 2.4f, ly = clockH + U.dp(getContext(), 10);
+            c.restore();
+            float cw = GlassClock.width(t) * clockH / 2.4f, ly = cut + U.dp(getContext(), 1.5f);
             if (rule == null) { rule = new Paint(Paint.ANTI_ALIAS_FLAG); rule.setStrokeCap(Paint.Cap.ROUND); }
             rule.setColor(Color.red(dateP.getColor()) < 128 ? 0xFF8A5212 : 0xFFF2B640);
             rule.setStrokeWidth(U.dp(getContext(), 3));
