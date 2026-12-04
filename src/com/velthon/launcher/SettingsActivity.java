@@ -244,7 +244,7 @@ public class SettingsActivity extends Activity {
                 choice(L.t("Church calendar"), "church", "orthodox", new String[] {L.t("Coptic Orthodox"), L.t("Catholic"), L.t("Off")}, new String[] {"orthodox", "catholic", "off"}),
                 orth ? choice(L.t("Agpeya prayer hours"), "agpeya", "off", new String[] {L.t("Off"), L.t("Morning, noon and evening"), L.t("All seven hours")}, new String[] {"off", "main", "all"}) : null,
                 ch.equals("off") ? null : choice(L.t("Fasting reminders"), "fast_remind", "on", new String[] {L.t("On: the evening before a fast"), L.t("Off")}, new String[] {"on", "off"}));
-        section(Ico.PLAN, L.t("Reading plan"), L.t("A little of the Bible every day"),
+        section(Ico.BOOK, L.t("Reading plan"), L.t("A little of the Bible every day"),
                 choice(L.t("Plan"), "@plan", plan, new String[] {L.t("Off"), L.t("The Bible in a year"), L.t("Psalms in 30 days"), L.t("The Gospels in 40 days")}, new String[] {"off", "year", "psalms", "gospels"}),
                 plan.equals("off") ? null : action(L.t("Today's reading"), Plans.todayText(this), new Runnable() { @Override public void run() { Plans.open(SettingsActivity.this); } }),
                 plan.equals("off") ? null : choice(L.t("Daily reminder"), "plan_remind", "20", new String[] {L.t("Off"), "7 AM", "12 PM", "8 PM"}, new String[] {"off", "7", "12", "20"}));
