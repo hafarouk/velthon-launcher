@@ -85,6 +85,7 @@ class SaverView extends View {
      *  the clock in the middle, the next events under it, then the verse. No church line. */
     private boolean lockLayout() { return status != null; }
     private float topLineY, eventsTop;
+    private Paint solidClock, rule;
     float infoBottom() { if (lockLayout()) return topLineY + dateP.getTextSize() * .55f; return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
@@ -279,11 +280,12 @@ class SaverView extends View {
             float freeBottom = h - reserveBottom;
             if (U.isSky(getContext()) && sill != null) freeBottom = Math.min(freeBottom, h - sill.getHeight() * (w / (float) sill.getWidth()) * 1.08f);
             float evH2 = evCount > 0 ? evLineH() * (evCount + 1.1f) : 0, gapV = h * .02f;
-            float below = evH2 + gapV + th;
+            float below = evH2 + gapV + th + h * .035f;
             if (freeTop + clockH + below > freeBottom) clockH = Math.max(fullClockH * .55f, freeBottom - freeTop - below);
             baseTop = Math.max(freeTop, Math.min(h * .5f - clockH * .62f, freeBottom - below - clockH));
-            eventsTop = baseTop + clockH * .9f;
-            textTop = eventsTop + evH2 + gapV;
+            // the clock, a gold line right under it, then the verse, then the next events
+            textTop = baseTop + clockH + h * .035f;
+            eventsTop = textTop + th + gapV * .6f;
         }
         boolean vl = lum(w * .1f, textTop, w * .9f, textTop + th) > Launcher.LIGHT;
         enP.setColor(vl ? Launcher.INK : Color.WHITE); arP.setColor(vl ? Launcher.INK : Color.WHITE);
@@ -421,7 +423,15 @@ class SaverView extends View {
             clockFill.setShader(new LinearGradient(0, 0, 0, clockH, new int[] {0xD9FFFFFF, 0xB3FFFFFF, 0x40FFFFFF, 0x00FFFFFF, 0x00FFFFFF},
                     new float[] {0f, .3f, .6f, .84f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
-        c.drawPath(clockPath, clockFill);
+        if (lockLayout()) {
+            if (solidClock == null) { solidClock = new Paint(Paint.ANTI_ALIAS_FLAG); solidClock.setColor(0xF2FFFFFF); }
+            c.drawPath(clockPath, solidClock);
+            float cw = GlassClock.width(t) * clockH / 2.4f, ly = clockH + U.dp(getContext(), 10);
+            if (rule == null) { rule = new Paint(Paint.ANTI_ALIAS_FLAG); rule.setStrokeCap(Paint.Cap.ROUND); }
+            rule.setColor(Color.red(dateP.getColor()) < 128 ? 0xFF8A5212 : 0xFFF2B640);
+            rule.setStrokeWidth(U.dp(getContext(), 3));
+            c.drawLine((w - cw) / 2f, ly, (w + cw) / 2f, ly, rule);
+        } else c.drawPath(clockPath, clockFill);
         c.restore();
         String d = DateFormat.format("EEE, MMM d", cal).toString();
         if (lockLayout()) {   // one line on top: date · temperature  |  network  |  battery
@@ -545,11 +555,13 @@ class SaverView extends View {
         float sr = U.dp(getContext(), 1.4f); int sc = bright ? 0xB3FFFFFF : 0xB3000000;
         evTitle.setTextSize(ts); evTitle.setTypeface(U.sans(getContext())); evTitle.setColor(ink); evTitle.setShadowLayer(sr, 0, d, sc);
         evWhen.setTextSize(ts); evWhen.setTypeface(U.sansBold(getContext())); evWhen.setShadowLayer(sr, 0, d, sc);
-        // the gold line
-        float y = top + lh * .45f;
-        markP.setColor(gold); markP.setStrokeWidth(Math.max(2f, 1.6f * d)); markP.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(w / 2f - 32 * d, y, w / 2f + 32 * d, y, markP);
-        y += lh * .55f;
+        float y = top;
+        if (!lockLayout()) {   // the gold line (on the lock screen it sits under the clock instead)
+            y = top + lh * .45f;
+            markP.setColor(gold); markP.setStrokeWidth(Math.max(2f, 1.6f * d)); markP.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(w / 2f - 32 * d, y, w / 2f + 32 * d, y, markP);
+            y += lh * .55f;
+        }
         for (String[] e : ev) {
             y += lh;
             boolean live = e.length > 2;
