@@ -1,6 +1,8 @@
 name: bundles
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -24,3 +26,8 @@ jobs:
           java -jar bundletool.jar build-apks --bundle=out/Velthon-Launcher-v$N.aab --output=out/u.apks --mode=universal
       - uses: actions/upload-artifact@v4
         with: { name: bundles, path: "out/*.aab" }
+      - name: Keep the bundles on the bundles-out branch
+        run: |
+          cd out && rm -f *.apks *.apk && git init -q -b bundles-out && git add -A
+          git -c user.name=ci -c user.email=ci@velthon commit -qm "bundles ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bundles-out
