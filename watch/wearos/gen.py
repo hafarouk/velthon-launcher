@@ -105,7 +105,7 @@ def scene():
   <Complication type="LONG_TEXT">%s</Complication>
   <Variant mode="AMBIENT" target="alpha" value="0"/>
 </ComplicationSlot>''' % (
-        text(0, 6, 280, 36, 20, "#FFFFFFFF", "%s  |  %s", ["[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"], ambient_hide=False),
+        text(0, 6, 280, 36, 20, "#FFFFFFFF", "%s  %s", ["[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"], ambient_hide=False),
         text(0, 6, 280, 36, 19, "#FFFFFFFF", "%s", ["[COMPLICATION.TEXT]"], ambient_hide=False)))
     return '\n'.join(s)
 

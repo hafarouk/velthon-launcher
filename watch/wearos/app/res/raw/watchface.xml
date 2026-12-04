@@ -29,7 +29,7 @@
 <ComplicationSlot slotId="1" x="85" y="356" width="280" height="48" supportedTypes="SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
   <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT"/>
   <BoundingBox x="0" y="0" width="280" height="48"/>
-  <Complication type="SHORT_TEXT"><PartText x="0" y="6" width="280" height="36"><Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="20" weight="NORMAL" color="#FFFFFFFF"><Template>%s  |  %s<Parameter expression="[COMPLICATION.TITLE]"/><Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text></PartText></Complication>
+  <Complication type="SHORT_TEXT"><PartText x="0" y="6" width="280" height="36"><Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="20" weight="NORMAL" color="#FFFFFFFF"><Template>%s  %s<Parameter expression="[COMPLICATION.TEXT]"/><Parameter expression="[COMPLICATION.TITLE]"/></Template></Font></Text></PartText></Complication>
   <Complication type="LONG_TEXT"><PartText x="0" y="6" width="280" height="36"><Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="19" weight="NORMAL" color="#FFFFFFFF"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text></PartText></Complication>
   <Variant mode="AMBIENT" target="alpha" value="0"/>
 </ComplicationSlot>
