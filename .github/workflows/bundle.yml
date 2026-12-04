@@ -15,7 +15,7 @@ jobs:
           curl -sL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
           curl -sL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           export PATH=$ANDROID_HOME/build-tools/35.0.0:$PATH BUNDLETOOL=$PWD/bundletool.jar
-          ANDROID_JAR=$ANDROID_HOME/platforms/android-28/android.jar APKTOOL=$PWD/apktool.jar D8=d8 ./build.sh out/launcher.apk
+          mkdir -p out && ANDROID_JAR=$ANDROID_HOME/platforms/android-28/android.jar APKTOOL=$PWD/apktool.jar D8=d8 ./build.sh out/launcher.apk
           V=$(grep versionCode app/apktool.yml | grep -o "[0-9]*"); N=$(grep versionName app/apktool.yml | grep -o "[0-9.]*")
           ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar tools/bundle.sh app build/dex out/Velthon-Launcher-v$N.aab 23 35 $V $N
           ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar tools/bundle.sh watch/wearos/app - out/Velthon-Watch-WearOS-1.1.aab 34 34 2 1.1
