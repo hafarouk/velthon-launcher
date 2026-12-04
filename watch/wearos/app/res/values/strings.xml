@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Velthon Watch</string>
+    <string name="theme_label">Colour</string>
+    <string name="lang_label">Language</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="verse_label">Verse of the day</string>
+    <string name="coptic_label">Coptic date</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_charcoal">Charcoal</string>
+    <string name="theme_navy">Navy</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_plum">Plum</string>
+    <string name="theme_black">Black</string>
+</resources>

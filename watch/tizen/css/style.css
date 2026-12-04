@@ -1,0 +1,28 @@
+@font-face { font-family: Clock; src: url("../fonts/clock_sofia.ttf"); }
+@font-face { font-family: VSans; src: url("../fonts/velthon_sans.ttf"); }
+@font-face { font-family: VSansM; src: url("../fonts/velthon_sans_medium.ttf"); }
+@font-face { font-family: VArabic; src: url("../fonts/arabic_regular.ttf"); }
+:root { --bg: #0F1420; --gold: #F2B640; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+#face { position: relative; width: 360px; height: 360px; margin: 0 auto; border-radius: 50%; background: var(--bg);
+        color: #fff; font-family: VSans, sans-serif; text-align: center; overflow: hidden; }
+#top { position: absolute; top: 44px; left: 0; right: 0; font-size: 17px; letter-spacing: .2px; direction: ltr; }
+#top span, #event span { unicode-bidi: isolate; display: inline-block; }
+#top .bar, #event .bar { color: var(--gold); margin: 0 7px; }
+#top .dot { margin: 0 6px; }
+#coptic { position: absolute; top: 70px; left: 0; right: 0; font-size: 15px; color: var(--gold); font-family: VSansM, VArabic, sans-serif; }
+/* the clock: the bottom of the numbers is cut straight, with the gold line on the cut */
+#clockBox { position: absolute; top: 86px; left: 0; right: 0; height: 88px; overflow: hidden; }
+#clock { font-family: Clock, sans-serif; font-size: 136px; line-height: 136px; color: #F2F2F2; }
+#rule { position: absolute; top: 174px; left: 60px; right: 60px; height: 4px; border-radius: 2px; background: var(--gold); }
+#verse { position: absolute; top: 188px; left: 40px; right: 40px; }
+#vtext { font-size: 16px; line-height: 21px; max-height: 63px; overflow: hidden; }
+#vtext.ar { font-family: VArabic, sans-serif; direction: rtl; font-size: 17px; line-height: 23px; max-height: 69px; }
+#vref { margin-top: 4px; font-size: 13px; color: var(--gold); font-family: VSansM, VArabic, sans-serif; }
+#event { direction: ltr; position: absolute; top: 284px; left: 50px; right: 50px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ewhen { color: var(--gold); font-family: VSansM, sans-serif; }
+/* always-on: only the clock and the line, dimmed */
+body.ambient #face { background: #000; }
+body.ambient #top, body.ambient #coptic, body.ambient #verse, body.ambient #event { display: none; }
+body.ambient #clock { color: #9A9A9A; }
+body.ambient #rule { opacity: .5; }
