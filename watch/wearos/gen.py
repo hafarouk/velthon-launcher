@@ -100,7 +100,7 @@ def scene():
     # the next event: a complication (the watch's calendar by default; the user can pick another)
     s.append('''<ComplicationSlot slotId="1" x="85" y="356" width="280" height="48" supportedTypes="SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
   <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT"/>
-  <BoundingRoundRectangle x="0" y="0" width="280" height="48" outlineWidth="0" cornerRadius="24"/>
+  <BoundingBox x="0" y="0" width="280" height="48"/>
   <Complication type="SHORT_TEXT">%s</Complication>
   <Complication type="LONG_TEXT">%s</Complication>
   <Variant mode="AMBIENT" target="alpha" value="0"/>

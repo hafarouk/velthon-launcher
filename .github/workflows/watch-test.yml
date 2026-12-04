@@ -50,5 +50,5 @@ jobs:
           git config user.name ci; git config user.email ci@velthon
           git fetch origin watch-results || true
           D=$(mktemp -d); cp -r rec/* $D/ 2>/dev/null || true
-          git checkout --orphan wr && git rm -rfq . && cp -r $D/* . 2>/dev/null; git add -A; git commit -qm "watch results $GITHUB_SHA" || true
+          git checkout --orphan wr && git rm -rfq . && git clean -fdxq && cp -r $D/* . 2>/dev/null; git add -A; git commit -qm "watch results $GITHUB_SHA" || true
           git push -f origin wr:watch-results
