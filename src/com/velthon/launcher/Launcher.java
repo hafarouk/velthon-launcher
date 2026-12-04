@@ -3946,15 +3946,28 @@ public class Launcher extends Activity {
         final TextView title = text(18, Color.WHITE, U.sansBold(this));
         title.setText(L.t("Add to ") + f.label); title.setGravity(Gravity.CENTER); title.setPadding(0, 0, 0, dp(10));
         box.addView(title);
+        // v3.83: a search box — type to find the app to add
+        final ArrayList<App> shownC = new ArrayList<>(choices);
+        final EditText find = new EditText(this);
+        find.setHint(L.t("Search apps")); find.setSingleLine(true);
+        find.setTextColor(Color.WHITE); find.setHintTextColor(0x99FFFFFF); find.setTextSize(15); find.setTypeface(U.sans(this));
+        find.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        android.graphics.drawable.GradientDrawable fb = new android.graphics.drawable.GradientDrawable();
+        fb.setColor(0x26FFFFFF); fb.setCornerRadius(dp(22)); find.setBackground(fb);
+        find.setPadding(dp(16), 0, dp(16), 0);
+        Drawable si = new Ico(Ico.SEARCH, 0xB3FFFFFF); si.setBounds(0, 0, dp(18), dp(18));
+        find.setCompoundDrawablesRelative(si, null, null, null); find.setCompoundDrawablePadding(dp(10));
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, dp(44)); fl.bottomMargin = dp(10);
+        box.addView(find, fl);
         GridView g = new GridView(this);
         g.setNumColumns(4); g.setVerticalSpacing(dp(6)); g.setSelector(android.R.color.transparent);
         g.setAdapter(new BaseAdapter() {
-            @Override public int getCount() { return choices.size(); }
-            @Override public Object getItem(int i) { return choices.get(i); }
+            @Override public int getCount() { return shownC.size(); }
+            @Override public Object getItem(int i) { return shownC.get(i); }
             @Override public long getItemId(int i) { return i; }
             @Override public View getView(int i, View v, ViewGroup parent) {
-                View t = tile(choices.get(i), true, 44);
-                boolean on = picked.contains(choices.get(i).key);
+                View t = tile(shownC.get(i), true, 44);
+                boolean on = picked.contains(shownC.get(i).key);
                 FrameLayout fr = new FrameLayout(Launcher.this);
                 fr.addView(t);
                 if (on) {
@@ -3972,12 +3985,22 @@ public class Launcher extends Activity {
         final Button add = new Button(this);
         g.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
-                String k = choices.get(pos).key;
+                String k = shownC.get(pos).key;
                 if (!picked.remove(k)) picked.add(k);
                 ((BaseAdapter) p.getAdapter()).notifyDataSetChanged();
                 add.setText(picked.isEmpty() ? L.t("Add") : L.t("Add") + " (" + picked.size() + ")");
             } });
-        box.addView(g, new LinearLayout.LayoutParams(-1, Math.min(dp(92) * ((choices.size() + 3) / 4), (int) (getResources().getDisplayMetrics().heightPixels * .6f))));
+        box.addView(g, new LinearLayout.LayoutParams(-1, Math.min(dp(92) * ((choices.size() + 3) / 4), (int) (getResources().getDisplayMetrics().heightPixels * .45f))));
+        final GridView gg = g;
+        find.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence x, int a1, int a2, int a3) { }
+            @Override public void onTextChanged(CharSequence x, int a1, int a2, int a3) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                String q = e.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                shownC.clear();
+                for (App a : choices) if (q.isEmpty() || a.label.toLowerCase(java.util.Locale.ROOT).contains(q)) shownC.add(a);
+                ((BaseAdapter) gg.getAdapter()).notifyDataSetChanged();
+            } });
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.END); row.setPadding(0, dp(10), 0, 0);
         Button cancel = new Button(this);
         for (Button b : new Button[] {cancel, add}) {
@@ -4018,6 +4041,7 @@ public class Launcher extends Activity {
         if (dlg.getWindow() != null) {
             dlg.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             dlg.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels - dp(28), ViewGroup.LayoutParams.WRAP_CONTENT);
+            dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         }
         dlg.show();
     }
