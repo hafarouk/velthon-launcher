@@ -1,4 +1,4 @@
-# Velthon Launcher — Google Play Console packet (v3.80)
+# Velthon Launcher — Google Play Console packet (v3.83)
 
 ## App details
 - **App name:** Velthon Launcher — Bible Verses Home
@@ -24,7 +24,7 @@ YOUR HOME SCREEN
 • Two home pages, folders with “+ Add apps”, VIP apps and a dock
 • Hold and slide to move an app anywhere — a tap never moves anything
 • Glass, colour-glass or classic icons, or your favourite icon pack
-• Simple mode with big icons and text — great for parents and grandparents
+• Easy view: bigger icons and text, easier on the eyes
 • Quiet hours: only your VIP apps during the evening or on Sundays
 • Widgets: verse of the hour, Coptic date and saint, next feast
 
@@ -56,7 +56,10 @@ No account, no ads, no tracking. Your layout and choices stay on your phone.
 Questionnaire → Reference / utility app with religious content; no violence, no user-generated content, no sharing of location with other users → **Everyone**.
 
 ## Store graphics to prepare
-- Icon 512×512 (the lion "V")
+- Icon 512×512 (four tiles: one gold, three navy, on cream)
 - Feature graphic 1024×500
-- 4–8 phone screenshots, plus 7" and 10" tablet screenshots (landscape works on tablets from v3.80)
+- 4–8 phone screenshots, plus 7" and 10" tablet screenshots (landscape works on tablets)
 - Optional 30-second video (the ad film)
+
+
+> The full launch kit (listings EN/AR, policy answers, Play and Galaxy Store steps, watch face) is in the Claude Doc "Velthon store launch kit"; images are in release/store-kit.
