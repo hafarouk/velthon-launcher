@@ -1,5 +1,5 @@
 /* Velthon Watch for Tizen: the Velthon lock screen on the wrist.
-   Tap the top line: next colour.  Tap the verse: English / Arabic.  Tap the clock: Coptic date on / off. */
+   Hold the face for half a second: settings (colour, language, verse, Coptic date, next event, °C / °F). */
 (function () {
     'use strict';
     var THEMES = [["#0F1420", "#F2B640"], ["#1E2024", "#F2B640"], ["#1B2A4A", "#F2B640"], ["#1E3A2F", "#E9C46A"], ["#3B2442", "#F2B640"], ["#000000", "#F2B640"]];
@@ -42,6 +42,7 @@
     }
 
     function drawVerse(d) {
+        $("verse").style.display = flag("verse", "1") ? "" : "none";
         var v = VERSES[dayOfYear(d) % VERSES.length], ar = lang() === "ar";
         $("vtext").textContent = ar ? v.ar : v.en;
         $("vtext").className = ar ? "ar" : "";
@@ -62,7 +63,7 @@
         if (Date.now() - at < 30 * 60 * 1000 || !navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(function (p) {
             var x = new XMLHttpRequest();
-            x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + p.coords.latitude.toFixed(2) + "&longitude=" + p.coords.longitude.toFixed(2) + "&current=temperature_2m");
+            x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + p.coords.latitude.toFixed(2) + "&longitude=" + p.coords.longitude.toFixed(2) + "&current=temperature_2m" + (get("unit", "c") === "f" ? "&temperature_unit=fahrenheit" : ""));
             x.onload = function () {
                 try { var t = Math.round(JSON.parse(x.responseText).current.temperature_2m) + "°";
                       store.setItem("wx", t); store.setItem("wxAt", String(Date.now())); $("wx").textContent = t; $("dot").style.display = ""; } catch (e) { }
@@ -74,6 +75,7 @@
     /* the next event from the watch's calendar: "date | title", the date in gold */
     function drawEvent(d) {
         $("event").style.visibility = "hidden";
+        if (!flag("event", "1")) return;
         try {
             var cal = tizen.calendar.getDefaultCalendar("EVENT");
             var now = new tizen.TZDate(), until = now.addDuration(new tizen.TimeDuration(7, "DAYS"));
@@ -94,13 +96,48 @@
 
     function full() {
         var d = drawTime();
+        $("hint").textContent = get("seen", "0") === "1" ? "" : WORDS[lang()].hint;   // shown until the settings were opened once
         drawVerse(d); drawBattery(); drawWeather(); drawEvent(d);
     }
 
-    // taps: colour, language, Coptic date
-    $("top").addEventListener("click", function () { store.setItem("theme", String((+get("theme", 0) + 1) % THEMES.length)); applyTheme(); });
-    $("verse").addEventListener("click", function () { store.setItem("lang", lang() === "ar" ? "en" : "ar"); full(); });
-    $("clockBox").addEventListener("click", function () { store.setItem("coptic", get("coptic", "0") === "1" ? "0" : "1"); drawTime(); });
+    // ---- settings: hold the face for half a second
+    var WORDS = { en: { colour: "Colour", lang: "Language", verse: "Verse of the day", coptic: "Coptic date", event: "Next event", unit: "Temperature",
+                        on: "On", off: "Off", done: "Done", title: "Settings", hint: "Hold for settings" },
+                  ar: { colour: "اللون", lang: "اللغة", verse: "آية اليوم", coptic: "التاريخ القبطي", event: "الموعد القادم", unit: "درجة الحرارة",
+                        on: "تشغيل", off: "إيقاف", done: "تم", title: "الإعدادات", hint: "اضغط مطولًا للإعدادات" } };
+    function w(k) { return WORDS[lang()][k]; }
+    function flag(k, d) { return get(k, d) === "1"; }
+    function paintSettings() {
+        var sw = $("swatches"); sw.innerHTML = "";
+        THEMES.forEach(function (t, i) {
+            var b = document.createElement("div"); b.className = "sw" + (+get("theme", 0) === i ? " sel" : "");
+            b.style.background = t[0]; b.style.setProperty("--c2", t[1]);
+            b.addEventListener("click", function (e) { e.stopPropagation(); store.setItem("theme", String(i)); applyTheme(); paintSettings(); });
+            sw.appendChild(b);
+        });
+        $("settings").dir = lang() === "ar" ? "rtl" : "ltr";
+        document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = w(n.getAttribute("data-t")); });
+        document.querySelector(".st-title").textContent = w("title"); $("done").textContent = w("done");
+        $("vLang").textContent = lang() === "ar" ? "العربية" : "English";
+        $("vVerse").textContent = flag("verse", "1") ? w("on") : w("off");
+        $("vCoptic").textContent = flag("coptic", "0") ? w("on") : w("off");
+        $("vEvent").textContent = flag("event", "1") ? w("on") : w("off");
+        $("vUnit").textContent = get("unit", "c") === "f" ? "°F" : "°C";
+    }
+    function toggle(k, d) { store.setItem(k, flag(k, d) ? "0" : "1"); paintSettings(); }
+    $("rowLang").addEventListener("click", function () { store.setItem("lang", lang() === "ar" ? "en" : "ar"); paintSettings(); });
+    $("rowVerse").addEventListener("click", function () { toggle("verse", "1"); });
+    $("rowCoptic").addEventListener("click", function () { toggle("coptic", "0"); });
+    $("rowEvent").addEventListener("click", function () { toggle("event", "1"); });
+    $("rowUnit").addEventListener("click", function () { store.setItem("unit", get("unit", "c") === "f" ? "c" : "f"); store.removeItem("wxAt"); paintSettings(); });
+    $("done").addEventListener("click", function () { $("settings").classList.remove("on"); full(); });
+    var holdT = null;
+    function openSettings() { store.setItem("seen", "1"); paintSettings(); $("settings").classList.add("on"); }
+    $("face").addEventListener("touchstart", function () { if (!$("settings").classList.contains("on")) holdT = setTimeout(openSettings, 550); });
+    $("face").addEventListener("touchend", function () { clearTimeout(holdT); });
+    $("face").addEventListener("touchmove", function () { clearTimeout(holdT); });
+    window.openSettings = openSettings;
+    document.addEventListener("tizenhwkey", function (e) { if (e.keyName === "back" && $("settings").classList.contains("on")) { $("settings").classList.remove("on"); full(); } });
 
     // always-on: only the clock, once a minute
     document.addEventListener("ambientmodechanged", function (ev) {

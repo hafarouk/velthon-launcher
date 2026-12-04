@@ -16,5 +16,5 @@ Watch Face Format v2 (no code, as Google Play requires for watch faces since Jan
 ## Tizen (Galaxy Watch3 and older) — `tizen/`
 A web watch face. Samsung no longer accepts Tizen watch apps in the Galaxy Store, so it is for your own watches only:
 open the folder in Tizen Studio, sign it with a Samsung certificate made for your watch, and install.
-* Tap the top line: next colour.  Tap the verse: English / Arabic.  Tap the clock: Coptic date on / off.
+* Hold the face for half a second: settings — colour, language, verse, Coptic date, next event, °C / °F.
 * Weather from Open-Meteo (free, no account) using the watch's location; the next event from the watch's calendar.
