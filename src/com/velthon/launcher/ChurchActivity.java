@@ -400,9 +400,9 @@ public class ChurchActivity extends Activity {
         by.setGravity(Gravity.CENTER_VERTICAL);
         by.setPadding(0, dp(4), 0, 0);
         android.widget.ImageView logo = new android.widget.ImageView(this);
-        try { logo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(getAssets().open("logo_small.png"))); } catch (Throwable ignored) { }
-        logo.setAlpha(.85f);
-        by.addView(logo, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        try { logo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(getAssets().open("velthon_logo.png"))); } catch (Throwable ignored) { }
+        logo.setAlpha(1f);
+        by.addView(logo, new LinearLayout.LayoutParams(dp(18), dp(18)));
         TextView dev = text(9.5f, 0xA6FFFFFF, U.sans(this));
         dev.setText(t("Developed by") + " VELTHON");
         dev.setPadding(dp(5), 0, 0, 0);
