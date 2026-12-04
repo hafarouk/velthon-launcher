@@ -429,6 +429,9 @@ class SaverView extends View {
             float sz = dateP.getTextSize(); dateP.setTextSize(w * .040f);
             float sepG = U.dp(getContext(), 14), rw = status.rowWidth();
             float dw = dateP.measureText(d), total = dw + sepG * 2 + U.dp(getContext(), 1.5f) + rw;
+            // never wider than the screen: if the network name is long (before Wi-Fi is found), the whole line shrinks to fit
+            float fit = Math.min(1f, w * .9f / Math.max(1f, total));
+            c.save(); c.scale(fit, fit, w / 2f, topLineY);
             float x0 = (w - total) / 2f;
             dateP.setTextAlign(Paint.Align.LEFT);
             c.drawText(d, x0, topLineY, dateP);
@@ -437,6 +440,7 @@ class SaverView extends View {
             float mid = topLineY - dateP.getTextSize() * .33f, dpx = U.dp(getContext(), 1);
             c.drawRoundRect(new android.graphics.RectF(x0 + dw + sepG, mid - 8 * dpx, x0 + dw + sepG + 1.5f * dpx, mid + 8 * dpx), dpx, dpx, g);
             status.drawRow(c, x0 + dw + sepG * 2 + 1.5f * dpx + rw / 2f, mid, 1f, Color.red(dateP.getColor()) < 128);
+            c.restore();
             dateP.setTextSize(sz);
             if (nightFrom >= 0 && !calm) { int hr = cal.get(Calendar.HOUR_OF_DAY); if (hr >= nightFrom || hr < nightTo) c.drawRect(0, 0, w, h, night); }
             if (isShown()) postInvalidateDelayed(sky || calm ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
