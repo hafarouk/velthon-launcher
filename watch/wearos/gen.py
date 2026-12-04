@@ -107,6 +107,8 @@ def scene():
 </ComplicationSlot>''' % (
         text(0, 6, 280, 36, 20, "#FFFFFFFF", "%s  %s", ["[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"], ambient_hide=False),
         text(0, 6, 280, 36, 19, "#FFFFFFFF", "%s", ["[COMPLICATION.TEXT]"], ambient_hide=False)))
+    # the VELTHON logo, small, at the bottom edge (hidden on the always-on screen)
+    s.append('<PartImage x="212" y="410" width="26" height="26"><Variant mode="AMBIENT" target="alpha" value="0"/><Image resource="velthon_logo"/></PartImage>')
     return '\n'.join(s)
 
 xml = '''<?xml version="1.0" encoding="utf-8"?>
