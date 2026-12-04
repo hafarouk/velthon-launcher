@@ -80,7 +80,7 @@ class SaverView extends View {
     StatusLine status;
     /** Where the date (and feast) lines end: the room under them is free. */
     /** v3.83: where the clock starts — the clock, verse, line and events sit together in the middle of the screen. */
-    private float baseTop;
+    private float baseTop, fullClockH;
     float infoBottom() { return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
@@ -173,7 +173,7 @@ class SaverView extends View {
                 new float[] {0f, .1f, .8f, 1f}, Shader.TileMode.CLAMP));
         clockP.setTextSize(w * .22f);
         // the big clock: as large as fits, about a fifth of the screen tall
-        clockH = Math.min(h * .22f, w * .86f / (GlassClock.width("12:00") / 2.4f));
+        clockH = fullClockH = Math.min(h * .22f, w * .86f / (GlassClock.width("12:00") / 2.4f));
         clockKey = null;
         dateP.setTextSize(w * .045f);
         prepareVerse();
@@ -224,12 +224,20 @@ class SaverView extends View {
         text = Bitmap.createBitmap(w, Math.max(1, th + Math.round(size)), Bitmap.Config.ARGB_8888);
         textC = new Canvas(text);
         // v3.83: clock, date, verse, a gold line and the next events as one group in the middle of the free space
+        if (fullClockH > 0) clockH = fullClockH;   // start from the full size each time (a new verse may be shorter)
+        clockKey = null;
         float infoH = clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
         float evH = evCount > 0 ? evLineH() * (evCount + 1.2f) : 0;
         float rowRoom0 = status != null ? status.rowHeight() * 1.25f : 0;
         float group = infoH + h * .02f + th + rowRoom0 + evH;
         float free = h - reserveBottom;
-        baseTop = Math.max(h * .06f, Math.min(h * .2f, (free - group) / 2f));
+        if (U.isSky(getContext()) && sill != null)   // keep everything above the Bible and the mug on the sill
+            free = Math.min(free, h - sill.getHeight() * (w / (float) sill.getWidth()) * 1.08f);
+        if (group > free - h * .08f) {                  // too tall: the clock gives up some of its size
+            float cut = Math.min(clockH * .38f, group - (free - h * .08f));
+            clockH -= cut; group -= cut; infoH -= cut; clockKey = null;
+        }
+        baseTop = Math.max(h * .05f, Math.min(h * .2f, (free - group) / 2f));
         float clockBottom = baseTop + clockH + dateP.getTextSize() * (feastNow() != null || copticLine() != null ? 3.6f : 2.4f) + reserveTop;
         float glassBottom = oy + GLASS_BOTTOM * k;
         float bottomLimit = Math.min(glassBottom, h * .9f);
