@@ -293,7 +293,8 @@ public class ChurchActivity extends Activity {
         // feasts coming up
         // the regular calendar right under the Coptic day: this week, day by day, with feasts and your events
         buildWeek();
-        java.util.ArrayList<Church.Feast> fs = Church.upcoming(this, 14);
+        java.util.ArrayList<Church.Feast> fs = Church.upcoming(this, 30);
+        for (int i = fs.size() - 1; i >= 0; i--) if (fs.get(i).days > 31) fs.remove(i);   // v3.83: the coming month only
         if (!fs.isEmpty()) {
             LinearLayout card = card();
             TextView h = text(12.5f, 0xFFF2B640, U.sansBold(this));
@@ -302,6 +303,7 @@ public class ChurchActivity extends Activity {
             card.addView(h);
             Calendar day = Calendar.getInstance();
             for (Church.Feast f : fs) {
+                if (f.days > 31) break;   // v3.83: only the coming month
                 LinearLayout row = new LinearLayout(this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, dp(7), 0, dp(7));

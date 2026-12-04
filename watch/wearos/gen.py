@@ -84,8 +84,8 @@ def scene():
         text(40, 58, 370, 34, 23, "#FFFFFFFF", "%s, %s %s  ·  %s°  |  %s%%", ["[DAY_OF_WEEK_S]", "[MONTH_S]", "[DAY]", "[WEATHER.TEMPERATURE]", "[BATTERY_PERCENT]"]),
         text(40, 58, 370, 34, 23, "#FFFFFFFF", "%s, %s %s  |  %s%%", ["[DAY_OF_WEEK_S]", "[MONTH_S]", "[DAY]", "[BATTERY_PERCENT]"])))
     # the Coptic date (a choice in the watch face settings, off by default)
-    s.append('<BooleanConfiguration id="coptic"><BooleanOption id="TRUE"><ListConfiguration id="lang">'
-             '<ListOption id="en">%s</ListOption><ListOption id="ar">%s</ListOption></ListConfiguration></BooleanOption></BooleanConfiguration>'
+    s.append('<BooleanConfiguration id="coptic"><BooleanOption id="TRUE"><Group name="coptic" x="0" y="0" width="450" height="450"><ListConfiguration id="lang">'
+             '<ListOption id="en">%s</ListOption><ListOption id="ar">%s</ListOption></ListConfiguration></Group></BooleanOption></BooleanConfiguration>'
              % (coptic_line('en', 94), coptic_line('ar', 94)))
     # the clock: big numbers, the lower part cut away straight, a gold line on the cut
     s.append('<DigitalClock x="0" y="112" width="%s" height="150"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="%s" height="150">'
@@ -94,8 +94,8 @@ def scene():
              '<Variant mode="AMBIENT" target="alpha" value="255"/></PartDraw>' % (W, W, BG))
     s.append('<PartDraw x="70" y="216" width="310" height="5"><RoundRectangle x="0" y="0" width="310" height="5" cornerRadiusX="2" cornerRadiusY="2"><Fill color="%s"/></RoundRectangle></PartDraw>' % GOLD)
     # the verse of the day (on by default)
-    s.append('<BooleanConfiguration id="verse"><BooleanOption id="TRUE"><ListConfiguration id="lang">'
-             '<ListOption id="en">%s</ListOption><ListOption id="ar">%s</ListOption></ListConfiguration></BooleanOption></BooleanConfiguration>'
+    s.append('<BooleanConfiguration id="verse"><BooleanOption id="TRUE"><Group name="verse" x="0" y="0" width="450" height="450"><ListConfiguration id="lang">'
+             '<ListOption id="en">%s</ListOption><ListOption id="ar">%s</ListOption></ListConfiguration></Group></BooleanOption></BooleanConfiguration>'
              % (verse_block('en', 232), verse_block('ar', 232)))
     # the next event: a complication (the watch's calendar by default; the user can pick another)
     s.append('''<ComplicationSlot slotId="1" x="85" y="356" width="280" height="48" supportedTypes="SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">

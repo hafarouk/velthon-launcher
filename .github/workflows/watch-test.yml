@@ -3,6 +3,8 @@ on:
   push:
     paths: ['watch/**', '.github/workflows/watch-test.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   wearos:
     runs-on: ubuntu-latest
@@ -20,6 +22,14 @@ jobs:
           if [ -n "$J" ]; then java -jar "$J" 2 watch/wearos/app/res/raw/watchface.xml > rec/validate.txt 2>&1; echo "exit $?" >> rec/validate.txt; else echo "no validator jar" > rec/validate.txt; ls v >> rec/validate.txt 2>&1; fi
           cat rec/validate.txt | tail -30
         env: { GH_TOKEN: '${{ github.token }}' }
+      - name: Build the watch face APK
+        run: |
+          curl -sL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          cd watch/wearos/app && java -jar ../../../apktool.jar b . -o ../../../wf-unsigned.apk && cd ../../..
+          keytool -genkeypair -keystore d.jks -storepass android -keypass android -alias d -keyalg RSA -validity 3650 -dname CN=debug
+          Z=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          $ANDROID_HOME/build-tools/$Z/zipalign -f 4 wf-unsigned.apk wf-al.apk
+          $ANDROID_HOME/build-tools/$Z/apksigner sign --ks d.jks --ks-pass pass:android --out watch/Velthon-Watch-WearOS.apk wf-al.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
