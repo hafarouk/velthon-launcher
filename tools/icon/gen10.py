@@ -12,7 +12,7 @@ def nested_sea(name,levels=3):
     sky_to=grad((120,110,190),(255,170,110))
     sun_r=(bot-top)*.24; cx=S*.5
     sun=shape(lambda d:d.ellipse([cx-sun_r,hz-sun_r*1.05,cx+sun_r,hz+sun_r*.95],fill=255))
-    scene=glow(scene,sun,(255,236,190),40,.8); scene=paint(scene,sun,grad((255,236,160),(250,176,70)))
+    scene=paint(scene,sun,grad((255,236,160),(250,176,70)))
     sea=shape(lambda d:d.rectangle([0,hz,S,S],fill=255)); scene=paint(scene,sea,grad((60,70,140),(26,32,80)))
     for i in range(4):
         y=hz+(bot-hz)*(.18+i*.2); w=sun_r*(1.0-i*.2)
