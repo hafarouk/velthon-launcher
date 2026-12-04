@@ -117,6 +117,7 @@
         });
         $("settings").dir = lang() === "ar" ? "rtl" : "ltr";
         document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = w(n.getAttribute("data-t")); });
+        $("copy").textContent = "© " + new Date().getFullYear() + " VELTHON Design & Development. All rights reserved.";
         document.querySelector(".st-title").textContent = w("title"); $("done").textContent = w("done");
         $("vLang").textContent = lang() === "ar" ? "العربية" : "English";
         $("vVerse").textContent = flag("verse", "1") ? w("on") : w("off");

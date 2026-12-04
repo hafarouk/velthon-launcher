@@ -42,3 +42,6 @@ body.ambient #rule { opacity: .5; }
 .st-done { margin: 14px auto 0; width: 110px; text-align: center; padding: 9px 0; border-radius: 20px; background: var(--gold); color: #1A1300; font-family: VSansM, sans-serif; }
 #hint { position: absolute; bottom: 18px; left: 0; right: 0; font-size: 11px; color: rgba(255,255,255,.45); }
 body.ambient #hint { display: none; }
+.st-brand { text-align: center; margin-top: 18px; }
+.st-brand img { width: 52px; height: 52px; }
+#copy { margin-top: 6px; font-size: 10px; line-height: 14px; color: rgba(255,255,255,.55); direction: ltr; }
