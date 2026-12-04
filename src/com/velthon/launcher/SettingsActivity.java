@@ -692,9 +692,11 @@ public class SettingsActivity extends Activity {
     private void closeSheet() { layer.setVisibility(View.GONE); layer.removeAllViews(); }
 
     // ---------------------------------------------------------------- backgrounds: suggestions and the gallery
-    private static final String[] BG = {"weather", "window", "candle", "mist", "night", "desert", "ocean", "lake", "fields", "aurora", "olive", "custom"};
+    // v3.83: the painted scenes are gone; plain solid colours instead
+    private static final String[] BG = {"weather", "window", "candle", "mist", "night",
+            "solid_midnight", "solid_charcoal", "solid_navy", "solid_forest", "solid_plum", "solid_slate", "custom"};
     private static final String[] BG_NAMES = {L.t("Live weather sky"), L.t("Bible & coffee"), L.t("Candlelight"), L.t("Misty forest"), L.t("Starry night"),
-            L.t("Desert dawn"), L.t("Ocean at dusk"), L.t("Mountain lake"), L.t("Golden fields"), L.t("Northern lights"), L.t("Olive hills"), L.t("From gallery")};
+            L.t("Midnight"), L.t("Charcoal"), L.t("Navy"), L.t("Forest green"), L.t("Plum"), L.t("Slate"), L.t("From gallery")};
 
     private View backgrounds() {
         LinearLayout box = new LinearLayout(this);
@@ -716,6 +718,7 @@ public class SettingsActivity extends Activity {
             Bitmap thumb;
             if (id.equals("custom")) thumb = custom.exists() ? thumbFile(custom) : null;
             else if (id.equals("weather")) thumb = thumbAsset("sky/" + U.skyName(this) + ".jpg");
+            else if (id.startsWith("solid_")) thumb = U.solid(id, 78, 138);
             else thumb = thumbAsset(id.equals("window") ? "scene.jpg" : "bg/" + id + ".jpg");
             LinearLayout t = new LinearLayout(this);
             t.setOrientation(LinearLayout.VERTICAL);

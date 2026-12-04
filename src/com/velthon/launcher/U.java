@@ -48,7 +48,12 @@ final class U {
 
     // ---------- the background picture ----------
     /** "window" (Bible and coffee), "candle", "mist", "night" or "custom" (from the gallery). */
-    static String bg(Context c) { return prefs(c).getString("bg", "weather"); }
+    static String bg(Context c) {
+        String b = prefs(c).getString("bg", "weather");
+        // v3.83: the painted scenes were removed; anyone using one goes back to the live sky
+        if (java.util.Arrays.asList("desert", "ocean", "lake", "fields", "aurora", "olive").contains(b)) return "weather";
+        return b;
+    }
     /** The live weather sky: the sun photograph, graded for today's weather (and the moon at night). */
     static boolean isSky(Context c) { return bg(c).equals("weather"); }
     static String skyName(Context c) {
@@ -101,8 +106,27 @@ final class U {
             lastSky = path;
             return bitmap(c, path);
         }
-        if (java.util.Arrays.asList("candle", "mist", "night", "desert", "ocean", "lake", "fields", "aurora", "olive").contains(b))
+        if (java.util.Arrays.asList("candle", "mist", "night").contains(b))
             return bitmap(c, "bg/" + b + ".jpg");
+        if (b.startsWith("solid_")) return solid(b, 270, 585);
+        return bitmap(c, "scene.jpg");
+    }
+    /** v3.83: a plain solid colour as the background. */
+    static Bitmap solid(String id, int w, int h) {
+        int col;
+        switch (id) {
+            case "solid_charcoal": col = 0xFF2B2D31; break;
+            case "solid_navy": col = 0xFF1B2A4A; break;
+            case "solid_forest": col = 0xFF1E3A2F; break;
+            case "solid_plum": col = 0xFF3B2442; break;
+            case "solid_slate": col = 0xFF3E4A5A; break;
+            default: col = 0xFF0F1420;
+        }
+        Bitmap bm = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+        bm.eraseColor(col);
+        return bm;
+    }
+    private static Bitmap unusedScene(Context c) {
         return bitmap(c, "scene.jpg");
     }
     static boolean cornerLeaves(Context c) { return false; }   // leaves were retired: the window stays clear
