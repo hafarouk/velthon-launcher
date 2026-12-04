@@ -487,6 +487,8 @@ final class L {
         {"Forest green", "أخضر داكن", "Vert forêt", "Verde bosque", "Waldgrün", "Verde-floresta"},
         {"Plum", "برقوقي", "Prune", "Ciruela", "Pflaume", "Ameixa"},
         {"Slate", "رمادي أزرق", "Ardoise", "Pizarra", "Schiefer", "Ardósia"},
+        {"Water and stand", "الماء والوقوف", "Eau et se lever", "Agua y levantarse", "Wasser und Aufstehen", "Água e levantar"},
+        {"Reminders that wake the screen", "تذكيرات توقظ الشاشة", "Rappels qui allument l'écran", "Avisos que encienden la pantalla", "Erinnerungen, die den Bildschirm wecken", "Lembretes que acendem a tela"},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},

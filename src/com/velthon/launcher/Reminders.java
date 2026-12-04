@@ -131,7 +131,7 @@ final class Reminders {
     }
     private static void show(Context c, String kind) {
         String title, text;
-        String channel = CH;
+        String channel = (kind.equals("water") || kind.equals("stand")) ? "velthon_wake" : CH;
         switch (kind) {
             case "med": {
                 android.content.SharedPreferences p = U.prefs(c);
@@ -181,6 +181,11 @@ final class Reminders {
             ch.setDescription(L.t("Water, stand, prayer hours, fasts and the day's reading"));
             nm.createNotificationChannel(ch);
         }
+        if (Build.VERSION.SDK_INT >= 26 && channel.equals("velthon_wake") && nm.getNotificationChannel(channel) == null) {
+            NotificationChannel ch = new NotificationChannel(channel, L.t("Water and stand"), NotificationManager.IMPORTANCE_HIGH);   // wakes the screen
+            ch.setDescription(L.t("Reminders that wake the screen"));
+            nm.createNotificationChannel(ch);
+        }
         if (Build.VERSION.SDK_INT >= 26 && channel.equals("velthon_meds") && nm.getNotificationChannel(channel) == null) {
             NotificationChannel ch = new NotificationChannel(channel, L.t("Medicines"), NotificationManager.IMPORTANCE_HIGH);   // pops up on the screen
             ch.setDescription(L.t("Your medicine times"));
@@ -200,6 +205,21 @@ final class Reminders {
                 .setStyle(new Notification.BigTextStyle().bigText(text));
         if (Build.VERSION.SDK_INT >= 21) b.setColor(kind.equals("water") ? 0xFF3FA2F2 : kind.equals("stand") ? 0xFF3CC47C : kind.equals("med") ? 0xFFE84F6A : kind.equals("fast") ? 0xFF7DBB4E : 0xFFF2B640);
         if (kind.equals("med")) { b.setPriority(Notification.PRIORITY_HIGH); if (Build.VERSION.SDK_INT >= 21) b.setCategory(Notification.CATEGORY_REMINDER); }
+        // v3.83: water, stand and medicine wake the screen and show their card over the lock screen
+        if (kind.equals("water") || kind.equals("stand") || kind.equals("med")) {
+            Intent full = new Intent(c, ReminderActivity.class).putExtra("remind", kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent fpi = PendingIntent.getActivity(c, ("full" + kind).hashCode(), full,
+                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+            b.setFullScreenIntent(fpi, true);
+            if (Build.VERSION.SDK_INT >= 21) b.setCategory(kind.equals("med") ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER);
+            b.setPriority(Notification.PRIORITY_HIGH);
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            android.app.KeyguardManager kg = (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+            boolean asleep = pm != null && !pm.isInteractive(), locked = kg != null && kg.isKeyguardLocked();
+            if (asleep || locked) {   // dark or locked: open the card straight away (the full-screen request also does this)
+                try { c.startActivity(full); } catch (Throwable ignored) { }
+            }
+        }
         nm.notify(kind.hashCode(), b.build());
     }
     static int minuteOf(long ms) { Calendar k = Calendar.getInstance(); k.setTimeInMillis(ms); return k.get(Calendar.HOUR_OF_DAY) * 60 + k.get(Calendar.MINUTE); }

@@ -58,6 +58,9 @@
         <activity android:name="com.velthon.launcher.PreviewActivity" android:exported="false" android:label="@string/dream_name"
             android:screenOrientation="portrait" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"/>
+        <activity android:name="com.velthon.launcher.ReminderActivity" android:exported="false"
+            android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity="com.velthon.launcher.remind"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:screenOrientation="portrait" android:theme="@style/LockTheme"/>
         <activity android:name="com.velthon.launcher.LockSaver" android:exported="false" android:label="@string/dream_name"
             android:screenOrientation="portrait" android:excludeFromRecents="true" android:launchMode="singleInstance"
             android:taskAffinity="com.velthon.launcher.lock" android:showWhenLocked="true" android:noHistory="false"

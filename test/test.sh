@@ -386,6 +386,13 @@ adb shell input tap 666 1595; sleep 2
 adb shell cat $F | grep -o 'medlog_[0-9]*">[^<]*' | sed 's/^/MED taken: /'
 adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 3; shot 98_settings_menu
 adb shell input keyevent KEYCODE_HOME; sleep 2
+# v3.83: a reminder wakes a dark screen and shows over the lock screen
+adb shell input keyevent KEYCODE_SLEEP; sleep 3
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand >/dev/null; sleep 6
+adb shell dumpsys power | grep -o "mWakefulness=[A-Za-z]*" | head -1 | sed 's/^/WAKE: /'
+shot 99_wake_reminder
+adb shell dumpsys activity activities | grep -o "ReminderActivity" | head -1 | sed 's/^/WAKE shown: /'
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1
 } > rec/v380.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
