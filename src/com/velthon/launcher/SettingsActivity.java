@@ -466,14 +466,9 @@ public class SettingsActivity extends Activity {
         logo.setImageBitmap(U.bitmap(this, "velthon_logo.png"));   // the VELTHON company mark
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         f.addView(logo, new LinearLayout.LayoutParams(dp(78), dp(80)));
-        TextView d = text(13.5f, 0xF2FFFFFF, U.serif(this));
-        d.setGravity(Gravity.CENTER);
-        d.setPadding(0, dp(10), 0, 0);
-        d.setText("Developed by VELTHON Design & Development");
-        f.addView(d);
-        TextView c = text(11, 0x99FFFFFF, U.sans(SettingsActivity.this));
+        TextView c = text(11, 0x99FFFFFF, U.sans(SettingsActivity.this));   // just the logo and the copyright
         c.setGravity(Gravity.CENTER);
-        c.setPadding(0, dp(6), 0, dp(8));
+        c.setPadding(0, dp(12), 0, dp(8));
         c.setText("© " + Calendar.getInstance().get(Calendar.YEAR) + " VELTHON Design & Development. All rights reserved.");
         // the licences stay one tap away (Open-Meteo and the fonts ask to be credited)
         c.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { credits(); } });
