@@ -81,7 +81,11 @@ class SaverView extends View {
     /** Where the date (and feast) lines end: the room under them is free. */
     /** v3.83: where the clock starts — the clock, verse, line and events sit together in the middle of the screen. */
     private float baseTop, fullClockH;
-    float infoBottom() { return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
+    /** v3.83 lock and screensaver layout: one line on top (date · temperature | network | battery),
+     *  the clock in the middle, the next events under it, then the verse. No church line. */
+    private boolean lockLayout() { return status != null; }
+    private float topLineY, eventsTop;
+    float infoBottom() { if (lockLayout()) return topLineY + dateP.getTextSize() * .55f; return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private static final class Leaf { float x, y, vy, size, rot, vr, sway, phase, flip; int sprite; boolean snow; }
@@ -266,6 +270,21 @@ class SaverView extends View {
             textTop = clockB + h * .01f;
         }
         // colours by what is behind each part: dark letters on the bright sun or moon, white on a dark sky
+        if (lockLayout()) {
+            if (fullClockH > 0) clockH = fullClockH;
+            clockKey = null;
+            float ds = w * .040f;
+            topLineY = h * .075f + ds;
+            float freeTop = topLineY + ds * .6f + reserveTop + h * .015f;
+            float freeBottom = h - reserveBottom;
+            if (U.isSky(getContext()) && sill != null) freeBottom = Math.min(freeBottom, h - sill.getHeight() * (w / (float) sill.getWidth()) * 1.08f);
+            float evH2 = evCount > 0 ? evLineH() * (evCount + 1.1f) : 0, gapV = h * .02f;
+            float below = evH2 + gapV + th;
+            if (freeTop + clockH + below > freeBottom) clockH = Math.max(fullClockH * .55f, freeBottom - freeTop - below);
+            baseTop = Math.max(freeTop, Math.min(h * .5f - clockH * .62f, freeBottom - below - clockH));
+            eventsTop = baseTop + clockH * .9f;
+            textTop = eventsTop + evH2 + gapV;
+        }
         boolean vl = lum(w * .1f, textTop, w * .9f, textTop + th) > Launcher.LIGHT;
         enP.setColor(vl ? Launcher.INK : Color.WHITE); arP.setColor(vl ? Launcher.INK : Color.WHITE);
         refP.setColor(vl ? 0xFF874C0C : 0xFFF2BC4E);
@@ -374,11 +393,12 @@ class SaverView extends View {
             c.drawBitmap(text, 0, textTop, textBlit);
             // the next two calendar events, under the verse, on a light frosted card
             float under = textTop + text.getHeight();
-            if (status != null) {
+            if (lockLayout()) drawEvents(c, w, eventsTop);
+            else if (status != null) {
                 status.drawRow(c, w / 2f, under + status.rowHeight() * .55f, textAlpha, Color.red(dateP.getColor()) < 128);
                 under += status.rowHeight() * 1.25f;
             }
-            drawEvents(c, w, under);
+            if (!lockLayout()) drawEvents(c, w, under);
         }
 
         // the clock moves a few pixels every minute so nothing burns into the screen
@@ -404,7 +424,24 @@ class SaverView extends View {
         c.drawPath(clockPath, clockFill);
         c.restore();
         String d = DateFormat.format("EEE, MMM d", cal).toString();
-        if (Weather.has(getContext())) d += "  ·  " + Weather.temp(getContext()) + " " + Weather.condition(getContext());
+        if (lockLayout()) {   // one line on top: date · temperature  |  network  |  battery
+            if (Weather.has(getContext())) d += "  ·  " + Weather.temp(getContext());
+            float sz = dateP.getTextSize(); dateP.setTextSize(w * .040f);
+            float sepG = U.dp(getContext(), 14), rw = status.rowWidth();
+            float dw = dateP.measureText(d), total = dw + sepG * 2 + U.dp(getContext(), 1.5f) + rw;
+            float x0 = (w - total) / 2f;
+            dateP.setTextAlign(Paint.Align.LEFT);
+            c.drawText(d, x0, topLineY, dateP);
+            dateP.setTextAlign(Paint.Align.CENTER);
+            Paint g = new Paint(Paint.ANTI_ALIAS_FLAG); g.setColor(Color.red(dateP.getColor()) < 128 ? 0xFF8A5212 : 0xFFF2B640);
+            float mid = topLineY - dateP.getTextSize() * .33f, dpx = U.dp(getContext(), 1);
+            c.drawRoundRect(new android.graphics.RectF(x0 + dw + sepG, mid - 8 * dpx, x0 + dw + sepG + 1.5f * dpx, mid + 8 * dpx), dpx, dpx, g);
+            status.drawRow(c, x0 + dw + sepG * 2 + 1.5f * dpx + rw / 2f, mid, 1f, Color.red(dateP.getColor()) < 128);
+            dateP.setTextSize(sz);
+            if (nightFrom >= 0 && !calm) { int hr = cal.get(Calendar.HOUR_OF_DAY); if (hr >= nightFrom || hr < nightTo) c.drawRect(0, 0, w, h, night); }
+            if (isShown()) postInvalidateDelayed(sky || calm ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
+            return;
+        }
         Church.Feast feast = feastNow();
         float dy = top + clockH + dateP.getTextSize() * 1.9f;
         c.drawText(d, w / 2f + drift, dy, dateP);

@@ -136,6 +136,15 @@ final class StatusLine extends View {
     private int ink = INK;   // the colour of this frame (deeper on a bright sky)   // a soft sky blue: apart from the white verse and the gold reference
 
     float rowHeight() { return 26 * d; }
+    /** How wide the row is (to set it beside other text on one line). */
+    float rowWidth() {
+        String label = wifi ? net : !gen.isEmpty() ? (net.isEmpty() ? gen : gen + "  " + net) : net;
+        boolean icon = wifi || bars >= 0;
+        float iw = 18 * d, gap = 7 * d, sepGap = 14 * d;
+        float lw = (icon ? iw + (label.isEmpty() ? 0 : gap) : 0) + (label.isEmpty() ? 0 : text.measureText(label));
+        float rw = level >= 0 ? text.measureText(level + "%") + gap + 24 * d + 3 * d : 0;
+        return lw + rw + (lw > 0 && rw > 0 ? sepGap * 2 + 1.5f * d : 0);
+    }
 
     /** One centred row: network (signal, 5G, carrier)  |  battery (percent, icon). */
     void drawRow(Canvas c, float cx, float mid, float alpha, boolean brightSky) {
