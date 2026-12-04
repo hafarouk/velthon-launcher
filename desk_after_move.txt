@@ -1,0 +1,2 @@
+name="desk_p2">10=com.google.android.deskclock/com.android.deskclock.DeskClock;
+name="desk">0=folder:77;2=com.android.settings/com.android.settings.Settings;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity;

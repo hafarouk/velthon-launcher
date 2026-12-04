@@ -1,0 +1,318 @@
++ adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
++ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
++ adb shell input keyevent KEYCODE_HOME
++ sleep 3
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="desk[^"]*">[^<]*'
++ adb shell input swipe 898 1260 600 700 2500
++ sleep 2
++ shot 71a_after_long_drag
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ shot 71b_home_again
++ adb exec-out screencap -p
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="desk[^"]*">[^<]*'
++ cmp -s rec/desk_before.txt rec/desk_after_drag.txt
++ echo 'DRAG: nothing moved (good)'
+DRAG: nothing moved (good)
++ adb shell input swipe 539 1260 539 1260 900
++ sleep 1.5
++ shot 71_hold_menu
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ cp rec/s.xml rec/hold_menu.xml
++ grep -q 'text="Move"' rec/s.xml
++ echo 'MENU: has Move'
+MENU: has Move
++ grep -q 'text="Uninstall"' rec/s.xml
++ echo 'MENU: has Uninstall'
+MENU: has Uninstall
++ read mx my
+++ pos Move
+++ '[' -s rec/s.xml ']'
+++ center Move
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ head -1
+++ grep -o 'text="Move"[^>]*bounds="[^"]*"' rec/s.xml
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 667 ']'
++ adb shell input tap 667 148
++ sleep 1.5
++ shot 72_move_hint
++ adb exec-out screencap -p
++ adb shell input motionevent DOWN 539 1260
++ for X in 640 760 880 1000 1070
++ adb shell input motionevent MOVE 640 1255
++ for X in 640 760 880 1000 1070
++ adb shell input motionevent MOVE 760 1255
++ for X in 640 760 880 1000 1070
++ adb shell input motionevent MOVE 880 1255
++ for X in 640 760 880 1000 1070
++ adb shell input motionevent MOVE 1000 1255
++ for X in 640 760 880 1000 1070
++ adb shell input motionevent MOVE 1070 1255
++ shot 72a_dragging
++ adb exec-out screencap -p
++ sleep 1.4
++ shot 72b_flipped
++ adb exec-out screencap -p
++ for Y in 1240 1200 1160
++ adb shell input motionevent MOVE 540 1240
++ for Y in 1240 1200 1160
++ adb shell input motionevent MOVE 540 1200
++ for Y in 1240 1200 1160
++ adb shell input motionevent MOVE 540 1160
++ adb shell input motionevent UP 540 1150
++ sleep 2
++ shot 73_moved_to_page2
++ adb exec-out screencap -p
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="desk[^"]*">[^<]*'
++ cat rec/desk_after_move.txt
+name="desk_p2">10=com.google.android.deskclock/com.android.deskclock.DeskClock;
+name="desk">0=folder:77;2=com.android.settings/com.android.settings.Settings;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity;
++ grep -q deskclock
++ grep desk_p2 rec/desk_after_move.txt
++ echo 'MOVE: Clock now on page 2'
+MOVE: Clock now on page 2
++ grep -q deskclock
++ grep 'name="desk">' rec/desk_after_move.txt
++ echo 'MOVE: Clock left page 1'
+MOVE: Clock left page 1
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 2
++ shot 77a_back_main
++ adb exec-out screencap -p
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 2
++ shot 77b_rtl_page2
++ adb exec-out screencap -p
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 3
++ shot 77c_ltr_church
++ adb exec-out screencap -p
++ adb shell dumpsys window
++ grep -m1 mCurrentFocus
++ grep -q ChurchActivity
++ echo 'SWIPE L->R: NOT the calendar'
+SWIPE L->R: NOT the calendar
++ adb shell input keyevent KEYCODE_BACK
++ sleep 2
++ adb logcat -c
++ adb shell input motionevent DOWN 898 1260
++ sleep 1.2
++ shot 78a_hold
++ adb exec-out screencap -p
++ for X in 940 990 1040 1075
++ adb shell input motionevent MOVE 940 1255
++ for X in 940 990 1040 1075
++ adb shell input motionevent MOVE 990 1255
++ for X in 940 990 1040 1075
++ adb shell input motionevent MOVE 1040 1255
++ for X in 940 990 1040 1075
++ adb shell input motionevent MOVE 1075 1255
++ shot 78b_slide
++ adb exec-out screencap -p
++ sleep 1.4
++ for Y in 1240 1200 1050
++ adb shell input motionevent MOVE 300 1240
++ for Y in 1240 1200 1050
++ adb shell input motionevent MOVE 300 1200
++ for Y in 1240 1200 1050
++ adb shell input motionevent MOVE 300 1050
++ adb shell input motionevent UP 300 1050
++ sleep 2
++ shot 78c_dropped
++ adb exec-out screencap -p
++ adb logcat -d -s velthon-move:I AndroidRuntime:E
++ head -40
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+12-04 17:31:46.321  5424  5424 I velthon-move: edge flip to page 1
+12-04 17:31:55.691  5424  5424 I velthon-move: let go at 300,1050 page 1 cell 6
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="desk_p2">[^<]*'
++ grep -q settings
++ echo 'HOLD-SLIDE: Settings now on page 2 (good)'
+HOLD-SLIDE: Settings now on page 2 (good)
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell input tap 180 1260
++ sleep 2
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ read ax ay
+++ pos 'Add apps'
+++ '[' -s rec/s.xml ']'
+++ center 'Add apps'
+++ head -1
+++ grep -o 'text="Add apps"[^>]*bounds="[^"]*"' rec/s.xml
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
++ echo 'add tile at 242 1346'
+add tile at 242 1346
++ '[' -n 242 ']'
++ adb shell input tap 242 1346
++ sleep 2
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ shot 79a_picker
++ adb exec-out screencap -p
++ for n in Maps Chrome
++ read px py
+++ pos Maps
+++ '[' -s rec/s.xml ']'
+++ center Maps
+++ grep -o 'text="Maps"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 654 ']'
++ adb shell input tap 654 1034
++ sleep .8
++ for n in Maps Chrome
++ read px py
+++ pos Chrome
+++ '[' -s rec/s.xml ']'
+++ center Chrome
+++ grep -o 'text="Chrome"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
++ '[' -n 423 ']'
++ adb shell input tap 423 836
++ sleep .8
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ read bx by
+++ pos 'Add (2)'
+++ '[' -s rec/s.xml ']'
+++ center 'Add (2)'
+++ grep -o 'text="Add (2)"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -z 881 ']'
++ '[' -n 881 ']'
++ adb shell input tap 881 1737
++ sleep 2
++ shot 79b_folder_after_add
++ adb exec-out screencap -p
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="hfolders">[^<]*'
++ grep -qE 'maps|chrome'
++ echo 'PLUS: apps added to the folder (good)'
+PLUS: apps added to the folder (good)
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell input tap 180 1260
++ sleep 2
++ shot 74_folder
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ cp rec/s.xml rec/folder.xml
++ read dx dy
+++ pos 'Dummy Test'
+++ '[' -s rec/s.xml ']'
+++ center 'Dummy Test'
+++ grep -o 'text="Dummy Test"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
++ echo 'dummy at 651 1118'
+dummy at 651 1118
++ '[' -n 651 ']'
++ adb shell input swipe 651 1118 651 1118 1200
++ sleep 1.5
++ shot 75_folder_menu
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ adb shell dumpsys window
++ grep -m1 mCurrentFocus
++ sed 's/^/FOCUS after hold: /'
+FOCUS after hold:   mCurrentFocus=Window{7283e21 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
++ grep -q 'text="Uninstall"' rec/s.xml
++ echo 'FOLDER MENU: has Uninstall'
+FOLDER MENU: has Uninstall
++ read ux uy
+++ pos Uninstall
+++ '[' -s rec/s.xml ']'
+++ center Uninstall
+++ grep -o 'text="Uninstall"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 809 ']'
++ adb shell input tap 809 1345
++ sleep 3
++ shot 76_uninstall_asked
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -io 'text="[^"]*uninstall[^"]*"' rec/s.xml
++ head -3
+text="Do you want to uninstall this app?"
++ read ox oy
+++ pos OK
+++ '[' -s rec/s.xml ']'
+++ center OK
+++ grep -o 'text="OK"[^>]*bounds="[^"]*"' rec/s.xml
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ head -1
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 887 ']'
++ adb shell input tap 887 1254
++ sleep 5
++ adb shell pm list packages
++ grep -q com.velthon.dummy
++ echo 'UNINSTALL: removed (good)'
+UNINSTALL: removed (good)
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2

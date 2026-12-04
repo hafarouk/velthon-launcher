@@ -1,0 +1,14 @@
+    <string name="lock_log">17:38:09 unlocked&#10;17:38:04 on L&#10;17:38:02 off L&#10;17:37:52 unlocked&#10;17:37:48 on L&#10;17:37:45 off L&#10;17:37:33 on L&#10;17:37:27 off L&#10;17:37:15 unlocked shown&#10;17:37:13 on L shown&#10;17:37:09 lock widget: none found&#10;17:37:09 window opened</string>
+    <boolean name="lock_setup_asked" value="true" />
+    <string name="desk_p2">6=com.android.settings/com.android.settings.Settings;10=com.google.android.deskclock/com.android.deskclock.DeskClock;</string>
+    <boolean name="swipe_v377" value="true" />
+    <boolean name="homecopy_v378" value="true" />
+    <long name="hol_at_US_2026" value="1796405491391" />
+    <string name="desk">0=folder:77;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity;</string>
+    <long name="hol_at_US_2027" value="1796405491391" />
+    <string name="wx_cc">US</string>
+    <string name="wx_city">Phoenix</string>
+    <string name="syn_name">The Martyrdom of St. Mercurius Known as the Saint with the Two Swords</string>
+    <boolean name="wx_f" value="true" />
+    <int name="wx_code" value="0" />
+</map>

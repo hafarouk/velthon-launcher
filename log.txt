@@ -1,0 +1,60 @@
+12-04 10:08:52.597 19671 19671 I AndroidRuntime: Leaving lock profiling enabled
+12-04 10:08:52.666 19671 19671 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 10:08:52.674 19671 19671 D AndroidRuntime: Shutting down VM
+12-04 10:08:52.679 19409 19409 I velthon-perf: resume NavGuard.check 0
+12-04 10:08:52.680 19409 19409 I velthon-perf: resume LockSaver.watch 1
+12-04 10:08:52.680 19409 19409 I velthon-perf: resume showAlarm 0
+12-04 10:08:52.683 19409 19409 I velthon-perf: resume entrance 3
+12-04 10:08:52.683 19409 19409 I velthon-perf: resume super.onResume 0
+12-04 10:08:52.684 19409 19409 I velthon-perf: resume super.onResume 0
+12-04 10:08:52.684 19409 19409 I velthon-perf: resume scene.refresh 1
+12-04 10:08:52.684 19409 19409 I velthon-perf: resume scene.refresh 0
+12-04 10:08:52.685 19409 19409 I velthon-perf: resume showVerse 1
+12-04 10:08:52.689 19409 19409 I velthon-perf: resume showWeather 4
+12-04 10:08:52.690 19409 19409 I velthon-perf: resume showDesk+Dock 1
+12-04 10:08:52.730 19409 19409 I velthon-perf: resume scheduleHour 40
+12-04 10:08:52.734 19409 19409 I velthon-perf: resume startTilt 3
+12-04 10:08:52.734 19409 19409 I velthon-perf: resume rest 1
+12-04 10:08:52.743 19409 19409 I velthon-perf: resume first_frame 64
+12-04 10:08:53.704   523   558 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{45d0bf3 u0 com.velthon.launcher/.ChurchActivity t50 f}}
+12-04 10:08:55.329   523   558 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.velthon.launcher/.SettingsActivity} from uid 0
+12-04 10:08:56.140   523   568 I ActivityTaskManager: Displayed com.velthon.launcher/.SettingsActivity: +810ms
+12-04 10:09:00.016 19702 19702 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-04 10:09:00.018 19702 19702 I AndroidRuntime: Using default boot image
+12-04 10:09:00.019 19702 19702 I AndroidRuntime: Leaving lock profiling enabled
+12-04 10:09:00.110 19702 19702 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 10:09:00.113 19702 19702 D AndroidRuntime: Shutting down VM
+12-04 10:09:00.114   523   561 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.velthon.launcher/.Launcher (has extras)} from uid 0
+12-04 10:09:00.130 19409 19409 I velthon-perf: resume NavGuard.check 0
+12-04 10:09:00.133 19409 19409 I velthon-perf: resume LockSaver.watch 3
+12-04 10:09:00.142 19409 19409 I velthon-perf: resume showAlarm 9
+12-04 10:09:00.149 19409 19409 I velthon-perf: resume entrance 7
+12-04 10:09:00.150 19409 19409 I velthon-perf: resume super.onResume 1
+12-04 10:09:00.150 19409 19409 I velthon-perf: resume super.onResume 0
+12-04 10:09:00.150 19409 19409 I velthon-perf: resume scene.refresh 0
+12-04 10:09:00.150 19409 19409 I velthon-perf: resume scene.refresh 0
+12-04 10:09:00.151 19409 19409 I velthon-perf: resume showVerse 1
+12-04 10:09:00.166 19409 19409 I velthon-perf: resume showWeather 15
+12-04 10:09:00.166 19409 19409 I velthon-perf: resume showDesk+Dock 0
+12-04 10:09:00.177 19409 19409 I velthon-perf: resume scheduleHour 11
+12-04 10:09:00.180 19409 19409 I velthon-perf: resume startTilt 3
+12-04 10:09:00.181 19409 19409 I velthon-perf: resume rest 0
+12-04 10:09:00.192 19409 19409 I velthon-perf: resume first_frame 62
+12-04 10:09:03.247   523   523 D NotificationService: 0|com.velthon.launcher|112903447|null|10167: granting content://settings/system/notification_sound
+12-04 10:09:03.247   523   523 D NotificationService: 0|com.velthon.launcher|112903447|null|10167: granting content://settings/system/notification_sound
+12-04 10:09:03.262   762   762 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.velthon.launcher|112903447|null|10167
+12-04 10:09:03.279   762   762 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|com.velthon.launcher|112903447|null|10167
+12-04 10:09:11.606 19743 19743 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-04 10:09:11.610 19743 19743 I AndroidRuntime: Using default boot image
+12-04 10:09:11.610 19743 19743 I AndroidRuntime: Leaving lock profiling enabled
+12-04 10:09:11.837 19743 19743 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 10:09:12.021 19743 19743 D AndroidRuntime: Shutting down VM
+12-04 10:09:14.796   523   523 D NotificationService: 0|com.velthon.launcher|109757398|null|10167: granting content://settings/system/notification_sound
+12-04 10:09:14.796   523   523 D NotificationService: 0|com.velthon.launcher|109757398|null|10167: granting content://settings/system/notification_sound
+12-04 10:09:15.029   762   762 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.velthon.launcher|109757398|null|10167
+12-04 10:09:15.030   762   762 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|com.velthon.launcher|109757398|null|10167
+12-04 10:09:20.381 20128 20128 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-04 10:09:20.383 20128 20128 I AndroidRuntime: Using default boot image
+12-04 10:09:20.383 20128 20128 I AndroidRuntime: Leaving lock profiling enabled
+12-04 10:09:20.458 20128 20128 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-04 10:09:20.464 20128 20128 D AndroidRuntime: Shutting down VM

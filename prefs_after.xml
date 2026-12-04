@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="dock_filled6" value="true" />
+    <string name="wx_alert"></string>
+    <string name="syn_day">3_25</string>
+    <string name="swipe_left">page</string>
+    <string name="wx_region">Arizona</string>
+    <string name="swipe_right">church</string>
+    <string name="wx_official"></string>
+    <long name="lon" value="-4585785056987943063" />
+    <string name="syn_all">The Martyrdom of St. Mercurius Known as the Saint with the Two Swords</string>
+    <boolean name="asked_loc" value="true" />
+    <int name="wx_temp" value="64" />
+    <boolean name="swipe_v377" value="true" />
+    <boolean name="homecopy_v378" value="true" />
+    <long name="syn_at" value="1796405345948" />
+    <long name="wx_at" value="1796405348604" />
+    <string name="wx_cc">US</string>
+    <string name="dock">com.android.dialer/com.android.dialer.main.impl.MainActivity|com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity|com.android.camera2/com.android.camera.CameraLauncher|com.android.chrome/com.google.android.apps.chrome.Main|com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity|com.android.contacts/com.android.contacts.activities.PeopleActivity</string>
+    <string name="wx_city">Phoenix</string>
+    <string name="syn_name">The Martyrdom of St. Mercurius Known as the Saint with the Two Swords</string>
+    <long name="lat" value="4629904936654947851" />
+    <boolean name="wx_f" value="true" />
+    <int name="wx_code" value="0" />
+    <string name="wx_fc">13,68,1,1;16,62,53,1;19,58,3,0;22,52,0,0;01,48,0,0;</string>
+<string name="desk">0=folder:77;1=com.google.android.deskclock/com.android.deskclock.DeskClock;2=com.android.settings/com.android.settings.Settings;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity</string>
+<string name="hfolders">77Toolscom.android.contacts/com.android.contacts.activities.PeopleActivity,com.google.android.documentsui/com.android.documentsui.LauncherActivity,com.velthon.dummy/com.velthon.dummy.Main</string>
+</map>

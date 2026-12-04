@@ -1,0 +1,7 @@
+  mCurrentFocus=Window{7283e21 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mFocusedApp=ActivityRecord{5b57fcc u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
+  mCurrentFocus=Window{da6958f u0 NotificationShade}
+  mFocusedApp=ActivityRecord{bc83e83 u0 com.google.android.deskclock/com.android.deskclock.DeskClock t13}
+      fullscreenIntent=null
+      fullscreenIntent=null
+        NotificationChannel{mId='velthon_lock', mName=Loc..., mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}

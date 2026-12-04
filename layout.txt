@@ -1,0 +1,4 @@
+OVERLAP   "Dec 12"  over  "Synaxarium: CopticChurch.net  "  (rec/church.xml)
+OVERLAP   "Presentation of St. Mary into "  over  "Synaxarium: CopticChurch.net  "  (rec/church.xml)
+OVERLAP   "Dec 31"  over  "Developed by VELTHON"  (rec/church.xml)
+OVERLAP   "Archangel Gabriel"  over  "Developed by VELTHON"  (rec/church.xml)

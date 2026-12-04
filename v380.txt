@@ -1,0 +1,376 @@
++ adb shell am start -n com.velthon.launcher/.SettingsActivity
++ sleep 3
++ shot 80_settings_menu
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Faith"' rec/s.xml
++ echo 'SETTINGS: has Faith'
+SETTINGS: has Faith
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Home screen"' rec/s.xml
++ echo 'SETTINGS: has Home screen'
+SETTINGS: has Home screen
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Look"' rec/s.xml
++ echo 'SETTINGS: has Look'
+SETTINGS: has Look
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Wellbeing"' rec/s.xml
++ echo 'SETTINGS: has Wellbeing'
+SETTINGS: has Wellbeing
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Weather"' rec/s.xml
++ echo 'SETTINGS: has Weather'
+SETTINGS: has Weather
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Gestures"' rec/s.xml
++ echo 'SETTINGS: has Gestures'
+SETTINGS: has Gestures
++ for t in Faith "Home screen" Look Wellbeing Weather Gestures "Backup & privacy"
++ grep -q 'text="Backup & privacy"' rec/s.xml
++ echo 'SETTINGS: NO Backup & privacy'
+SETTINGS: NO Backup & privacy
++ read wx wy
+++ pos Wellbeing
+++ '[' -s rec/s.xml ']'
+++ center Wellbeing
+++ grep -o 'text="Wellbeing"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 573 ']'
++ adb shell input tap 573 1541
++ sleep 2
++ shot 81_wellbeing
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -q 'text="Drink water"' rec/s.xml
++ echo 'WELL: page opens'
+WELL: page opens
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ read fx fy
+++ pos Faith
+++ '[' -s rec/s.xml ']'
+++ center Faith
+++ grep -o 'text="Faith"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -n 573 ']'
++ adb shell input tap 573 860
++ sleep 2
++ shot 82_faith
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -q Agpeya rec/s.xml
++ echo 'FAITH: Agpeya option'
+FAITH: Agpeya option
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell am force-stop com.velthon.launcher
++ sleep 1
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ python3 -
++ adb push rec/p80_new.xml /data/local/tmp/v.xml
+rec/p80_new.xml: 1 file pushed, 0 skipped. 137.4 MB/s (17294 bytes in 0.000s)
++ adb shell 'cat /data/local/tmp/v.xml > /data/data/com.velthon.launcher/shared_prefs/velthon.xml'
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
++ sleep 8
++ shot 83_simple_mode
++ adb exec-out screencap -p
++ adb shell input swipe 540 1900 540 700 200
++ sleep 2
++ shot 83b_easy_applist
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell am start -n com.velthon.launcher/.SettingsActivity
++ sleep 3
++ shot 83c_easy_settings
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 2
++ adb shell pm grant com.velthon.launcher android.permission.POST_NOTIFICATIONS
++ adb shell screenrecord --time-limit 12 --bit-rate 4000000 /sdcard/wash.mp4
++ sleep 1
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water
++ sleep 4
++ shot 84_water_card
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -q 'I drank it' rec/s.xml
++ echo 'CARD: (screen not readable while animating; see 84_water_card)'
+CARD: (screen not readable while animating; see 84_water_card)
++ read ix iy
+++ pos 'I drank it'
+++ '[' -s rec/s.xml ']'
+++ center 'I drank it'
+++ grep -o 'text="I drank it"[^>]*bounds="[^"]*"' rec/s.xml
+++ head -1
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -z '' ']'
++ ix=666
++ iy=1595
++ adb shell input tap 666 1595
++ sleep 8
++ adb pull /sdcard/wash.mp4 rec/wash.mp4
++ ls -la rec/wash.mp4
+-rw-r--r-- 1 runner runner 429266 Dec  4 17:47 rec/wash.mp4
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -o 'name="glasses_[0-9]*" value="[0-9]*"'
++ sed 's/^/GLASSES: /'
+GLASSES: name="glasses_20261204" value="1"
++ sleep 1
++ adb shell screenrecord --time-limit 7 --bit-rate 4000000 /sdcard/stand.mp4
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand
++ sleep 3
++ shot 86_stand_card
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -q 'Time to stand up' rec/s.xml
++ echo 'CARD: (screen not readable while animating; see 86_stand_card)'
+CARD: (screen not readable while animating; see 86_stand_card)
++ sleep 5
++ adb pull /sdcard/stand.mp4 rec/stand.mp4
++ read lx ly
+++ pos Later
+++ '[' -s rec/s.xml ']'
+++ center Later
+++ head -1
+++ grep -o 'text="Later"[^>]*bounds="[^"]*"' rec/s.xml
+++ sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]"/\1 \2 \3 \4/'
+++ awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
++ '[' -z '' ']'
++ lx=378
++ ly=1595
++ adb shell input tap 378 1595
++ sleep 1
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ grep -c snooze_stand
++ sed 's/^/SNOOZE stand set: /'
+SNOOZE stand set: 1
++ adb shell input swipe 540 1900 540 700 200
++ sleep 2
++ adb shell input text set
++ sleep 2
++ shot 87_search_typing
++ adb exec-out screencap -p
++ dumpr
++ rm -f rec/s.xml
++ for i in 1 2 3 4
++ adb shell uiautomator dump /sdcard/s.xml
++ adb pull /sdcard/s.xml rec/s.xml
++ '[' -s rec/s.xml ']'
++ return 0
++ grep -q 'text="Folders"' rec/s.xml
++ echo 'SEARCH: rows hidden while typing (good)'
+SEARCH: rows hidden while typing (good)
++ grep -q 'text="Settings"' rec/s.xml
++ echo 'SEARCH: no result'
+SEARCH: no result
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell dumpsys notification --noredact
++ head -6
++ grep -A2 velthon_reminders
++ adb shell dumpsys notification --noredact
++ grep -c 'Time for a glass of water'
++ sed 's/^/NOTIF water: /'
+NOTIF water: 0
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.plan --es kind plan
++ sleep 1
++ grep -o 'Genesis [0-9–]*'
++ adb shell dumpsys notification --noredact
++ head -1
++ sed 's/^/NOTIF plan: /'
+NOTIF plan: Genesis 1–3
++ grep -c REMIND
++ adb shell dumpsys alarm
++ sed 's/^/ALARMS set: /'
+ALARMS set: 7
++ adb shell cmd statusbar expand-notifications
++ sleep 2
++ shot 85_notifications
++ adb exec-out screencap -p
++ adb shell cmd statusbar collapse
++ adb shell settings put system accelerometer_rotation 0
++ adb shell wm size 1600x2560
++ adb shell wm density 320
++ sleep 3
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 6
++ shot 90_tablet_portrait
++ adb exec-out screencap -p
++ adb shell settings put system user_rotation 1
++ sleep 6
++ shot 91_tablet_landscape_home
++ adb exec-out screencap -p
++ grep -m1 -o 'mCurrentRotation=[^ ]*\|rotation=[0-9]'
++ sed 's/^/TABLET: /'
++ head -1
++ adb shell dumpsys window
+TABLET: mCurrentRotation=ROTATION_0
++ adb shell am start -n com.velthon.launcher/.SettingsActivity
++ sleep 4
++ shot 92_tablet_landscape_settings
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell am start -n com.velthon.launcher/.ChurchActivity
++ sleep 6
++ shot 93_tablet_landscape_church
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell settings put system user_rotation 0
++ adb shell wm size reset
++ adb shell wm density reset
++ sleep 4
++ adb shell pidof com.velthon.launcher
++ echo 'TABLET: launcher still running'
+TABLET: launcher still running
++ tee rec/workuser.txt
++ adb shell pm create-user --profileOf 0 --managed TestWork
+Success: created user id 10
+++ grep -o 'id [0-9]*' rec/workuser.txt
+++ head -1
+++ grep -o '[0-9]*'
++ WU=10
++ '[' -n 10 ']'
++ adb shell am start-user 10
++ sleep 4
++ for pk in com.android.chrome com.google.android.calendar com.android.contacts com.google.android.deskclock
++ adb shell pm install-existing --user 10 com.android.chrome
++ for pk in com.android.chrome com.google.android.calendar com.android.contacts com.google.android.deskclock
++ adb shell pm install-existing --user 10 com.google.android.calendar
++ for pk in com.android.chrome com.google.android.calendar com.android.contacts com.google.android.deskclock
++ adb shell pm install-existing --user 10 com.android.contacts
++ for pk in com.android.chrome com.google.android.calendar com.android.contacts com.google.android.deskclock
++ adb shell pm install-existing --user 10 com.google.android.deskclock
++ sleep 6
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 4
++ adb shell input swipe 540 1700 540 700 250
++ sleep 3
++ shot 95_drawer_personal_folders
++ adb exec-out screencap -p
++ adb shell uiautomator dump /sdcard/w.xml
++ adb pull /sdcard/w.xml rec/w.xml
+++ grep -o 'text="Work"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' rec/w.xml
+++ grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]'
+++ head -1
++ B=
++ '[' -n '' ']'
++ echo 'WORK: tab not found'
+WORK: tab not found
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell am force-stop com.velthon.launcher
+++ adb shell date +%s
+++ tr -d '\r'
++ NOW=1796406612000
++ adb shell 'sed -i '\''s#</map>#<string name="meds">m1|Aspirin|1 tablet|480,1200|range|20261201|20261231</string><string name="med_pending">m1</string><long name="med_pending_at" value="1796406612000" /></map>#'\'' /data/data/com.velthon.launcher/shared_prefs/velthon.xml'
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
++ sleep 5
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.med --es kind med
++ sleep 4
++ adb shell dumpsys notification --noredact
++ grep -o 'Aspirin[^,]*'
++ head -1
++ sed 's/^/NOTIF med: /'
++ sleep 2
++ shot 97_med_card
++ adb exec-out screencap -p
++ sleep 2
++ shot 97b_med_card_tick
++ adb exec-out screencap -p
++ adb shell input tap 666 1595
++ sleep 2
++ adb shell cat /data/data/com.velthon.launcher/shared_prefs/velthon.xml
++ sed 's/^/MED taken: /'
++ grep -o 'medlog_[0-9]*">[^<]*'
+MED taken: medlog_20261204">m1@1071;
++ adb shell am start -n com.velthon.launcher/.SettingsActivity
++ sleep 3
++ shot 98_settings_menu
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell input keyevent KEYCODE_SLEEP
++ sleep 3
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand
++ sleep 6
++ adb shell dumpsys power
++ grep -o 'mWakefulness=[A-Za-z]*'
++ sed 's/^/WAKE: /'
++ head -1
+WAKE: mWakefulness=Awake
++ shot 99_wake_reminder
++ adb exec-out screencap -p
++ adb shell dumpsys activity activities
++ grep -o ReminderActivity
++ head -1
++ sed 's/^/WAKE shown: /'
+WAKE shown: ReminderActivity
++ adb shell input keyevent KEYCODE_BACK
++ sleep 1
++ adb shell input keyevent KEYCODE_WAKEUP
++ adb shell wm dismiss-keyguard
++ sleep 1
