@@ -51,7 +51,7 @@ public class ChurchActivity extends Activity {
         lang = U.langs(this);
         ar = lang.equals("ar");
         loc = U.langLocale(this);
-        dloc = java.util.Locale.getDefault();   // v3.78: dates follow the phone's own language and date format
+        dloc = loc;   // v3.83: the dates on this page follow the verse language, like everything else on it
         scene = new Scene(this);
         View dim = new View(this);
         dim.setBackgroundColor(0x8C060A18);
@@ -173,8 +173,8 @@ public class ChurchActivity extends Activity {
             dn.setText(md.format(d.getTime())); dn.setSingleLine(true);
             TextView dw = text(12, isToday ? 0xCCF2B640 : 0x99FFFFFF, U.sans(this));
             dw.setText(isToday ? t("Today") : wd.format(d.getTime())); dw.setSingleLine(true);
-            day.addView(dn); day.addView(dw);
-            row.addView(day, new LinearLayout.LayoutParams(dp(74), -2));
+            day.addView(dn);   // v3.83: no weekday or "today" line under the date
+            row.addView(day, new LinearLayout.LayoutParams(dp(84), -2));
             // the divider
             View bar = new View(this); bar.setBackgroundColor(0x99F2B640);
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(1.5f), -1); bl.leftMargin = bl.rightMargin = dp(10);
@@ -309,7 +309,7 @@ public class ChurchActivity extends Activity {
                 TextView when = text(14, f.days == 0 ? 0xFFF2B640 : Color.WHITE, U.sansBold(this));   // "25 Feb" on one line, the phone's way
                 when.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
                 when.setText(dayMonth(on));
-                row.addView(when, new LinearLayout.LayoutParams(dp(64), -2));
+                row.addView(when, new LinearLayout.LayoutParams(dp(84), -2));
                 LinearLayout tx = new LinearLayout(this);
                 tx.setOrientation(LinearLayout.VERTICAL);
                 tx.setPadding(dp(12), 0, 0, 0);
@@ -317,10 +317,7 @@ public class ChurchActivity extends Activity {
                 n.setText(f.in(lang));
                 tx.addView(n);
                 TextView w = text(12, 0xB3FFFFFF, U.sans(this));
-                w.setText(f.days == 0 ? t("Today") : f.days == 1 ? t("Tomorrow")
-                        : String.format(loc, t("In %d days"), f.days)
-                        + (orthodox ? "  ·  " + Church.copticDate(on, lang) : ""));
-                tx.addView(w);
+                // v3.83: the date on the left says when; no "today / in 7 days · Coptic date" line under the name
                 row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1f));
                 card.addView(row);
             }
@@ -345,7 +342,7 @@ public class ChurchActivity extends Activity {
                 TextView when = text(14, in == 0 ? HOLIDAY : Color.WHITE, U.sansBold(this));   // "25 Feb" on one line, the phone's way
                 when.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
                 when.setText(dayMonth(on));
-                row.addView(when, new LinearLayout.LayoutParams(dp(64), -2));
+                row.addView(when, new LinearLayout.LayoutParams(dp(84), -2));
                 LinearLayout tx = new LinearLayout(this);
                 tx.setOrientation(LinearLayout.VERTICAL);
                 tx.setPadding(dp(12), 0, 0, 0);
@@ -353,8 +350,7 @@ public class ChurchActivity extends Activity {
                 n.setText((String) hs.get(i)[1]);
                 tx.addView(n);
                 TextView w = text(12, 0xB3FFFFFF, U.sans(this));
-                w.setText(in == 0 ? t("Today") : in == 1 ? t("Tomorrow") : String.format(loc, t("In %d days"), in));
-                tx.addView(w);
+                // v3.83: the date on the left is enough
                 row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1f));
                 card.addView(row);
             }
