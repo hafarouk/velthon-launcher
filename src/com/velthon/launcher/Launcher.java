@@ -1128,7 +1128,7 @@ public class Launcher extends Activity {
     }
     private void lockScreen() {
         if (LockService.lock()) return;
-        if (Build.VERSION.SDK_INT < 28) { startActivity(new Intent(this, PreviewActivity.class)); return; }
+        if (Build.VERSION.SDK_INT < 28 || !U.hasService(this, LockService.class)) { startActivity(new Intent(this, PreviewActivity.class)); return; }
         U.lockDisclosure(this);
     }
     private boolean inside(View v, MotionEvent e) {

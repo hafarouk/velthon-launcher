@@ -417,6 +417,12 @@ final class U {
         try { w.getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, false); } catch (Throwable ignored) { }
     }
 
+    /** v3.84: the direct-install APK leaves out Accessibility and notification access (Play Protect blocks those
+     *  when an APK comes from WhatsApp, a browser or a file manager), so check the manifest before using them. */
+    static boolean hasService(Context c, Class<?> cls) {
+        try { c.getPackageManager().getServiceInfo(new android.content.ComponentName(c, cls), 0); return true; } catch (Throwable t) { return false; }
+    }
+
     /** v3.80: Google Play's required notice before Accessibility is turned on: what it is for, and what it never does. */
     static void lockDisclosure(final android.app.Activity a) {
         new android.app.AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)

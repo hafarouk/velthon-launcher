@@ -21,8 +21,17 @@ java -cp "$B/tools:$APKTOOL" Dis $B/dex/classes.dex $B/smali >/dev/null 2>&1
 rm -rf app/smali && cp -r $B/smali app/smali
 # DEBUGGABLE=1 (test builds only): lets the phone test profile where the time goes
 if [ -n "$DEBUGGABLE" ]; then cp app/AndroidManifest.xml $B/manifest.bak; sed -i 's#<application #<application android:debuggable="true" #' app/AndroidManifest.xml; fi
+# DIRECT=1: the APK shared by WhatsApp/web/file manager. Play Protect blocks such installs when the app has
+# Accessibility or notification access, so this build leaves those two services out (double tap shows the screensaver).
+if [ -n "$DIRECT" ]; then cp app/AndroidManifest.xml $B/manifest.direct; python3 - <<'PY'
+import re; p='app/AndroidManifest.xml'; s=open(p).read()
+for n in ('NotifDots','LockService'): s=re.sub(r'\s*<service android:name="com\.velthon\.launcher\.'+n+r'".*?</service>','',s,flags=re.S)
+open(p,'w').write(s)
+PY
+fi
 java -jar "$APKTOOL" b app -o $B/unsigned.apk 2>&1 | grep -v JAVA_TOOL | tail -1
 if [ -n "$DEBUGGABLE" ]; then cp $B/manifest.bak app/AndroidManifest.xml; fi
+if [ -n "$DIRECT" ]; then cp $B/manifest.direct app/AndroidManifest.xml; fi
 rm -rf app/smali app/build
 if [ -n "$KEYSTORE" ]; then
   cp $B/unsigned.apk $B/s1.apk

@@ -580,6 +580,7 @@ public class SettingsActivity extends Activity {
     private void askDots() {
         String on = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
         if (on != null && on.contains(getPackageName())) return;
+        if (!U.hasService(this, NotifDots.class)) return;
         Toast.makeText(this, "Allow notification access for Velthon to show the dots", Toast.LENGTH_LONG).show();
         open("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
     }
@@ -625,7 +626,7 @@ public class SettingsActivity extends Activity {
         }
         if (key.equals("lock_events") && v.equals("on") && Build.VERSION.SDK_INT >= 23 && !Events.allowed(this))
             requestPermissions(new String[] {android.Manifest.permission.READ_CALENDAR}, 41);
-        if (key.equals("double_tap") && v.equals("lock") && LockService.on == null && Build.VERSION.SDK_INT >= 28) {
+        if (key.equals("double_tap") && v.equals("lock") && LockService.on == null && Build.VERSION.SDK_INT >= 28 && U.hasService(this, LockService.class)) {
             U.lockDisclosure(this);
         }
         e.apply();
