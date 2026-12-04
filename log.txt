@@ -1,0 +1,150 @@
+12-04 03:46:45.053   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.130   840  1943 D WearServices: [DefaultWFFlavorsMgr]Started to add flavors of WF Component: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.soloring.SoloRingWatchFaceService] to GMS.
+12-04 03:46:45.130   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_mint_stacked to data item
+12-04 03:46:45.140   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_aqua_linear to data item
+12-04 03:46:45.147   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_lime_stacked to data item
+12-04 03:46:45.162   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_bubblegum_linear to data item
+12-04 03:46:45.172   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_pomelo_stacked to data item
+12-04 03:46:45.209   840  2713 D WearServices: [DefaultWFFlavorsMgr]Finished adding flavors of WF: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.soloring.SoloRingWatchFaceService] to GMS. (Success count: 5, Failure count: 0)
+12-04 03:46:45.220   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.220   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.221   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.221   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.221   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.222   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.300   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.300   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.301   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.301   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.301   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.302   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.378   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.378   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.378   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.379   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.379   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.379   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.441   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.441   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.442   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.442   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.443   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.444   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.502   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.502   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.502   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.503   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.503   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.504   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.560   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.560   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.561   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.561   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.562   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.564   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.633   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.633   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.640   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.640   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.641   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.641   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.696   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService}
+12-04 03:46:45.696   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.steps.StepsComplicationDataSourceService}
+12-04 03:46:45.697   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.today.TodayComplicationDataSourceService}
+12-04 03:46:45.697   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.heartrate.OffloadableHeartRateComplicationDataSourceService}
+12-04 03:46:45.698   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.complications.heartrate.HeartRateComplicationDataSourceService}
+12-04 03:46:45.698   840  1943 W WearServices: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.wearable.assistant/com.google.android.wearable.assistant.complications.proactive.ProactiveComplicationService}
+12-04 03:46:45.756   840  1943 D WearServices: [DefaultWFFlavorsMgr]Started to add flavors of WF Component: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.numerique.NumeriqueWatchFaceService] to GMS.
+12-04 03:46:45.757   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_lime_modular_1 to data item
+12-04 03:46:45.763   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_bubblegum_modular_2 to data item
+12-04 03:46:45.770   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_sky_modular_3 to data item
+12-04 03:46:45.780   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_limoncello_minimal to data item
+12-04 03:46:45.786   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_pomelo_modular_1 to data item
+12-04 03:46:45.792   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_pear_modular_2 to data item
+12-04 03:46:45.799   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_spearmint_modular_1 to data item
+12-04 03:46:45.806   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_stream_minimal to data item
+12-04 03:46:45.817   840  2713 D WearServices: [DefaultWFFlavorsMgr]Finished adding flavors of WF: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.numerique.NumeriqueWatchFaceService] to GMS. (Success count: 8, Failure count: 0)
+12-04 03:46:45.932   840  1943 D WearServices: [DefaultWFFlavorsMgr]Started to add flavors of WF Component: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.artist.ArtistWatchFaceService] to GMS.
+12-04 03:46:45.932   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_ocean to data item
+12-04 03:46:45.948   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_meadow to data item
+12-04 03:46:45.956   840  1943 D WearServices: [WFFlavorsGMSCommunicator]Writing flavor: flavor_desert to data item
+12-04 03:46:45.966   840  2713 D WearServices: [DefaultWFFlavorsMgr]Finished adding flavors of WF: WatchFaceId[com.google.android.wearable.watchface.rwf,com.google.android.wearable.watchface.artist.ArtistWatchFaceService] to GMS. (Success count: 3, Failure count: 0)
+12-04 03:46:45.966   840  1943 D WearServices: [DefaultWFFlavorsMgr]Finished providing updated WF flavors to GMS.
+12-04 03:46:46.746  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 33836): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:46.746  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:46.749  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 34112): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:46.749  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:48.342   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:48.349  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:46:49.240   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:49.248  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:46:49.456  2470  2779 E RkpdPeriodicProvisioner: com.android.rkpdapp.RkpdException: HTTP error status encountered: 400
+12-04 03:46:49.465   508   519 W system_server: Missing inline cache for void com.android.server.security.rkp.RemoteProvisioningRegistration$GetKeyReceiver.onError(java.lang.Exception)
+12-04 03:46:50.750  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 33848): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:50.750  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:50.753  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 34122): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:50.753  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:51.909  3018  3092 W WeatherDataSyncerV2: com.google.android.wearable.weather.common.exceptions.LocationNotAvailableException: Unable to fetch Location
+12-04 03:46:51.909  3018  3092 W WeatherDataSyncerV2: 	at com.google.android.wearable.weather.data.downloader.apiclients.LocationApiClientImpl.setExceptionForFuture(LocationApiClientImpl.java:252)
+12-04 03:46:51.910  3018  3092 D WeatherDataSyncerV2: Failed with Location fetch exception
+12-04 03:46:52.025   962  2036 E DatabaseUtils: Writing exception to parcel
+12-04 03:46:52.025   962  2036 E DatabaseUtils: java.lang.SecurityException: No permission to access APN settings
+12-04 03:46:52.025  2160  2253 W Finsky  : [41] gos.a(243): Failed to read APN: java.lang.SecurityException: No permission to access APN settings
+12-04 03:46:53.354   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:53.361  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:46:54.249   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:54.257  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:46:54.754  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 33860): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:54.754  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:54.757  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 34134): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:54.757  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:58.376   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:58.389  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:46:58.759  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 59148): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:58.759  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:58.760  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 36256): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:58.760  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:46:59.263   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:46:59.270  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:02.762  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 59154): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:02.762  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:02.764  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 36264): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:02.764  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:03.401   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:03.407  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:04.278   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:04.285  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:06.765  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 57930): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:06.765  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:06.766  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 36304): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:06.766  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:08.434   887  3165 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:08.444  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:09.291   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:09.297  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:10.767  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 57932): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:10.767  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:10.771  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 36312): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:10.771  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:13.468   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:13.475  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:14.298   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:14.305  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:14.772  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 57936): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:14.772  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:14.774  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 36322): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:14.774  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:18.500   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:18.506  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:18.775  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 47354): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:18.775  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:18.776  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 53966): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:18.776  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:19.311   887  2593 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:19.318  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-04 03:47:22.778  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5601) from /:: (port 47368): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:22.778  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:22.779  1590  2152 D Wear_NetworkService: java.net.ConnectException: failed to connect to /10.0.2.2 (port 5601) from /:: (port 53980): connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:22.779  1590  2152 D Wear_NetworkService: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-04 03:47:23.515   887  3165 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-04 03:47:23.525  1590  1696 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space

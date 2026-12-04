@@ -1,0 +1,3 @@
+INFO: WFF Validation Application Version 1.7.0. Maximum Supported Format Version #5
+INFO: ✅  PASSED : watch/wearos/app/res/raw/watchface.xml is valid against watch face format version #2
+exit 0
