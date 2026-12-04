@@ -4,10 +4,10 @@ mkdir -p rec
 adb wait-for-device; sleep 20
 adb install -r watch/Velthon-Watch-WearOS.apk > rec/install.txt 2>&1; cat rec/install.txt
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId com.velthon.watchface > rec/set.txt 2>&1; cat rec/set.txt
-sleep 8; adb shell input keyevent KEYCODE_WAKEUP; sleep 3
+sleep 25; adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYCODE_HOME; sleep 5
 adb exec-out screencap -p > rec/w1_face.png
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation ambient-mode-state-changed --ez ambient true >/dev/null 2>&1; sleep 4
 adb exec-out screencap -p > rec/w2_ambient.png
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation ambient-mode-state-changed --ez ambient false >/dev/null 2>&1; sleep 3
-adb logcat -d | grep -iE "watchface|wff|WatchFace" | tail -80 > rec/log.txt
+adb logcat -d > rec/full.txt; grep -iE "wff|runtime|velthon|xml|parse|exception" rec/full.txt | grep -v ApkAssets | tail -150 > rec/log.txt
 adb exec-out screencap -p > rec/w3_back.png
