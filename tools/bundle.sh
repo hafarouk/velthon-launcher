@@ -3,7 +3,7 @@
 #   tools/bundle.sh <project dir> <dex dir or -> <out.aab> <minSdk> <targetSdk> <versionCode> <versionName>
 # Needs: aapt2 on PATH, ANDROID_JAR (the platform to link against), BUNDLETOOL (bundletool-all.jar).
 set -e
-P=$(realpath "$1"); DEX="$2"; OUT=$(realpath -m "$3"); MIN=$4; TGT=$5; VC=$6; VN=$7
+P=$(realpath "$1"); DEX="$2"; [ "$DEX" != "-" ] && DEX=$(realpath "$DEX"); OUT=$(realpath -m "$3"); MIN=$4; TGT=$5; VC=$6; VN=$7
 T=$(mktemp -d)
 aapt2 compile --dir "$P/res" -o "$T/res.zip"
 aapt2 link --proto-format -o "$T/base.apk" -I "$ANDROID_JAR" --manifest "$P/AndroidManifest.xml" \
