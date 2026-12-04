@@ -394,6 +394,26 @@ shot 99_wake_reminder
 adb shell dumpsys activity activities | grep -o "ReminderActivity" | head -1 | sed 's/^/WAKE shown: /'
 adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1
 } > rec/v380.txt 2>&1
+
+# ---- store screenshots: 10:08 in the morning, English, the live sky
+{
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+adb shell settings put global auto_time 0
+adb shell date 120410082026.00 >/dev/null 2>&1
+adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1
+adb shell am force-stop $P; sleep 1
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 9; shot s01_home
+adb shell input swipe 540 1750 540 600 300; sleep 3; adb shell input keyevent 4; sleep 2; shot s02_applist
+adb shell input keyevent 4; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell input swipe 80 1200 1000 1200 250; sleep 4; shot s03_calendar
+adb shell input keyevent 4; sleep 2
+adb shell am start -n $P/.SettingsActivity >/dev/null; sleep 4; shot s04_settings
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water >/dev/null; sleep 5; shot s05_water
+adb shell input tap 378 1595; sleep 2
+adb shell am broadcast -n $P/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand >/dev/null; sleep 5; shot s06_stand
+adb shell input tap 378 1595; sleep 2
+} > rec/store.txt 2>&1
 adb logcat -d -s velthon-ink | tail -80 > rec/ink.txt
 adb logcat -d -b crash > rec/crash.txt
 adb logcat -d | grep -iE "velthon|AndroidRuntime" | tail -60 > rec/log.txt
