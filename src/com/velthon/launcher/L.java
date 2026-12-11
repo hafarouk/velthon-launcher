@@ -78,6 +78,8 @@ final class L {
         {"Classic", "كلاسيكي", "Classique", "Clásico", "Klassisch", "Clássico"},
         {"Close", "إغلاق", "Fermer", "Cerrar", "Schließen", "Fechar"},
         {"Colour glass", "زجاج ملوّن", "Verre couleur", "Cristal de color", "Farbglas", "Vidro colorido"},
+        {"Gold outline (VELTHON laptop)", "إطار ذهبي (حاسوب VELTHON)", "Contour doré (portable VELTHON)", "Contorno dorado (portátil VELTHON)", "Goldrahmen (VELTHON-Laptop)", "Contorno dourado (portátil VELTHON)"},
+        {"VELTHON laptop (50% dark glass)", "حاسوب VELTHON (زجاج داكن 50%)", "Portable VELTHON (verre sombre 50 %)", "Portátil VELTHON (cristal oscuro 50 %)", "VELTHON-Laptop (dunkles Glas 50 %)", "Portátil VELTHON (vidro escuro 50%)"},
         {"Connect the phone to a computer with Android platform-tools and run:", "وصّل الهاتف بحاسوب عليه Android platform-tools ونفّذ:", "Branchez le téléphone à un ordinateur avec Android platform-tools et lancez :", "Conecta el teléfono a un ordenador con Android platform-tools y ejecuta:", "Verbinde das Telefon mit einem Computer mit Android platform-tools und führe aus:", "Ligue o telefone a um computador com Android platform-tools e execute:"},
         {"Copied", "تم النسخ", "Copié", "Copiado", "Kopiert", "Copiado"},
         {"Copy the command", "انسخ الأمر", "Copier la commande", "Copiar el comando", "Befehl kopieren", "Copiar o comando"},

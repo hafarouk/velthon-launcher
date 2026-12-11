@@ -2311,7 +2311,7 @@ public class Launcher extends Activity {
     private void dockBarLook() {
         if (dockBar == null) return;
         String b = U.prefs(this).getString("dock_bar", "glass");
-        dockBar.setBandColor(b.equals("dark") ? 0xB80E1220 : b.equals("light") ? 0xCCF5F2EC : b.equals("clear") ? 0 : 0x75E6E0D6);
+        dockBar.setBandColor(b.equals("laptop") ? 0x80101218 : b.equals("dark") ? 0xB80E1220 : b.equals("light") ? 0xCCF5F2EC : b.equals("clear") ? 0 : 0x75E6E0D6);
     }
     private int dockDp() { return simple() ? 58 : 46; }
     private int dockSlots() { return simple() ? 5 : 6; }
@@ -2332,7 +2332,8 @@ public class Launcher extends Activity {
                 // the dock can have its own style (Settings, Dock icons), or follow the apps
                 String st = U.prefs(this).getString("dock_icon_style", "same");
                 if (st.equals("same")) st = U.prefs(this).getString("icon_style", "glass");
-                android.graphics.Bitmap ib = st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(dockDp()))
+                android.graphics.Bitmap ib = st.equals("gold") ? goldTile(Shape.outline(this, a.key, a.icon, dp(dockDp())))
+                        : st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(dockDp()))
                         : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(dockDp()), false)
                         : Shape.glass(this, a.key, a.icon, dp(dockDp()));
                 // Settings › Dock symbols: the white glass symbols can be gold, like the sun and moon above
@@ -2431,6 +2432,23 @@ public class Launcher extends Activity {
         }
         android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888);
         goldCache.put(src, out);
+        return out;
+    }
+    /** "Gold outline", the VELTHON laptop Dock: the app's symbol and rim in gold on a dark tile. */
+    private final java.util.HashMap<android.graphics.Bitmap, android.graphics.Bitmap> goldTileCache = new java.util.HashMap<>();
+    private android.graphics.Bitmap goldTile(android.graphics.Bitmap outline) {
+        android.graphics.Bitmap done = goldTileCache.get(outline);
+        if (done != null) return done;
+        int w = outline.getWidth(), h = outline.getHeight();
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(out);
+        float in = dp(1) * .75f + .5f, rad = w * .27f;
+        Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tile.setShader(new android.graphics.LinearGradient(0, 0, 0, h, 0xE6161A24, 0xF20B0D12, android.graphics.Shader.TileMode.CLAMP));
+        cv.drawRoundRect(new android.graphics.RectF(in, in, w - in, h - in), rad, rad, tile);
+        cv.drawBitmap(goldSymbols(outline), 0, 0, null);
+        if (goldTileCache.size() > 60) goldTileCache.clear();
+        goldTileCache.put(outline, out);
         return out;
     }
     private App dockApp(int i) { return i >= 0 && i < dockApps.size() ? dockApps.get(i) : null; }
