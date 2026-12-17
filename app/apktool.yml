@@ -13,7 +13,7 @@ packageInfo:
   renameManifestPackage: null
 versionInfo:
   versionCode: '107'
-  versionName: '3.85'
+  versionName: '3.86'
 sharedLibrary: false
 sparseResources: false
 compactEntries: false

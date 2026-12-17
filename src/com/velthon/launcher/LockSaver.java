@@ -308,6 +308,12 @@ public class LockSaver extends Activity {
     private final Handler calls = new Handler(Looper.getMainLooper());
     private final Runnable callWatch = new Runnable() { @Override public void run() {
         if (inCall(LockSaver.this)) { log(LockSaver.this, "call: stepped aside"); finish(); return; }
+        // v3.86: unlocked by fingerprint or face while we were on top, but the "unlocked" message came late or not at all:
+        // step aside now, instead of sitting frozen over the home screen until the power button is pressed
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        KeyguardManager kg = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        if (pm != null && pm.isInteractive() && kg != null && !kg.isKeyguardLocked() && !velthonOnly(LockSaver.this)) {
+            log(LockSaver.this, "unlocked: stepped aside"); finish(); return; }
         calls.postDelayed(this, 300);
     } };
     @Override protected void onResume() {
@@ -445,9 +451,15 @@ public class LockSaver extends Activity {
         if (k == null || !k.isKeyguardLocked()) { finish(); return; }
         if (Build.VERSION.SDK_INT >= 26) {
             // the phone's own unlock: fingerprint (in-display or on the back), face, or PIN, as set up on this phone
-            k.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
-                @Override public void onDismissSucceeded() { finish(); }
-            });
+            try {
+                k.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+                    @Override public void onDismissSucceeded() { finish(); }
+                    // v3.86: if the phone's unlock could not open over us, hand over to the phone's own lock screen
+                    // rather than leave a screen that does not answer
+                    @Override public void onDismissCancelled() { log(LockSaver.this, "unlock cancelled"); }
+                    @Override public void onDismissError() { log(LockSaver.this, "unlock error: handed over"); finish(); }
+                });
+            } catch (Throwable t) { finish(); }
         } else finish();
     }
 }

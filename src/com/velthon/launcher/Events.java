@@ -29,19 +29,29 @@ final class Events {
         if (now - cachedAt < 60_000L) return cached;
         ArrayList<String[]> out = new ArrayList<>();
         if (!allowed(c) || !U.prefs(c).getString("lock_events", "on").equals("on")) { cached = out; cachedAt = now; return out; }
-        out = upcoming(c, n, 14);
+        out = today(c, n);   // v3.86: only today's, not the next two weeks
         cached = out; cachedAt = now;
         return out;
     }
 
     /** Up to {@code n} of your own events that have not ended, within {@code days} days (no cache, any setting). */
     static ArrayList<String[]> upcoming(Context c, int n, int days) {
+        return until(c, n, System.currentTimeMillis() + days * 86_400_000L);
+    }
+    /** v3.86: up to {@code n} of today's events that have not ended (none from tomorrow on). */
+    static ArrayList<String[]> today(Context c, int n) {
+        Calendar m = Calendar.getInstance();
+        m.set(Calendar.HOUR_OF_DAY, 0); m.set(Calendar.MINUTE, 0); m.set(Calendar.SECOND, 0); m.set(Calendar.MILLISECOND, 0);
+        m.add(Calendar.DAY_OF_YEAR, 1);
+        return until(c, n, m.getTimeInMillis());
+    }
+    private static ArrayList<String[]> until(Context c, int n, long endMs) {
         long now = System.currentTimeMillis();
         ArrayList<String[]> out = new ArrayList<>();
         if (!allowed(c)) return out;
         Uri.Builder b = CalendarContract.Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(b, now - 3 * 86_400_000L);     // far enough back to catch long and all-day events still going
-        ContentUris.appendId(b, now + days * 86_400_000L);
+        ContentUris.appendId(b, endMs);
         String[] cols = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
                 CalendarContract.Instances.ALL_DAY};
         boolean ar = U.langs(c).equals("ar");
@@ -67,6 +77,7 @@ final class Events {
                     end = l.getTimeInMillis();
                     if (end <= now) continue;
                 }
+                if (begin >= endMs) continue;
                 if (begin <= now) {   // happening now: first, with when it ends
                     // v3.83: the time in the phone's own language and format, not the verse language
                     String until = allDay ? L.t("All day")

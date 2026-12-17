@@ -92,10 +92,25 @@ public class Launcher extends Activity {
     private void showMeeting() {
         if (meetLine == null) return;
         java.util.ArrayList<String[]> ev = null;
-        try { ev = Events.upcoming(this, 1, 7); } catch (Throwable ignored) { }
+        try { ev = Events.today(this, 6); } catch (Throwable ignored) { }   // v3.86: today only
         if (ev == null || ev.isEmpty()) { meetLine.setVisibility(View.GONE); return; }
-        meetLine.setText("◷  " + ev.get(0)[0] + "  ·  " + ev.get(0)[1]);
+        StringBuilder b = new StringBuilder("◷  ");
+        for (int i = 0; i < ev.size(); i++) { if (i > 0) b.append("  |  "); b.append(ev.get(i)[1]).append("  ").append(ev.get(i)[0]); }
+        meetLine.setText(b.toString());
         meetLine.setVisibility(View.VISIBLE);
+        fitLine(meetLine, 12.5f * textScale);
+    }
+    /** v3.86: one line that must stay whole: the type shrinks (down to 75%) before anything is cut with "…". */
+    private void fitLine(final TextView t, final float baseDp) {
+        t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, baseDp);
+        t.post(new Runnable() { @Override public void run() {
+            float room = t.getWidth() - t.getPaddingLeft() - t.getPaddingRight();
+            if (room <= 0) return;
+            float sz = baseDp;
+            while (sz > baseDp * .75f && t.getPaint().measureText(String.valueOf(t.getText())) > room) {
+                sz -= .25f; t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sz);
+            }
+        } });
     }
     private ImageView wxIcon, saveIcon;
     private TextView alarmLine;
@@ -960,7 +975,8 @@ public class Launcher extends Activity {
         home.addView(deskBox, dkl);
         final View dbx = deskBox;
         deskBox.addOnLayoutChangeListener(new View.OnLayoutChangeListener() { @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-            if (b - t < dp(160)) ui.post(new Runnable() { @Override public void run() { keepDeskRoom(dbx); } }); } });
+            if (b - t < dp(160)) ui.post(new Runnable() { @Override public void run() { keepDeskRoom(dbx); } });
+            else if (b - t != ob - ot) ui.post(new Runnable() { @Override public void run() { keepRows(); } }); } });
         pageDots = text(9, Color.WHITE, U.sans(this));
         pageDots.setGravity(Gravity.CENTER);
         pageDots.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
@@ -1164,6 +1180,16 @@ public class Launcher extends Activity {
     }
 
     private float cardFrac = .18f;
+    /** v3.86: a long verse (or a new line above, like an alert) must never take a row of apps away: remember the most rows
+     *  the apps have had on this screen, and when there are fewer, the verse gets smaller type until they are back. */
+    private void keepRows() {
+        if (page != 0 || desk == null || desk.getHeight() == 0) return;
+        int rows = desk.rows();
+        String key = "desk_rows_" + getResources().getConfiguration().orientation + (simple() ? "s" : "") + U.prefs(this).getString("text_scale", "auto");
+        int most = U.prefs(this).getInt(key, 0);
+        if (rows > most) { U.prefs(this).edit().putInt(key, rows).apply(); return; }
+        if (rows < most && cardFrac > .07f) { cardFrac -= .02f; fitCard(); }
+    }
     /** The apps always keep room for two rows: when the words above grow (a feast day, a long forecast), they give way. */
     private void keepDeskRoom(View box) {
         if (page != 0 || box.getHeight() == 0 && scene.getHeight() == 0) return;
@@ -1188,6 +1214,7 @@ public class Launcher extends Activity {
     /** Picks the largest verse size that keeps the card within about a third of the screen. */
     private void fitCard() {
         if (verse == null || card.getWidth() == 0) return;
+        if (fitFor != verse) cardFrac = .18f;   // a new verse starts from the full size again
         fitFor = verse;
         String langs = U.langs(this);
         boolean both = langs.equals("both");
@@ -1202,7 +1229,7 @@ public class Launcher extends Activity {
             if (simple()) f *= 1.15f;
             int len = verse.en.length();
             float top = both ? 16.5f : len < 70 ? 19 : len < 140 ? 18 : 17;    // v3.82: the verse sits under the clock in smaller type
-            for (float sz = top * f; sz >= (both ? 13 : 13.5f) * f; sz -= .5f) {
+            for (float sz = top * f; sz >= 11f * f; sz -= .5f) {   // v3.86: down to 11 so a long verse never costs a row of apps
                 en.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sz);
                 ar.setTextSize(TypedValue.COMPLEX_UNIT_DIP, sz * 1.04f);
                 card.measure(wSpec, hSpec);
@@ -1699,7 +1726,9 @@ public class Launcher extends Activity {
         boolean h24 = DateFormat.is24HourFormat(this);
         if (has) {
             String city = Weather.city(this), cond = Weather.condition(this);
-            wxTemp.setText(TextUtils.isEmpty(city) ? Weather.temp(this) : city + "  ·  " + Weather.temp(this));
+            // v3.86: place | temperature | condition | the coming hours, on one line
+            String head = TextUtils.isEmpty(city) ? Weather.temp(this) : city + "  |  " + Weather.temp(this);
+            wxTemp.setText(head);
             // the weather's own icon (Meteocons), floating gently
             android.graphics.Bitmap ib = U.bitmap(this, "wx/" + Weather.iconName(this) + ".png");
             if (ib != null) {
@@ -1714,48 +1743,58 @@ public class Launcher extends Activity {
                     wxFloat.start();
                 }
             } else wxIcon.setVisibility(View.GONE);
-            // the condition, then as many coming hours as fit whole on the line (nothing cut off with "…")
-            float avail = (scene.getWidth() > 0 ? scene.getWidth() : getResources().getDisplayMetrics().widthPixels) - dp(48);
-            String line = cond;
-            for (int n = Math.min(3, fc.length); n >= 0; n--) {
-                StringBuilder b = new StringBuilder(cond);
-                for (int i = 0; i < n; i++) {
-                    int h = fc[i][0];
-                    b.append("  ·  ").append(h24 ? String.format(Locale.US, "%02d:00", h) : ((h % 12 == 0 ? 12 : h % 12) + (h < 12 ? " AM" : " PM"))).append(' ').append(fc[i][1]).append('°');
+            // then the condition and as many coming hours as fit whole on the line (type first shrinks a little)
+            float avail = (scene.getWidth() > 0 ? scene.getWidth() : getResources().getDisplayMetrics().widthPixels) - dp(64)
+                    - (wxIcon.getVisibility() == View.VISIBLE ? dp(30) : 0);
+            java.text.DateFormat hf = DateFormat.getTimeFormat(this);
+            String line = head;
+            float base = 12.5f * textScale;
+            done:
+            for (float k = 1f; k >= .8f; k -= .05f) {
+                wxTemp.setTextSize(TypedValue.COMPLEX_UNIT_DIP, base * k);
+                for (int n = Math.min(3, fc.length); n >= 0; n--) {
+                    StringBuilder b = new StringBuilder(head);
+                    if (!TextUtils.isEmpty(cond)) b.append("  |  ").append(cond);
+                    for (int i = 0; i < n; i++) {
+                        java.util.Calendar at = java.util.Calendar.getInstance();
+                        at.set(java.util.Calendar.HOUR_OF_DAY, fc[i][0]); at.set(java.util.Calendar.MINUTE, 0);
+                        b.append("  |  ").append(hf.format(at.getTime())).append(' ').append(fc[i][1]).append('°');
+                    }
+                    line = b.toString();
+                    if (wxTemp.getPaint().measureText(line) <= avail && (n > 0 || k <= .8f)) break done;
                 }
-                line = b.toString();
-                if (wxText.getPaint().measureText(line) <= avail) break;
             }
-            wxText.setText(line);
+            wxTemp.setText(line);
+            wxText.setText(""); wxText.setVisibility(View.GONE);
         } else { wxTemp.setText(""); wxText.setText(""); }
         forecastRow.setVisibility(View.GONE);
         // a weather alert for the next 24 hours, worked out from the forecast
         boolean alertsOn = has && !U.prefs(this).getString("wx_alerts", "on").equals("off");
         String[] al = alertsOn ? Weather.alert(this) : null;
         String[] off = alertsOn ? Weather.officialAlert(this) : null;
-        if (off != null) {   // the weather service's own warning comes first: its exact name (e.g. "Snowfall warning")
-            alertLine.setText("⚠ " + off[0]);
+        if (off != null) {   // the weather service's own warning comes first, in the phone's language where we know it
+            alertLine.setText("⚠ " + Weather.localAlert(off[0]));
             alertLine.setVisibility(View.VISIBLE);
         }
         else if (al == null) alertLine.setVisibility(View.GONE);
         else {
-            String k = al[0];
-            String[] n;
-            switch (k) {
-                case "storm": n = new String[]{"Thunderstorms", "عواصف رعدية"}; break;
-                case "ice": n = new String[]{"Freezing rain", "أمطار متجمدة"}; break;
-                case "snow_heavy": n = new String[]{"Heavy snow", "ثلوج كثيفة"}; break;
-                case "rain_heavy": n = new String[]{"Heavy rain", "أمطار غزيرة"}; break;
-                case "wind": n = new String[]{"Strong wind gusts", "رياح قوية"}; break;
-                case "cold": n = new String[]{"Extreme cold", "برد شديد"}; break;
-                case "heat": n = new String[]{"Extreme heat", "حر شديد"}; break;
-                case "snow": n = new String[]{"Snow", "ثلوج"}; break;
-                default: n = new String[]{L.t("Freezing fog"), "ضباب متجمد"};
+            String n;
+            switch (al[0]) {
+                case "storm": n = "Thunderstorms"; break;
+                case "ice": n = "Freezing rain"; break;
+                case "snow_heavy": n = "Heavy snow"; break;
+                case "rain_heavy": n = "Heavy rain"; break;
+                case "wind": n = "Strong wind gusts"; break;
+                case "cold": n = "Extreme cold"; break;
+                case "heat": n = "Extreme heat"; break;
+                case "snow": n = "Snow"; break;
+                default: n = "Freezing fog";
             }
             int h = 0; try { h = Integer.parseInt(al[1]); } catch (NumberFormatException ignored) { }
-            String when = al[2].equals("1") ? (arabic ? "الآن" : "now")
-                    : h24 ? String.format(Locale.US, "%02d:00", h) : ((h % 12 == 0 ? 12 : h % 12) + (h < 12 ? " AM" : " PM"));
-            alertLine.setText(arabic ? "⚠ " + n[1] + " · " + when : "⚠ " + n[0] + (al[2].equals("1") ? " now" : " from " + when));
+            java.util.Calendar at = java.util.Calendar.getInstance(); at.set(java.util.Calendar.HOUR_OF_DAY, h); at.set(java.util.Calendar.MINUTE, 0);
+            String when = DateFormat.getTimeFormat(this).format(at.getTime());
+            // v3.86: in the phone's language, not the verse language
+            alertLine.setText("⚠ " + L.t(n) + "  ·  " + (al[2].equals("1") ? L.t("now") : String.format(L.t("from %s"), when)));
             alertLine.setVisibility(View.VISIBLE);
         }
         // the church calendar, under the verse: Coptic date, the season or fast, today's or the next feast
@@ -1769,23 +1808,20 @@ public class Launcher extends Activity {
             final String lg = U.langs(this);   // the church line follows the verse language
             if (today != null) {
                 b.append(String.format(L.in(lg, "Today: %s"), today.in(lg)));
-                if (next != null) b.append("  ·  ").append(whenFeast(next, lg));
-                churchLine.setTypeface(U.sansBold(this));
+                churchLine.setTypeface(U.sansBold(this));   // v3.86: only what is today, no coming feasts
             } else {
                 churchLine.setTypeface(U.sans(this));
                 if (season != null) b.append(lg.equals("ar") ? season[1] : lg.equals("fr") && season.length > 2 ? season[2] : lg.equals("es") && season.length > 3 ? season[3] : season[0]);
-                if (next != null) {
-                    if (b.length() > 2) b.append("  ·  ");
-                    b.append(whenFeast(next, lg));
-                }
+
             }
             if (cal.equals("orthodox")) {
-                b.append("\n").append(Church.copticDate(java.util.Calendar.getInstance(), lg));
+                if (b.length() > 2) b.append("\n");
+                b.append(Church.copticDate(java.util.Calendar.getInstance(), lg));
                 String st = Synax.saint(this);          // the Synaxarium: something for every day of the year
                 if (st != null) b.append("  ·  ").append(st.replaceFirst("^(?i)the\\s+", "").replaceAll("[.]$", ""));
             }
-            churchLine.setText(b.toString());
-            churchLine.setVisibility(View.VISIBLE);
+            if (b.length() <= 2) churchLine.setVisibility(View.GONE);
+            else { churchLine.setText(b.toString()); churchLine.setVisibility(View.VISIBLE); }
         }
         if (page == 1) for (View v : infoViews()) if (v != null) v.setVisibility(View.GONE);
     }

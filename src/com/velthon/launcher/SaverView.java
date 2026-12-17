@@ -86,6 +86,8 @@ class SaverView extends View {
     private boolean lockLayout() { return status != null; }
     private float topLineY, eventsTop;
     private Paint solidClock, rule;
+    private final Paint amP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private android.graphics.Typeface clockFace() { GlassClock.init(getContext()); return GlassClock.face(); }
     float infoBottom() { if (lockLayout()) return topLineY + dateP.getTextSize() * .55f; return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
@@ -178,7 +180,9 @@ class SaverView extends View {
                 new float[] {0f, .1f, .8f, 1f}, Shader.TileMode.CLAMP));
         clockP.setTextSize(w * .22f);
         // the big clock: as large as fits, about a fifth of the screen tall
-        clockH = fullClockH = Math.min(h * .22f, w * .86f / (GlassClock.width("12:00") / 2.4f));
+        // v3.86: room for a small AM/PM after the minutes when the phone uses 12-hour time
+        float amU = DateFormat.is24HourFormat(getContext()) ? 0 : .62f;
+        clockH = fullClockH = Math.min(h * .22f, w * .86f / ((GlassClock.width("12:00") + amU) / 2.4f));
         clockKey = null;
         dateP.setTextSize(w * .045f);
         prepareVerse();
@@ -192,7 +196,7 @@ class SaverView extends View {
         int len = (langs.equals("ar") ? 0 : verse.en.length()) + (!langs.equals("ar") ? 0 : verse.ar.length());
         // a calm, readable size: like the home screen, a little larger for short verses, never oversized
         float size = w * (len > 260 ? .040f : len > 180 ? .044f : len > 110 ? .048f : .052f);   // v3.83: the verse in smaller type under the clock
-        int evCount = Events.next(getContext(), 2).size();
+        int evCount = Math.min(1, Events.next(getContext(), 6).size());   // v3.86: today's events share one line
         String ts = U.prefs(getContext()).getString("text_scale", "auto");
         if (ts.equals("small")) size *= .88f; else if (ts.equals("large")) size *= 1.12f;
         enP.setTextSize(size); arP.setTextSize(size * 1.02f); refP.setTextSize(size * .62f);
@@ -409,11 +413,20 @@ class SaverView extends View {
         float drift = (m % 7 - 3) * U.dp(getContext(), 1.5f), driftY = (m % 5 - 2) * U.dp(getContext(), 1.5f);
         String t = DateFormat.format(DateFormat.is24HourFormat(getContext()) ? "HH:mm" : "hh:mm", cal).toString();
         float top = baseTop + driftY;
-        String key = t + "@" + w;
+        String ap = GlassClock.ampm(getContext(), cal);
+        String key = t + ap + "@" + w + "@" + clockH;
         if (!key.equals(clockKey)) {
             clockKey = key;
-            float cw = GlassClock.width(t) * clockH / 2.4f;
-            clockPath = GlassClock.timePath(t, clockH, (w - cw) / 2f, 0);
+            float amW = 0;
+            if (!ap.isEmpty()) { amP.setTypeface(clockFace()); amP.setTextSize(clockH * .26f); amW = amP.measureText(ap) + clockH * .07f; }
+            float cw = GlassClock.width(t) * clockH / 2.4f, x0 = (w - cw - amW) / 2f;
+            clockPath = GlassClock.timePath(t, clockH, x0, 0);
+            if (!ap.isEmpty()) {   // small AM/PM, level with the top of the digits
+                android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ap, 0, ap.length(), r);
+                android.graphics.Path pp = new android.graphics.Path();
+                amP.getTextPath(ap, 0, ap.length(), x0 + cw + clockH * .07f, -r.top + clockH * .02f, pp);
+                clockPath.addPath(pp);
+            }
         }
         c.save();
         c.translate(drift, top);
@@ -430,7 +443,7 @@ class SaverView extends View {
             c.save(); c.clipRect(-w, -h, 2 * w, cut);
             c.drawPath(clockPath, solidClock);
             c.restore();
-            float cw = GlassClock.width(t) * clockH / 2.4f, ly = cut + U.dp(getContext(), 1.5f);
+            float cw = GlassClock.width(t) * clockH / 2.4f + (ap.isEmpty() ? 0 : amP.measureText(ap) + clockH * .07f), ly = cut + U.dp(getContext(), 1.5f);
             if (rule == null) { rule = new Paint(Paint.ANTI_ALIAS_FLAG); rule.setStrokeCap(Paint.Cap.ROUND); }
             rule.setColor(Color.red(dateP.getColor()) < 128 ? 0xFF8A5212 : 0xFFF2B640);
             rule.setStrokeWidth(U.dp(getContext(), 3));
@@ -550,7 +563,7 @@ class SaverView extends View {
     /** v3.83: no card and no border — a short gold line under the verse, then each event on one line:
      *  its time or date in gold, a thin bar, then the event in white. */
     private void drawEvents(Canvas c, int w, float top) {
-        java.util.ArrayList<String[]> ev = Events.next(getContext(), 2);
+        java.util.ArrayList<String[]> ev = Events.next(getContext(), 6);
         if (ev.isEmpty()) return;
         float d = getResources().getDisplayMetrics().density;
         float ts = w * .036f, lh = evLineH();
@@ -566,19 +579,42 @@ class SaverView extends View {
             c.drawLine(w / 2f - 32 * d, y, w / 2f + 32 * d, y, markP);
             y += lh * .55f;
         }
-        for (String[] e : ev) {
-            y += lh;
+        // v3.86: today's events on one line — "9:00 AM Team call  |  2:30 PM Dentist" — smaller type if needed, then "+N"
+        y += lh;
+        float max = w * .9f, base = ts;
+        int shownN = ev.size();
+        String more = "";
+        while (true) {
+            float k = 1f;
+            for (; k >= .72f; k -= .04f) {
+                evTitle.setTextSize(base * k); evWhen.setTextSize(base * k);
+                if (eventsWidth(ev, shownN, more) <= max) break;
+            }
+            if (k >= .72f || shownN == 1) break;
+            shownN--; more = "  +" + (ev.size() - shownN);
+        }
+        float total = Math.min(max, eventsWidth(ev, shownN, more)), x = (w - total) / 2f, by = y - lh * .3f;
+        int dim = (gold & 0x00FFFFFF) | 0x99000000, keep = evTitle.getColor();
+        for (int i = 0; i < shownN; i++) {
+            String[] e = ev.get(i);
             boolean live = e.length > 2;
             evWhen.setColor(live ? 0xFF4CC38A : gold);
-            String when = e[1], bar = "  |  ";
-            float ww = evWhen.measureText(when), bw = evTitle.measureText(bar), max = w * .86f;
-            String title = TextUtils.ellipsize(e[0], evTitle, Math.max(w * .25f, max - ww - bw), TextUtils.TruncateAt.END).toString();
-            float tw = evTitle.measureText(title), x = (w - (ww + bw + tw)) / 2f;
-            c.drawText(when, x, y - lh * .3f, evWhen);
-            int keep = evTitle.getColor(); evTitle.setColor((gold & 0x00FFFFFF) | 0x99000000);
-            c.drawText(bar, x + ww, y - lh * .3f, evTitle); evTitle.setColor(keep);
-            c.drawText(title, x + ww + bw, y - lh * .3f, evTitle);
+            String when = e[1] + "  ";
+            c.drawText(when, x, by, evWhen); x += evWhen.measureText(when);
+            String title = e[0];
+            if (shownN == 1 && more.isEmpty()) title = TextUtils.ellipsize(title, evTitle, Math.max(w * .2f, max - (x - (w - total) / 2f)), TextUtils.TruncateAt.END).toString();
+            c.drawText(title, x, by, evTitle); x += evTitle.measureText(title);
+            if (i < shownN - 1) { evTitle.setColor(dim); c.drawText("  |  ", x, by, evTitle); x += evTitle.measureText("  |  "); evTitle.setColor(keep); }
         }
+        if (!more.isEmpty()) { evTitle.setColor(dim); c.drawText(more, x, by, evTitle); evTitle.setColor(keep); }
+    }
+    private float eventsWidth(java.util.ArrayList<String[]> ev, int n, String more) {
+        float t = evTitle.measureText(more);
+        for (int i = 0; i < n; i++) {
+            t += evWhen.measureText(ev.get(i)[1] + "  ") + evTitle.measureText(ev.get(i)[0]);
+            if (i < n - 1) t += evTitle.measureText("  |  ");
+        }
+        return t;
     }
 
     /** How bright the window is in a part of the screen (0..1): the sky picture, or the sill where it is drawn. */

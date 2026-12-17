@@ -39,7 +39,20 @@ class GlassClock extends View {
     boolean fit;
     boolean left;
     private final Paint fade = new Paint();
-    private String shown = "";
+    private String shown = "", ampm = "";
+    private final Paint amP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** v3.86: "AM"/"PM" in the phone's language when the phone uses 12-hour time ("" in 24-hour time). */
+    static String ampm(Context c, Calendar k) {
+        if (DateFormat.is24HourFormat(c)) return "";
+        String[] ap = new java.text.DateFormatSymbols(java.util.Locale.getDefault()).getAmPmStrings();
+        return ap[k.get(Calendar.AM_PM)].replace(".", "").toUpperCase(java.util.Locale.getDefault());
+    }
+    /** The AM/PM label's width in clock units (pixels = units * digitH / 2.4), with its gap. */
+    float ampmUnits() {
+        if (ampm.isEmpty()) return 0;
+        amP.setTypeface(face); amP.setTextSize(digitH * .26f);
+        return (amP.measureText(ampm) + digitH * .07f) / (digitH / 2.4f);
+    }
     private int builtW = -1;
 
     private final Runnable tick = new Runnable() {
@@ -72,6 +85,8 @@ class GlassClock extends View {
         int hr = k.get(Calendar.HOUR_OF_DAY);
         if (!DateFormat.is24HourFormat(getContext())) { hr %= 12; if (hr == 0) hr = 12; }
         String s = (hr < 10 ? "0" : "") + hr + ":" + (k.get(Calendar.MINUTE) < 10 ? "0" : "") + k.get(Calendar.MINUTE);   // 09:41, as in the picture
+        String a = ampm(getContext(), k);
+        if (!a.equals(ampm)) { ampm = a; shown = ""; }
         if (!s.equals(shown)) { boolean relayout = s.length() != shown.length(); shown = s; builtW = -1; if (relayout) requestLayout(); invalidate(); }
     }
 
@@ -79,17 +94,20 @@ class GlassClock extends View {
         if (fit) {
             int fw = MeasureSpec.getSize(wm);
             float screenH = getResources().getDisplayMetrics().heightPixels;
-            digitH = Math.min(Math.min(maxDigitH, screenH * .155f), fw * .94f * 2.4f / width("12:00"));   // fills the width, leaves room for apps
+            float amU = 0;
+            if (!ampm.isEmpty()) { amP.setTypeface(face); amP.setTextSize(1000 * .26f); amU = (amP.measureText(ampm) + 1000 * .07f) / (1000 / 2.4f); }
+            digitH = Math.min(Math.min(maxDigitH, screenH * .155f), fw * .94f * 2.4f / (width("12:00") + amU));   // fills the width, leaves room for apps
             setMeasuredDimension(fw, (int) (digitH + U.dp(getContext(), 4)));
             return;
         }
-        int w = left ? (int) (digitH / 2.4f * width(shown.isEmpty() ? "88:88" : shown) + U.dp(getContext(), 6)) : MeasureSpec.getSize(wm);   // only as wide as the time needs
+        int w = left ? (int) (digitH / 2.4f * (width(shown.isEmpty() ? "88:88" : shown) + ampmUnits()) + U.dp(getContext(), 6)) : MeasureSpec.getSize(wm);   // only as wide as the time needs
         setMeasuredDimension(w, (int) (digitH + U.dp(getContext(), 4)));
     }
 
     // ---- the clock face: Sofia Sans Extra Condensed SemiBold (SIL OFL), like the pictures
     private static android.graphics.Typeface face;
     private static float zeroTop, zeroH;          // at text size 1000
+    static android.graphics.Typeface face() { return face; }
     static void init(android.content.Context c) {
         if (face != null) return;
         try { face = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/clock_sofia.ttf"); }
@@ -120,10 +138,18 @@ class GlassClock extends View {
 
     private void build(int w) {
         builtW = w;
-        float total = width(shown) * digitH / 2.4f;
+        float total = (width(shown) + ampmUnits()) * digitH / 2.4f;
         float x = left ? U.dp(getContext(), 2) : (w - total) / 2f, y = U.dp(getContext(), 2);
         glass.reset();
         glass.set(timePath(shown, digitH, x, y));
+        if (!ampm.isEmpty()) {   // AM/PM: small, level with the top of the digits, just after the minutes
+            amP.setTypeface(face); amP.setTextSize(digitH * .26f);
+            float ax = x + width(shown) * digitH / 2.4f + digitH * .07f;
+            Path ap = new Path();
+            android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ampm, 0, ampm.length(), r);
+            amP.getTextPath(ampm, 0, ampm.length(), ax, y - r.top + digitH * .02f, ap);
+            glass.addPath(ap);
+        }
         int hh = getHeight();
         fade.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
         fade.setShader(new LinearGradient(0, 0, 0, hh, new int[]{0xFFFFFFFF, 0xE6FFFFFF, 0x59FFFFFF, 0x00FFFFFF, 0x00FFFFFF},

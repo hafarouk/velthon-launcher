@@ -225,6 +225,25 @@ final class Weather {
             return new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).parse(z).getTime();
         } catch (Throwable t) { return 0; }
     }
+    /** v3.86: an official warning's name ("Snowfall warning", "Winter Storm Watch") in the phone's language, where we know
+     *  the words; otherwise as the weather service wrote it. */
+    static String localAlert(String name) {
+        if (name == null || L.lang().equals("en")) return name;
+        String n = name.toLowerCase(Locale.US).trim();
+        if (n.equals("special weather statement")) return L.t("Special weather statement");
+        String level = n.endsWith("warning") ? "Warning: %s" : n.endsWith("watch") ? "Watch: %s" : n.endsWith("advisory") ? "Advisory: %s" : null;
+        if (level == null) return name;
+        String what = n.replaceAll("\\s*(warning|watch|advisory)$", "").trim();
+        String[][] known = {{"snowfall", "Snowfall"}, {"heavy snow", "Heavy snow"}, {"snow squall", "Snow squall"}, {"rainfall", "Rainfall"},
+                {"heavy rain", "Heavy rain"}, {"freezing rain", "Freezing rain"}, {"freezing drizzle", "Freezing rain"}, {"wind", "Wind"},
+                {"high wind", "Wind"}, {"heat", "Heat"}, {"excessive heat", "Heat"}, {"extreme cold", "Extreme cold"}, {"extreme heat", "Extreme heat"},
+                {"winter storm", "Winter storm"}, {"blizzard", "Blizzard"}, {"fog", "Fog"}, {"dense fog", "Fog"}, {"freezing fog", "Freezing fog"},
+                {"thunderstorm", "Thunderstorm"}, {"severe thunderstorm", "Thunderstorm"}, {"frost", "Frost"}, {"flood", "Flood"},
+                {"flash flood", "Flood"}, {"winter weather", "Winter weather"}, {"tornado", "Tornado"}};
+        for (String[] k : known) if (what.equals(k[0])) return String.format(L.t(level), L.t(k[1]));
+        return name;
+    }
+
     /** An official warning in force here: {name, level 1-5}, or null. */
     static String[] officialAlert(Context c) {
         String[] f = U.prefs(c).getString("wx_official", "").split("\\|");
