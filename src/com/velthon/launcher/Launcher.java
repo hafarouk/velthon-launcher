@@ -700,7 +700,7 @@ public class Launcher extends Activity {
         if (water > sp.getLong("card_water", 0) && now - water < 45 * 60000L) { sp.edit().putLong("card_water", now).apply(); showCard("water"); return; }
         if (stand > sp.getLong("card_stand", 0) && now - stand < 45 * 60000L) { sp.edit().putLong("card_stand", now).apply(); showCard("stand"); return; }
         long med = sp.getLong("med_at", 0);
-        if (med > sp.getLong("card_med", 0) && now - med < 60 * 60000L) { sp.edit().putLong("card_med", now).apply(); showCard("med"); }
+        if (med > sp.getLong("card_med", 0) && now - med < 30 * 60000L && Math.abs(now - sp.getLong("med_due_at", 0)) < 90 * 60000L) { sp.edit().putLong("card_med", now).apply(); showCard("med"); }
     }
     private void showCard(final String kind) {
         try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(kind.hashCode()); } catch (Throwable ignored) { }

@@ -38,6 +38,11 @@ public class ReminderActivity extends Activity {
     private void show(Intent i) {
         String k = i == null ? null : i.getStringExtra("remind");
         if (k == null) { finish(); return; }
+        // v3.89: opened again from the recent apps (or brought back to the front) long after it rang: an old card must
+        // never show up as if a medicine were due now. Only a reminder that rang in the last 30 minutes opens.
+        boolean fromHistory = (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        long rang = U.prefs(this).getLong(k.equals("water") ? "wash_at" : k + "_at", 0);
+        if (fromHistory || System.currentTimeMillis() - rang > 30 * 60000L) { finish(); return; }
         kind = k;
         try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(k.hashCode()); } catch (Throwable ignored) { }
         U.prefs(this).edit().putLong("card_" + (k.equals("water") ? "water" : k), System.currentTimeMillis()).apply();   // the home screen won't show it again

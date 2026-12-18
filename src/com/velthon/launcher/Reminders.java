@@ -136,6 +136,10 @@ final class Reminders {
             case "med": {
                 android.content.SharedPreferences p = U.prefs(c);
                 boolean snoozed = p.getLong("snooze_med", 0) > 0 && System.currentTimeMillis() - p.getLong("snooze_med", 0) < 5 * 60000L;
+                // v3.89: never early. If the alarm comes more than 2 minutes before the medicine's time (the phone's clock
+                // or time zone changed, or an old alarm was left over), say nothing now and ring at the right time.
+                long due = p.getLong("med_pending_at", 0);
+                if (!snoozed && (due == 0 || due - System.currentTimeMillis() > 2 * 60000L)) return;
                 if (!snoozed) p.edit().putString("med_due", p.getString("med_pending", "")).putLong("med_due_at", p.getLong("med_pending_at", System.currentTimeMillis())).apply();
                 String names = Meds.dueNames(c);
                 if (names.isEmpty()) return;
@@ -207,7 +211,8 @@ final class Reminders {
         if (kind.equals("med")) { b.setPriority(Notification.PRIORITY_HIGH); if (Build.VERSION.SDK_INT >= 21) b.setCategory(Notification.CATEGORY_REMINDER); }
         // v3.83: water, stand and medicine wake the screen and show their card over the lock screen
         if (kind.equals("water") || kind.equals("stand") || kind.equals("med")) {
-            Intent full = new Intent(c, ReminderActivity.class).putExtra("remind", kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent full = new Intent(c, ReminderActivity.class).putExtra("remind", kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);   // v3.89: never left in the recent apps to be opened again later
             PendingIntent fpi = PendingIntent.getActivity(c, ("full" + kind).hashCode(), full,
                     PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
             b.setFullScreenIntent(fpi, true);
