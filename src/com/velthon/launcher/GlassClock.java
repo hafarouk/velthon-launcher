@@ -48,6 +48,9 @@ class GlassClock extends View {
         return ap[k.get(Calendar.AM_PM)].replace(".", "").toUpperCase(java.util.Locale.getDefault());
     }
     // v3.87: under the AM/PM, in the space beside the minutes: the temperature now, with its small weather icon
+    /** v3.94: on a bright sky (snow, fog, cloud, sun) the clock turns deep navy instead of white, as the verse does. */
+    private boolean dark;
+    void setDark(boolean d) { if (d != dark) { dark = d; builtW = -1; invalidate(); } }
     private String side = ""; private android.graphics.Bitmap sideIcon;
     private final Paint sideP = new Paint(Paint.ANTI_ALIAS_FLAG), iconP = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final android.graphics.RectF digitBox = new android.graphics.RectF(), iconBox = new android.graphics.RectF();
@@ -172,7 +175,8 @@ class GlassClock extends View {
         fade.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
         fade.setShader(new LinearGradient(0, 0, 0, hh, new int[]{0xFFFFFFFF, 0xE6FFFFFF, 0x59FFFFFF, 0x00FFFFFF, 0x00FFFFFF},
                 new float[]{0f, .3f, .6f, .84f, 1f}, Shader.TileMode.CLAMP));
-        tint.setShader(new LinearGradient(0, 0, 0, hh, 0xD1FFFFFF, 0xB8FFFFFF, Shader.TileMode.CLAMP));
+        tint.setShader(dark ? new LinearGradient(0, 0, 0, hh, 0xE61B2A45, 0xCC1B2A45, Shader.TileMode.CLAMP)
+                : new LinearGradient(0, 0, 0, hh, 0xD1FFFFFF, 0xB8FFFFFF, Shader.TileMode.CLAMP));
         rim.setShader(new LinearGradient(0, 0, 0, hh, 0xF2FFFFFF, 0x99FFFFFF, Shader.TileMode.CLAMP));
     }
 
@@ -208,8 +212,8 @@ class GlassClock extends View {
             float pw = amP.measureText(ampm);
             android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ampm, 0, ampm.length(), r);
             float px = sideX + 0, top = digitBox.top + r.height() + digitH * .09f;
-            sideP.setTypeface(THIN); sideP.setColor(0xF2FFFFFF);
-            sideP.setShadowLayer(U.dp(getContext(), 2.5f), 0, U.dp(getContext(), 1), 0x80000000);
+            sideP.setTypeface(THIN); sideP.setColor(dark ? 0xF21B2A45 : 0xF2FFFFFF);
+            sideP.setShadowLayer(U.dp(getContext(), 2.5f), 0, U.dp(getContext(), 1), dark ? 0x80FFFFFF : 0x80000000);
             float ts = digitH * .2f; sideP.setTextSize(ts);
             while (sideP.measureText(side) > pw && ts > digitH * .08f) { ts *= .94f; sideP.setTextSize(ts); }
             android.graphics.Rect tb = new android.graphics.Rect(); sideP.getTextBounds(side, 0, side.length(), tb);

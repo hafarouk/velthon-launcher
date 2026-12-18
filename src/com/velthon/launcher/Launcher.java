@@ -1037,7 +1037,7 @@ public class Launcher extends Activity {
         deskBox.addOnLayoutChangeListener(new View.OnLayoutChangeListener() { @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
             if (b - t < dp(160)) ui.post(new Runnable() { @Override public void run() { keepDeskRoom(dbx); } });
             else if (b - t != ob - ot) ui.post(new Runnable() { @Override public void run() { keepRows(); } });
-            ui.post(new Runnable() { @Override public void run() { moveOverflow(); } }); } });
+ } });
         pageDots = text(9, Color.WHITE, U.sans(this));
         pageDots.setGravity(Gravity.CENTER);
         pageDots.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
@@ -1490,6 +1490,10 @@ public class Launcher extends Activity {
         String sk = U.isSky(this) ? U.skyName(this) : "";
         boolean paleTop = sk.equals("snow") || sk.equals("fog") || sk.equals("cloudy");
         boolean topLight = ink(dateView, INK, Color.WHITE);
+        if (clockV instanceof GlassClock) {   // v3.94: the clock reads its own patch of sky
+            float cb = clockV.getWidth() > 0 ? scene.brightness(clockV) : -1;
+            ((GlassClock) clockV).setDark(textTheme() == 0 && (cb >= 0 ? cb > LIGHT : U.skyIsBright(this)));
+        }
         ink(alarmLine, INK, Color.WHITE);
         tintChip(settingsLink, topLight ? 0xFF8A5212 : 0xFFF2B640, 0x66000000); tintChip(saverLink, topLight ? 0xFF8A5212 : 0xFFF2B640, 0x66000000);
         // app names: each row together, dark letters if what is behind the row is light, white if dark
@@ -2183,6 +2187,7 @@ public class Launcher extends Activity {
     }
     /** v3.92: the main page holds two rows; apps that were in a third row move to the second page (none are lost). */
     private void moveOverflow() {
+        if (true) return;   // v3.94: off — see bringBack()
         if (page != 0 || quietNow() || desk == null) return;
         int n = desk.places();
         if (n <= 0 || desk.rows() < 2 || drawer.getVisibility() == View.VISIBLE) return;   // only with both rows really there
@@ -2210,6 +2215,33 @@ public class Launcher extends Activity {
         HomeCache.forget(this);
         showDesk();
         android.widget.Toast.makeText(this, L.t("Some apps moved to the second page"), android.widget.Toast.LENGTH_LONG).show();
+    }
+    /** v3.94, once: v3.92 could move main-page apps to the second page while the screen was still settling.
+     *  If the main page is (nearly) empty, the first apps of the second page come back to fill its two rows. */
+    private void bringBack() {
+        if (U.prefs(this).getBoolean("v394_back", false) || page != 0) return;
+        U.prefs(this).edit().putBoolean("v394_back", true).apply();
+        HashMap<Integer, String> m = deskItems();
+        if (m.size() > 2) return;
+        java.util.TreeMap<Integer, String> p2 = new java.util.TreeMap<>();
+        for (String q : U.prefs(this).getString("desk_p2", "").split(";")) {
+            int c = q.indexOf('=');
+            if (c > 0) try { p2.put(Integer.parseInt(q.substring(0, c)), q.substring(c + 1)); } catch (NumberFormatException ignored) { }
+        }
+        if (p2.isEmpty()) return;
+        int cap = cols() * 2, slot = 0;
+        java.util.Iterator<java.util.Map.Entry<Integer, String>> it = p2.entrySet().iterator();
+        while (it.hasNext() && m.size() < cap) {
+            java.util.Map.Entry<Integer, String> e = it.next();
+            if (m.containsValue(e.getValue())) continue;
+            while (m.containsKey(slot)) slot++;
+            m.put(slot, e.getValue()); it.remove();
+        }
+        saveDesk(m);
+        StringBuilder b = new StringBuilder();
+        for (java.util.Map.Entry<Integer, String> e : p2.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append(';');
+        U.prefs(this).edit().putString("desk_p2", b.toString()).apply();
+        HomeCache.forget(this);
     }
     private void saveDesk(HashMap<Integer, String> m) {
         StringBuilder b = new StringBuilder();
@@ -2264,6 +2296,7 @@ public class Launcher extends Activity {
     }
     private boolean wasQuiet;
     private void showDesk() {
+        if (!apps.isEmpty()) bringBack();
         ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120);   // app names take the sky's colours once laid out
         if (apps.isEmpty()) return;
         homeDirty = false;

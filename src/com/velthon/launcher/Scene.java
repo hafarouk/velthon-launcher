@@ -47,7 +47,7 @@ class Scene extends FrameLayout {
         shownPic = picture;
         leavesOn = U.cornerLeaves(c);
         branch = U.bitmap(c, "window_branch.png");
-        sill = U.bitmap(c, "sill.webp");
+        sill = U.bitmap(c, U.sillAsset(c));
     }
 
     /** Re-reads the season and the time of day (called when the screen comes back). */
@@ -56,6 +56,8 @@ class Scene extends FrameLayout {
         String k = U.anims(getContext()) && U.prefs(getContext()).getString("wx_fx", "on").equals("on") ? U.skyName(getContext()) : "";
         if (!U.isSky(getContext()) && !(k.contains("rain") || k.contains("snow") || k.contains("storm") || k.contains("drizzle"))) k = "";
         fxKind = k;
+        Bitmap sl = U.bitmap(getContext(), U.sillAsset(getContext()));
+        if (sl != sill) { sill = sl; sillObjTop = -1; invalidate(); }
         float ev = U.evening(getContext());
         int s = U.season(getContext());
         Bitmap pic = U.background(getContext());

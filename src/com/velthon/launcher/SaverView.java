@@ -107,6 +107,7 @@ class SaverView extends View {
 
     /** Lock screen: redraw once a second only (the clock), to spare the battery. */
     boolean calm;
+    private String clockLumKey; private boolean clockBright;
     private WeatherFx lockFx; private String fxKind = ""; private long fxAt;
     /** The same choice as the home screen: every kind on the live sky, only what falls on a picture. */
     private String lockFxKind() {
@@ -143,7 +144,7 @@ class SaverView extends View {
         }
         leavesOn = U.cornerLeaves(c);
         sky = U.isSky(c);
-        if (sky) sill = U.bitmap(c, "sill.webp");
+        if (sky) sill = U.bitmap(c, U.sillAsset(c));
         String wd = U.prefs(c).getString("wind", "normal");
         wind = wd.equals("calm") ? .45f : wd.equals("strong") ? 1.7f : 1f;
         String nm = U.prefs(c).getString("night_mode", "off");
@@ -471,7 +472,11 @@ class SaverView extends View {
                     new float[] {0f, .3f, .6f, .84f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         }
         if (lockLayout()) {
-            if (solidClock == null) { solidClock = new Paint(Paint.ANTI_ALIAS_FLAG); solidClock.setColor(0xF2FFFFFF); }
+            if (solidClock == null) solidClock = new Paint(Paint.ANTI_ALIAS_FLAG);
+            // v3.94: a white clock on a white sky can't be read: on a bright sky it turns deep navy
+            if (clockLumKey != clockKey) { clockLumKey = clockKey;
+                clockBright = lum(digitBox.left + drift, top + digitBox.top, Math.max(digitBox.right, clockRight) + drift, top + clockH * .78f) > Launcher.LIGHT; }
+            solidClock.setColor(clockBright ? 0xF21B2A45 : 0xF2FFFFFF);
             // no fade: the numbers are cut straight where the shadow used to fade them out, and the gold line sits on the cut
             float cut = clockH * .78f;
             c.save(); c.clipRect(-w, -h, 2 * w, cut);
@@ -480,7 +485,7 @@ class SaverView extends View {
             if (!tmp.isEmpty()) {   // v3.90: thin temperature at the top, its weather icon under it, both inside AM/PM's width
                 amP.setTypeface(GlassClock.THIN); amP.setTextSize(clockH * .27f);
                 float pw = amP.measureText(ap.isEmpty() ? "PM" : ap), ty = digitBox.top;
-                sideP.setTypeface(GlassClock.THIN); sideP.setColor(0xF2FFFFFF);
+                sideP.setTypeface(GlassClock.THIN); sideP.setColor(clockBright ? 0xF21B2A45 : 0xF2FFFFFF);
                 float ts = clockH * .2f; sideP.setTextSize(ts);
                 while (sideP.measureText(tmp) > pw && ts > clockH * .08f) { ts *= .94f; sideP.setTextSize(ts); }
                 android.graphics.Rect tb = new android.graphics.Rect(); sideP.getTextBounds(tmp, 0, tmp.length(), tb);

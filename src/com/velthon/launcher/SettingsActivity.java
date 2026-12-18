@@ -266,6 +266,7 @@ public class SettingsActivity extends Activity {
     private void lookPage() {
         section(Ico.PALETTE, L.t("Look"), L.t("Picture, colours and motion"),
                 backgrounds(),
+                choice(L.t("On the window sill"), "sill_items", "off", new String[] {L.t("Nothing (plain wood)"), L.t("Bible and coffee mug")}, new String[] {"off", "on"}),
                 choice(L.t("Text colour"), "text_theme", "auto", new String[] {L.t("Automatic (by the sky)"), L.t("White"), L.t("Cream"), L.t("Gold"), L.t("Light blue"), L.t("Rose")},
                         new String[] {"auto", "white", "cream", "gold", "blue", "rose"}),
                 choice(L.t("Motion"), "@motion", p().getString("anims", "on").equals("off") ? "off" : p().getString("wx_fx", "on").equals("off") ? "light" : "on",

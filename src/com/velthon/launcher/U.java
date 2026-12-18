@@ -32,6 +32,8 @@ final class U {
 
     // ---------- assets ----------
     private static final HashMap<String, Bitmap> BMP = new HashMap<>();
+    /** v3.94: the sill is plain wood unless the Bible and the mug are chosen (Settings › Look › On the window sill). */
+    static String sillAsset(Context c) { return prefs(c).getString("sill_items", "off").equals("on") ? "sill.webp" : "sill_plain.webp"; }
     static Bitmap bitmap(Context c, String path) {
         synchronized (BMP) {
             if (BMP.containsKey(path)) return BMP.get(path);
