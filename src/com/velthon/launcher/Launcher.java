@@ -1481,7 +1481,9 @@ public class Launcher extends Activity {
         for (TextView t : new TextView[] {wxText, nextLine, churchLine, dateView}) t.setTypeface(phone);
         ar.setTypeface(U.arabicBold(this));
         int soft = Color.WHITE;
-        ink(wxTemp, INK, Color.WHITE);
+        boolean wxDark = ink(wxTemp, INK, Color.WHITE);
+        // v3.95: the weather icon beside the line follows the text: navy on a bright sky, its own colours on a dark one
+        if (wxIcon != null) wxIcon.setColorFilter(wxDark ? new android.graphics.PorterDuffColorFilter(INK, android.graphics.PorterDuff.Mode.SRC_IN) : null);
         ink(wxText, 0xFF2A3B53, Color.WHITE);
         ink(nextLine, 0xFF2A3B53, Color.WHITE);
         if (page == 0) nextLine.setVisibility(countdownOn() ? View.VISIBLE : View.GONE);

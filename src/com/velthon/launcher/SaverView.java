@@ -493,7 +493,9 @@ class SaverView extends View {
                 android.graphics.Bitmap ic = U.bitmap(getContext(), "wx/" + Weather.iconName(getContext()) + ".png");
                 if (ic != null) {
                     float ih = Math.min(pw * .55f, clockH * .17f), iy = ty + tb.height() + clockH * .06f;
-                    iconBox.set(sideX + (pw - ih) / 2f, iy, sideX + (pw + ih) / 2f, iy + ih); c.drawBitmap(ic, null, iconBox, iconP);
+                    iconBox.set(sideX + (pw - ih) / 2f, iy, sideX + (pw + ih) / 2f, iy + ih);
+                    iconP.setColorFilter(clockBright ? new android.graphics.PorterDuffColorFilter(0xF21B2A45, android.graphics.PorterDuff.Mode.SRC_IN) : null);
+                    c.drawBitmap(ic, null, iconBox, iconP);
                 }
             }
             float lx0 = digitBox.left, lx1 = Math.max(digitBox.right, clockRight), ly = cut + U.dp(getContext(), 1.5f);

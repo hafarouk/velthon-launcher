@@ -220,7 +220,10 @@ class GlassClock extends View {
             c.drawText(side, px + (pw - sideP.measureText(side)) / 2f, top - tb.top, sideP);
             if (sideIcon != null) {
                 float ih = Math.min(pw * .55f, digitH * .17f), iy = top + tb.height() + digitH * .06f;
-                iconBox.set(px + (pw - ih) / 2f, iy, px + (pw + ih) / 2f, iy + ih); c.drawBitmap(sideIcon, null, iconBox, iconP);
+                iconBox.set(px + (pw - ih) / 2f, iy, px + (pw + ih) / 2f, iy + ih);
+                // v3.95: a white cloud vanishes on a white sky: on a bright sky the icon is drawn in the clock's navy
+                iconP.setColorFilter(dark ? new android.graphics.PorterDuffColorFilter(0xF21B2A45, android.graphics.PorterDuff.Mode.SRC_IN) : null);
+                c.drawBitmap(sideIcon, null, iconBox, iconP);
             }
         }
     }
