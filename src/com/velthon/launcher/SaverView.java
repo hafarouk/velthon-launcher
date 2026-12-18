@@ -86,7 +86,17 @@ class SaverView extends View {
     private boolean lockLayout() { return status != null; }
     private float topLineY, eventsTop;
     private Paint solidClock, rule;
-    private final Paint amP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint amP = new Paint(Paint.ANTI_ALIAS_FLAG), sideP = new Paint(Paint.ANTI_ALIAS_FLAG), iconP = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final android.graphics.RectF digitBox = new android.graphics.RectF(), iconBox = new android.graphics.RectF();
+    private float sideX, clockRight;
+    /** The block after the minutes (AM/PM, and the temperature with its icon), with its gap, for digits dh tall. */
+    private float lockSideW(float dh, String ap, String tmp) {
+        if (ap.isEmpty()) return 0;
+        amP.setTypeface(clockFace()); amP.setTextSize(dh * .26f);
+        float sw = amP.measureText(ap);
+        if (!tmp.isEmpty()) { sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(dh * .17f); sw = Math.max(sw, sideP.measureText(tmp) + dh * .2f); }
+        return sw + dh * .045f;
+    }
     private android.graphics.Typeface clockFace() { GlassClock.init(getContext()); return GlassClock.face(); }
     float infoBottom() { if (lockLayout()) return topLineY + dateP.getTextSize() * .55f; return baseTop + clockH + dateP.getTextSize() * (feastNow() != null ? 3.0f : 1.9f); }
     private final TextPaint evP = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -181,8 +191,9 @@ class SaverView extends View {
         clockP.setTextSize(w * .22f);
         // the big clock: as large as fits, about a fifth of the screen tall
         // v3.86: room for a small AM/PM after the minutes when the phone uses 12-hour time
-        float amU = DateFormat.is24HourFormat(getContext()) ? 0 : .62f;
-        clockH = fullClockH = Math.min(h * .22f, w * .86f / ((GlassClock.width("12:00") + amU) / 2.4f));
+        float amU = DateFormat.is24HourFormat(getContext()) ? 0 : lockSideW(1000, "PM", Weather.has(getContext()) ? "-10°C" : "") / (1000 / 2.4f);
+        // "00:00" is the widest time: 08:00 must fit as well as 12:00
+        clockH = fullClockH = Math.min(h * .22f, w * .88f / ((GlassClock.width("00:00") * .97f + amU) / 2.4f));
         clockKey = null;
         dateP.setTextSize(w * .045f);
         prepareVerse();
@@ -414,17 +425,23 @@ class SaverView extends View {
         String t = DateFormat.format(DateFormat.is24HourFormat(getContext()) ? "HH:mm" : "hh:mm", cal).toString();
         float top = baseTop + driftY;
         String ap = GlassClock.ampm(getContext(), cal);
-        String key = t + ap + "@" + w + "@" + clockH;
+        // v3.87: AM/PM sits on the gold line right after the minutes; the temperature (with its icon) above it
+        String tmp = ap.isEmpty() || !Weather.has(getContext()) ? "" : Weather.temp(getContext());
+        String key = t + ap + tmp + "@" + w + "@" + clockH;
         if (!key.equals(clockKey)) {
             clockKey = key;
-            float amW = 0;
-            if (!ap.isEmpty()) { amP.setTypeface(clockFace()); amP.setTextSize(clockH * .26f); amW = amP.measureText(ap) + clockH * .07f; }
-            float cw = GlassClock.width(t) * clockH / 2.4f, x0 = (w - cw - amW) / 2f;
-            clockPath = GlassClock.timePath(t, clockH, x0, 0);
-            if (!ap.isEmpty()) {   // small AM/PM, level with the top of the digits
+            clockPath = GlassClock.timePath(t, clockH, 0, 0);
+            clockPath.computeBounds(digitBox, true);
+            float sw = lockSideW(clockH, ap, tmp), total = digitBox.width() + sw;
+            float dx = (w - total) / 2f - digitBox.left;
+            clockPath.offset(dx, 0); digitBox.offset(dx, 0);
+            sideX = digitBox.right + clockH * .045f; clockRight = digitBox.right + sw;
+            if (!ap.isEmpty()) {
+                amP.setTypeface(clockFace()); amP.setTextSize(clockH * .26f);
                 android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ap, 0, ap.length(), r);
                 android.graphics.Path pp = new android.graphics.Path();
-                amP.getTextPath(ap, 0, ap.length(), x0 + cw + clockH * .07f, -r.top + clockH * .02f, pp);
+                // its foot just above the cut, where the gold line runs
+                amP.getTextPath(ap, 0, ap.length(), sideX - r.left, clockH * .78f - clockH * .04f - r.bottom, pp);
                 clockPath.addPath(pp);
             }
         }
@@ -443,16 +460,24 @@ class SaverView extends View {
             c.save(); c.clipRect(-w, -h, 2 * w, cut);
             c.drawPath(clockPath, solidClock);
             c.restore();
-            float cw = GlassClock.width(t) * clockH / 2.4f + (ap.isEmpty() ? 0 : amP.measureText(ap) + clockH * .07f), ly = cut + U.dp(getContext(), 1.5f);
+            if (!tmp.isEmpty()) {   // the temperature, level with the top of the digits
+                sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(clockH * .17f); sideP.setColor(0xF2FFFFFF);
+                float ih = clockH * .17f, x = sideX, ty = digitBox.top;
+                android.graphics.Bitmap ic = U.bitmap(getContext(), "wx/" + Weather.iconName(getContext()) + ".png");
+                if (ic != null) { iconBox.set(x, ty, x + ih, ty + ih); c.drawBitmap(ic, null, iconBox, iconP); x += ih + clockH * .03f; }
+                Paint.FontMetrics fm = sideP.getFontMetrics();
+                c.drawText(tmp, x, ty + ih / 2f - (fm.ascent + fm.descent) / 2f, sideP);
+            }
+            float lx0 = digitBox.left, lx1 = Math.max(digitBox.right, clockRight), ly = cut + U.dp(getContext(), 1.5f);
             if (rule == null) { rule = new Paint(Paint.ANTI_ALIAS_FLAG); rule.setStrokeCap(Paint.Cap.ROUND); }
             rule.setColor(Color.red(dateP.getColor()) < 128 ? 0xFF8A5212 : 0xFFF2B640);
             rule.setStrokeWidth(U.dp(getContext(), 3));
-            c.drawLine((w - cw) / 2f, ly, (w + cw) / 2f, ly, rule);
+            c.drawLine(lx0, ly, lx1, ly, rule);
         } else c.drawPath(clockPath, clockFill);
         c.restore();
         String d = DateFormat.format("EEE, MMM d", cal).toString();
         if (lockLayout()) {   // one line on top: date · temperature  |  network  |  battery
-            if (Weather.has(getContext())) d += "  ·  " + Weather.temp(getContext());
+            if (Weather.has(getContext()) && DateFormat.is24HourFormat(getContext())) d += "  ·  " + Weather.temp(getContext());
             float sz = dateP.getTextSize(); dateP.setTextSize(w * .040f);
             float sepG = U.dp(getContext(), 14), rw = status.rowWidth();
             float dw = dateP.measureText(d), total = dw + sepG * 2 + U.dp(getContext(), 1.5f) + rw;

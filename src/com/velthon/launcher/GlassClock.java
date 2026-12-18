@@ -47,12 +47,29 @@ class GlassClock extends View {
         String[] ap = new java.text.DateFormatSymbols(java.util.Locale.getDefault()).getAmPmStrings();
         return ap[k.get(Calendar.AM_PM)].replace(".", "").toUpperCase(java.util.Locale.getDefault());
     }
-    /** The AM/PM label's width in clock units (pixels = units * digitH / 2.4), with its gap. */
-    float ampmUnits() {
-        if (ampm.isEmpty()) return 0;
-        amP.setTypeface(face); amP.setTextSize(digitH * .26f);
-        return (amP.measureText(ampm) + digitH * .07f) / (digitH / 2.4f);
+    // v3.87: under the AM/PM, in the space beside the minutes: the temperature now, with its small weather icon
+    private String side = ""; private android.graphics.Bitmap sideIcon;
+    private final Paint sideP = new Paint(Paint.ANTI_ALIAS_FLAG), iconP = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final android.graphics.RectF digitBox = new android.graphics.RectF(), iconBox = new android.graphics.RectF();
+    private float sideX;
+    void setSide(String temp, android.graphics.Bitmap icon) {
+        if (temp == null) temp = "";
+        if (temp.equals(side) && icon == sideIcon) return;
+        side = temp; sideIcon = icon; builtW = -1; requestLayout(); invalidate();
     }
+    boolean hasSide() { return !ampm.isEmpty(); }
+    private float sideW(float dh) {
+        if (ampm.isEmpty()) return 0;
+        amP.setTypeface(face); amP.setTextSize(dh * .26f);
+        float w = amP.measureText(ampm);
+        if (!side.isEmpty()) {
+            sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(dh * .17f);
+            w = Math.max(w, sideP.measureText(side) + (sideIcon != null ? dh * .2f : 0));
+        }
+        return w + dh * .045f;   // with the small gap after the minutes
+    }
+    /** The AM/PM block's width in clock units (pixels = units * digitH / 2.4), with its gap. */
+    float ampmUnits() { return digitH <= 0 ? 0 : sideW(digitH) / (digitH / 2.4f); }
     private int builtW = -1;
 
     private final Runnable tick = new Runnable() {
@@ -94,9 +111,9 @@ class GlassClock extends View {
         if (fit) {
             int fw = MeasureSpec.getSize(wm);
             float screenH = getResources().getDisplayMetrics().heightPixels;
-            float amU = 0;
-            if (!ampm.isEmpty()) { amP.setTypeface(face); amP.setTextSize(1000 * .26f); amU = (amP.measureText(ampm) + 1000 * .07f) / (1000 / 2.4f); }
-            digitH = Math.min(Math.min(maxDigitH, screenH * .155f), fw * .94f * 2.4f / (width("12:00") + amU));   // fills the width, leaves room for apps
+            float amU = sideW(1000) / (1000 / 2.4f);
+            // "00:00" is the widest time (a "1" is narrow): 08:00 must fit as well as 12:00
+            digitH = Math.min(Math.min(maxDigitH, screenH * .155f), fw * .94f * 2.4f / (width("00:00") * .97f + amU));
             setMeasuredDimension(fw, (int) (digitH + U.dp(getContext(), 4)));
             return;
         }
@@ -138,16 +155,20 @@ class GlassClock extends View {
 
     private void build(int w) {
         builtW = w;
-        float total = (width(shown) + ampmUnits()) * digitH / 2.4f;
-        float x = left ? U.dp(getContext(), 2) : (w - total) / 2f, y = U.dp(getContext(), 2);
+        float y = U.dp(getContext(), 2);
         glass.reset();
-        glass.set(timePath(shown, digitH, x, y));
-        if (!ampm.isEmpty()) {   // AM/PM: small, level with the top of the digits, just after the minutes
+        Path dg = timePath(shown, digitH, 0, y);
+        dg.computeBounds(digitBox, true);                    // the digits as drawn (the font's spacing runs wider)
+        float sw = sideW(digitH), total = digitBox.width() + sw;
+        float x = (left ? U.dp(getContext(), 2) : (w - total) / 2f) - digitBox.left;
+        dg.offset(x, 0); digitBox.offset(x, 0);
+        glass.set(dg);
+        sideX = digitBox.right + digitH * .045f;
+        if (!ampm.isEmpty()) {   // AM/PM: small, level with the top of the digits, right after the minutes
             amP.setTypeface(face); amP.setTextSize(digitH * .26f);
-            float ax = x + width(shown) * digitH / 2.4f + digitH * .07f;
             Path ap = new Path();
             android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ampm, 0, ampm.length(), r);
-            amP.getTextPath(ampm, 0, ampm.length(), ax, y - r.top + digitH * .02f, ap);
+            amP.getTextPath(ampm, 0, ampm.length(), sideX - r.left, digitBox.top - r.top, ap);
             glass.addPath(ap);
         }
         int hh = getHeight();
@@ -185,5 +206,15 @@ class GlassClock extends View {
         c.drawPath(glass, tint);                           // soft white, no outline
         c.drawRect(0, 0, getWidth(), getHeight(), fade);   // the digits melt away toward the bottom, like mist
         c.restoreToCount(layer);
+        if (!ampm.isEmpty() && !side.isEmpty()) {   // the temperature under AM/PM: crisp, no fade
+            sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(digitH * .17f); sideP.setColor(0xF2FFFFFF);
+            sideP.setShadowLayer(U.dp(getContext(), 3), 0, U.dp(getContext(), 1), 0x99000000);
+            float top = digitBox.top + digitH * .3f, ih = digitH * .17f, x = sideX;
+            if (sideIcon != null) {
+                iconBox.set(x, top, x + ih, top + ih); c.drawBitmap(sideIcon, null, iconBox, iconP); x += ih + digitH * .03f;
+            }
+            android.graphics.Paint.FontMetrics fm = sideP.getFontMetrics();
+            c.drawText(side, x, top + ih / 2f - (fm.ascent + fm.descent) / 2f, sideP);
+        }
     }
 }

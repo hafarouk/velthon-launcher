@@ -1727,7 +1727,12 @@ public class Launcher extends Activity {
         if (has) {
             String city = Weather.city(this), cond = Weather.condition(this);
             // v3.86: place | temperature | condition | the coming hours, on one line
-            String head = TextUtils.isEmpty(city) ? Weather.temp(this) : city + "  |  " + Weather.temp(this);
+            // v3.87: in 12-hour time the temperature sits by the clock, under AM/PM; the line then starts with the place
+            GlassClock gc = clockV instanceof GlassClock ? (GlassClock) clockV : null;
+            boolean bySide = gc != null && gc.hasSide();
+            if (gc != null) gc.setSide(bySide ? Weather.temp(this) : "", bySide ? U.bitmap(this, "wx/" + Weather.iconName(this) + ".png") : null);
+            String head = bySide ? (TextUtils.isEmpty(city) ? "" : city)
+                    : TextUtils.isEmpty(city) ? Weather.temp(this) : city + "  |  " + Weather.temp(this);
             wxTemp.setText(head);
             // the weather's own icon (Meteocons), floating gently
             android.graphics.Bitmap ib = U.bitmap(this, "wx/" + Weather.iconName(this) + ".png");
@@ -1754,11 +1759,11 @@ public class Launcher extends Activity {
                 wxTemp.setTextSize(TypedValue.COMPLEX_UNIT_DIP, base * k);
                 for (int n = Math.min(3, fc.length); n >= 0; n--) {
                     StringBuilder b = new StringBuilder(head);
-                    if (!TextUtils.isEmpty(cond)) b.append("  |  ").append(cond);
+                    if (!TextUtils.isEmpty(cond)) b.append(b.length() > 0 ? "  |  " : "").append(cond);
                     for (int i = 0; i < n; i++) {
                         java.util.Calendar at = java.util.Calendar.getInstance();
                         at.set(java.util.Calendar.HOUR_OF_DAY, fc[i][0]); at.set(java.util.Calendar.MINUTE, 0);
-                        b.append("  |  ").append(hf.format(at.getTime())).append(' ').append(fc[i][1]).append('°');
+                        b.append(b.length() > 0 ? "  |  " : "").append(hf.format(at.getTime())).append(' ').append(fc[i][1]).append('°');
                     }
                     line = b.toString();
                     if (wxTemp.getPaint().measureText(line) <= avail && (n > 0 || k <= .8f)) break done;
@@ -1766,7 +1771,7 @@ public class Launcher extends Activity {
             }
             wxTemp.setText(line);
             wxText.setText(""); wxText.setVisibility(View.GONE);
-        } else { wxTemp.setText(""); wxText.setText(""); }
+        } else { wxTemp.setText(""); wxText.setText(""); if (clockV instanceof GlassClock) ((GlassClock) clockV).setSide("", null); }
         forecastRow.setVisibility(View.GONE);
         // a weather alert for the next 24 hours, worked out from the forecast
         boolean alertsOn = has && !U.prefs(this).getString("wx_alerts", "on").equals("off");
