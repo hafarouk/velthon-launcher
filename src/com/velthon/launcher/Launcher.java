@@ -506,11 +506,15 @@ public class Launcher extends Activity {
                 .show();
     } };
     private void setDefaultHome() {
-        if (Build.VERSION.SDK_INT >= 29) {
+        if (Build.VERSION.SDK_INT >= 29) {   // Android 10+: the phone's own "Default home app" question (called by name: built against API 28)
             try {
-                android.app.role.RoleManager rm = (android.app.role.RoleManager) getSystemService(Context.ROLE_SERVICE);
-                if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
-                    startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 77);
+                Object rm = getSystemService("role");
+                Class<?> k = rm.getClass();
+                String role = "android.app.role.HOME";
+                boolean avail = (Boolean) k.getMethod("isRoleAvailable", String.class).invoke(rm, role);
+                boolean held = (Boolean) k.getMethod("isRoleHeld", String.class).invoke(rm, role);
+                if (avail && !held) {
+                    startActivityForResult((Intent) k.getMethod("createRequestRoleIntent", String.class).invoke(rm, role), 77);
                     return;
                 }
             } catch (Throwable ignored) { }
