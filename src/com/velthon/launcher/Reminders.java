@@ -108,7 +108,12 @@ final class Reminders {
             case "plan": {
                 if (p.getString("plan", "off").equals("off")) return -1;
                 String h = p.getString("plan_remind", "20");
-                if (h.equals("off")) return -1;
+                if (h.equals("off")) {   // v3.96: no daily reminder, but after a quiet week a gentle word still comes (8 PM)
+                    long due = Math.max(Plans.lastProgress(c), p.getLong("plan_nudge_at", 0)) + WEEK;
+                    Calendar k = at(Math.max(due, now), 20, 0);
+                    if (k.getTimeInMillis() < Math.max(due, now + 60000)) k.add(Calendar.DAY_OF_MONTH, 1);
+                    return k.getTimeInMillis();
+                }
                 Calendar k = at(now, Integer.parseInt(h), 0);
                 if (k.getTimeInMillis() <= now + 60000) k.add(Calendar.DAY_OF_MONTH, 1);
                 return k.getTimeInMillis();
@@ -116,6 +121,7 @@ final class Reminders {
         }
         return -1;
     }
+    static final long WEEK = 7 * 86_400_000L;
     static boolean isFast(String id) { for (String f : FASTS) if (f.equals(id)) return true; return false; }
 
     /** A reminder is due: show it, then set up the next one. */
@@ -173,10 +179,22 @@ final class Reminders {
                 text = L.t("Tomorrow. May it be a blessed fast.");
                 break;
             }
-            default:
+            default: {
+                android.content.SharedPreferences p = U.prefs(c);
+                long nowMs = System.currentTimeMillis();
+                // v3.96: a week with no reading marked done: a word of encouragement instead of the list (at most weekly)
+                if (nowMs - Plans.lastProgress(c) >= WEEK - 3600_000L && nowMs - p.getLong("plan_nudge_at", 0) >= WEEK - 3600_000L) {
+                    p.edit().putLong("plan_nudge_at", nowMs).apply();
+                    title = L.t("God is waiting for you");
+                    text = L.t("He is listening. Take a quiet moment with today's reading: ") + Plans.todayText(c);
+                    break;
+                }
+                if (p.getString("plan_remind", "20").equals("off")) return;   // only the weekly word was due
+                if (Plans.doneToday(c)) return;                                 // already read today: nothing to remind
                 title = L.t("Today's reading");
                 text = Plans.todayText(c);
                 break;
+            }
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;

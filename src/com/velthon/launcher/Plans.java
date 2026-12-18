@@ -34,10 +34,18 @@ final class Plans {
         return l;
     }
     static int days(String plan) { return plan.equals("psalms") ? 30 : plan.equals("gospels") ? 40 : 365; }
-    /** Which day of the plan today is (0-based). */
+    /** v3.96: the reading you are on (0-based) — the first one not marked as read. The plan only moves forward when
+     *  you tap "Done", never by the calendar, so a missed day waits for you instead of being skipped. */
     static int dayIndex(Context c) {
-        long start = U.prefs(c).getLong("plan_start", today());
-        return (int) Math.max(0, Math.round((today() - start) / 86400000.0));
+        String d = U.prefs(c).getString("plan_done", "");
+        int n = days(U.prefs(c).getString("plan", "off"));
+        int i = 0;
+        while (i < n && d.contains("," + i + ",")) i++;
+        return i;
+    }
+    /** When you last marked a reading done (or started the plan). */
+    static long lastProgress(Context c) {
+        return U.prefs(c).getLong("plan_last", U.prefs(c).getLong("plan_start", System.currentTimeMillis()));
     }
     static ArrayList<int[]> reading(Context c, int day) {
         String plan = U.prefs(c).getString("plan", "off");
@@ -73,7 +81,7 @@ final class Plans {
         if (d >= days(plan)) return L.t("Plan finished. Well done!");
         return text(c, reading(c, d));
     }
-    static boolean doneToday(Context c) { return U.prefs(c).getString("plan_done", "").contains("," + dayIndex(c) + ","); }
+    static boolean doneToday(Context c) { return U.prefs(c).getLong("plan_last", 0) >= today(); }
     static int doneCount(Context c) {
         int n = 0;
         for (String x : U.prefs(c).getString("plan_done", "").split(",")) if (!x.isEmpty()) n++;
@@ -83,7 +91,7 @@ final class Plans {
         String d = U.prefs(c).getString("plan_done", "");
         if (d.isEmpty()) d = ",";
         if (!d.contains("," + dayIndex(c) + ",")) d += dayIndex(c) + ",";
-        U.prefs(c).edit().putString("plan_done", d).apply();
+        U.prefs(c).edit().putString("plan_done", d).putLong("plan_last", System.currentTimeMillis()).apply();
     }
     /** Opens today's first chapter in the phone's Bible app (YouVersion handles bible.com links) or the browser. */
     static void read(Context c) {
@@ -104,7 +112,7 @@ final class Plans {
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(title).setMessage(msg)
                 .setPositiveButton(L.t("Read"), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface x, int w) { read(a); } });
-        if (!doneToday(a)) b.setNeutralButton(L.t("Done"), new android.content.DialogInterface.OnClickListener() {
+        if (dayIndex(a) < n) b.setNeutralButton(L.t("Done"), new android.content.DialogInterface.OnClickListener() {
             @Override public void onClick(android.content.DialogInterface x, int w) { markDone(a); android.widget.Toast.makeText(a, L.t("Well done!"), android.widget.Toast.LENGTH_SHORT).show(); } });
         b.setNegativeButton(L.t("Close"), null).show();
     }

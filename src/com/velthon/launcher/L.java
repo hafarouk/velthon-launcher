@@ -519,6 +519,8 @@ final class L {
         {"Your layout, folders, VIP and choices, to a file", "ترتيبك ومجلداتك وتطبيقات VIP واختياراتك، في ملف", "Votre disposition, dossiers, VIP et choix, dans un fichier", "Tu diseño, carpetas, VIP y opciones, en un archivo", "Anordnung, Ordner, VIP und Einstellungen in einer Datei", "Seu layout, pastas, VIP e escolhas, num arquivo"},
         {"Restore from backup", "استعادة من نسخة احتياطية", "Restaurer une sauvegarde", "Restaurar una copia", "Aus Sicherung wiederherstellen", "Restaurar de um backup"},
         {"Bring back a set-up you saved", "استرجع إعدادًا حفظته", "Retrouver une configuration enregistrée", "Recupera una configuración guardada", "Eine gespeicherte Einrichtung zurückholen", "Recupere uma configuração salva"},
+        {"God is waiting for you", "الله ينتظرك", "Dieu vous attend", "Dios te está esperando", "Gott wartet auf dich", "Deus está esperando por você"},
+        {"He is listening. Take a quiet moment with today's reading: ", "إنه يسمعك. خذ لحظة هادئة مع قراءة اليوم: ", "Il vous écoute. Prenez un moment calme avec la lecture du jour : ", "Él te escucha. Toma un momento tranquilo con la lectura de hoy: ", "Er hört dir zu. Nimm dir einen ruhigen Moment für die heutige Lesung: ", "Ele está ouvindo. Tire um momento tranquilo com a leitura de hoje: "},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},

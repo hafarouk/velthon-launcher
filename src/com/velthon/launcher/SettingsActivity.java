@@ -602,7 +602,7 @@ public class SettingsActivity extends Activity {
         else if (key.equals("@dock")) e.putString("dock_icon_style", v);
         else if (key.equals("@motion")) { e.putString("anims", v.equals("off") ? "off" : "on"); e.putString("wx_fx", v.equals("on") ? "on" : "off"); }
         else if (key.equals("@columns")) e.putInt("columns", Integer.parseInt(v));
-        else if (key.equals("@plan")) { if (!v.equals(p().getString("plan", "off"))) e.putLong("plan_start", Plans.today()).putString("plan_done", ""); e.putString("plan", v); }
+        else if (key.equals("@plan")) { if (!v.equals(p().getString("plan", "off"))) e.putLong("plan_start", Plans.today()).putLong("plan_last", System.currentTimeMillis()).remove("plan_nudge_at").putString("plan_done", ""); e.putString("plan", v); }
         else e.putString(key, v);
         if (key.equals("units")) e.putLong("wx_at", 0);
         
