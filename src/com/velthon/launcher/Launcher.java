@@ -484,6 +484,40 @@ public class Launcher extends Activity {
     /** Home-screen parts that settle into place, one after the other, when you come back home. */
     private final ArrayList<View> enter = new ArrayList<>();
     private boolean everResumed;
+    /** v3.93: is Velthon the phone's home app (what Home and "back" from an app open)? */
+    private boolean isDefaultHome() {
+        try {
+            android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
+            return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
+        } catch (Throwable t) { return true; }
+    }
+    /** v3.93: right after installing (and again later if it was not set), ask once to make Velthon the home app. */
+    private final Runnable askHome = new Runnable() { @Override public void run() {
+        if (!visible || isFinishing() || isDefaultHome()) return;
+        long last = U.prefs(Launcher.this).getLong("home_asked_at", 0);
+        if (System.currentTimeMillis() - last < 12 * 3600_000L) return;   // not again for 12 hours after "Not now"
+        U.prefs(Launcher.this).edit().putLong("home_asked_at", System.currentTimeMillis()).apply();
+        new AlertDialog.Builder(Launcher.this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(L.t("Make Velthon your home screen"))
+                .setMessage(L.t("So the Home button, and going back from any app, always bring you to Velthon."))
+                .setPositiveButton(L.t("Set as default"), new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) { setDefaultHome(); } })
+                .setNegativeButton(L.t("Not now"), null)
+                .show();
+    } };
+    private void setDefaultHome() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                android.app.role.RoleManager rm = (android.app.role.RoleManager) getSystemService(Context.ROLE_SERVICE);
+                if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
+                    startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 77);
+                    return;
+                }
+            } catch (Throwable ignored) { }
+        }
+        try { startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)); }
+        catch (Throwable t) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Throwable ignored) { } }
+    }
     /** Checks every few seconds during a call; when it ends, the weather moves again. */
     private final Runnable callOver = new Runnable() { @Override public void run() {
         if (!visible) return;
@@ -558,6 +592,7 @@ public class Launcher extends Activity {
             try { requestPermissions(new String[] {android.Manifest.permission.READ_CALENDAR}, 41); } catch (Throwable ignored) { }
             askedNow = true;
         }
+        ui.removeCallbacks(askHome); ui.postDelayed(askHome, 1200);   // waits if a permission question is up (we are paused then)
         NavGuard.check(this);                       // Xiaomi: keep full-screen gestures if that is what the phone used
         pt("NavGuard.check");
         if (!askedNow) { final Launcher me = this; ui.postDelayed(new Runnable() { @Override public void run() { if (visible) NavGuard.askOnce(me); } }, 1500); }
