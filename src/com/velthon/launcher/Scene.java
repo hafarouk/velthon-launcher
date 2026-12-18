@@ -263,7 +263,7 @@ class Scene extends FrameLayout {
         live = true;
         paintScene(c, w, h);
         // battery: 25 frames a second only while rain, snow or a touch is moving; the slow drift needs no more than 5
-        if (living && (U.isSky(getContext()) || !fxKind.isEmpty())) postInvalidateDelayed(Math.max(fx != null && fx.busy() ? 40 : 200, pausedUntil - android.os.SystemClock.uptimeMillis()));
+        if (living && (U.isSky(getContext()) || !fxKind.isEmpty())) postInvalidateDelayed(Math.max(fx != null && fx.busy() ? 50 : 200, pausedUntil - android.os.SystemClock.uptimeMillis()));
     }
 
     private final int[] me = new int[2], it = new int[2];

@@ -107,6 +107,15 @@ class SaverView extends View {
 
     /** Lock screen: redraw once a second only (the clock), to spare the battery. */
     boolean calm;
+    private WeatherFx lockFx; private String fxKind = ""; private long fxAt;
+    /** The same choice as the home screen: every kind on the live sky, only what falls on a picture. */
+    private String lockFxKind() {
+        Context c = getContext();
+        String k = U.anims(c) && U.prefs(c).getString("wx_fx", "on").equals("on") ? U.skyName(c) : "";
+        if (!U.isSky(c) && !(k.contains("rain") || k.contains("snow") || k.contains("storm") || k.contains("drizzle"))) k = "";
+        return k;
+    }
+    private long frameGap() { return calm && lockFx != null && !fxKind.isEmpty() && lockFx.busy() ? 50 : 1000; }
     // performance: the feast of the day is worked out once a minute, not on every frame
     private Church.Feast feastC; private long feastAt = -1;
     /** The Coptic date and today's saint ("Hathor 14, 1743 · Departure of St. Martin"), as on the home screen. */
@@ -389,6 +398,15 @@ class SaverView extends View {
         long now = SystemClock.uptimeMillis();
         int w = getWidth(), h = getHeight();
         if (picture != null) c.drawBitmap(picture, picM, pic); else c.drawColor(0xFF101828);
+        // v3.91: the lock screen has the weather's motion too (rain, snow, storm, sun rays, stars), behind the sill
+        if (calm) {
+            if (fxAt == 0 || now - fxAt > 60_000) { fxAt = now; fxKind = lockFxKind(); }
+            if (!fxKind.isEmpty() && !LockSaver.inCall(getContext())) {
+                if (lockFx == null) lockFx = new WeatherFx(getResources().getDisplayMetrics().density);
+                lockFx.setKind(fxKind, w, h);
+                lockFx.draw(c, w / 2f, h * .38f, 0);
+            }
+        }
         if (sky && sill != null) c.drawBitmap(sill, sillM, null);
         if (!sky) drawBranch(c, now / 1000.0);   // the sky has no branch, as on the home screen
         c.drawRect(0, 0, w, h, shade);
@@ -500,7 +518,7 @@ class SaverView extends View {
             c.restore();
             dateP.setTextSize(sz);
             if (nightFrom >= 0 && !calm) { int hr = cal.get(Calendar.HOUR_OF_DAY); if (hr >= nightFrom || hr < nightTo) c.drawRect(0, 0, w, h, night); }
-            if (isShown()) postInvalidateDelayed(sky || calm ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
+            if (isShown()) postInvalidateDelayed(calm ? frameGap() : sky ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
             return;
         }
         Church.Feast feast = feastNow();
@@ -533,7 +551,7 @@ class SaverView extends View {
         }
 
         // battery: on the lock screen nothing moves faster than the clock, so once a second is enough
-        if (isShown()) postInvalidateDelayed(sky || calm ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
+        if (isShown()) postInvalidateDelayed(calm ? frameGap() : sky ? 1000 : Math.max(8, 33 - (SystemClock.uptimeMillis() - now)));
     }
 
     private void step(long now) {

@@ -200,7 +200,7 @@ public class LockSaver extends Activity {
     private static boolean busyAudio(Context c) {
         try { return ((AudioManager) c.getSystemService(AUDIO_SERVICE)).isMusicActive(); } catch (Throwable t) { return false; }
     }
-    private static boolean inCall(Context c) {
+    static boolean inCall(Context c) {
         try {
             int m = ((AudioManager) c.getSystemService(AUDIO_SERVICE)).getMode();
             return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION || m == AudioManager.MODE_RINGTONE;

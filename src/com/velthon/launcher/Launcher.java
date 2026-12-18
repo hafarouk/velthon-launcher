@@ -483,6 +483,12 @@ public class Launcher extends Activity {
     /** Home-screen parts that settle into place, one after the other, when you come back home. */
     private final ArrayList<View> enter = new ArrayList<>();
     private boolean everResumed;
+    /** Checks every few seconds during a call; when it ends, the weather moves again. */
+    private final Runnable callOver = new Runnable() { @Override public void run() {
+        if (!visible) return;
+        if (LockSaver.inCall(Launcher.this)) { ui.postDelayed(this, 4000); return; }
+        scene.setLiving(U.anims(Launcher.this) && drawer.getVisibility() != View.VISIBLE);
+    } };
     /** v3.87: what changes while you were away (the verse hour, the weather, today's events), once the home screen is up. */
     private final Runnable lateRefresh = new Runnable() { @Override public void run() {
         if (!visible || isFinishing()) return;
@@ -579,7 +585,12 @@ public class Launcher extends Activity {
         if (back) settle();
         pt("entrance");
         everResumed = true;
-        scene.setLiving(U.anims(this) && drawer.getVisibility() != View.VISIBLE);
+        // v3.91: during a phone call nothing moves on the home screen (the call needs the phone's attention), and
+        // coming back from an app the weather waits a moment so the phone's closing animation runs smoothly
+        boolean call = LockSaver.inCall(this);
+        scene.setLiving(U.anims(this) && drawer.getVisibility() != View.VISIBLE && !call);
+        if (call) { ui.removeCallbacks(callOver); ui.postDelayed(callOver, 4000); }
+        scene.pauseLiving(900);
         dotsOn = U.prefs(this).getString("dots", "on").equals("on");
         NotifDots.onChange = new Runnable() { @Override public void run() {
             ui.removeCallbacks(redot); ui.postDelayed(redot, 250); } };
