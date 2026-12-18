@@ -92,9 +92,8 @@ class SaverView extends View {
     /** The block after the minutes (AM/PM, and the temperature with its icon), with its gap, for digits dh tall. */
     private float lockSideW(float dh, String ap, String tmp) {
         if (ap.isEmpty()) return 0;
-        amP.setTypeface(clockFace()); amP.setTextSize(dh * .26f);
+        amP.setTypeface(GlassClock.THIN); amP.setTextSize(dh * .27f);   // v3.90: thin; the block is as wide as AM/PM
         float sw = amP.measureText(ap);
-        if (!tmp.isEmpty()) { sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(dh * .17f); sw = Math.max(sw, sideP.measureText(tmp) + dh * .2f); }
         return sw + dh * .045f;
     }
     private android.graphics.Typeface clockFace() { GlassClock.init(getContext()); return GlassClock.face(); }
@@ -437,7 +436,7 @@ class SaverView extends View {
             clockPath.offset(dx, 0); digitBox.offset(dx, 0);
             sideX = digitBox.right + clockH * .045f; clockRight = digitBox.right + sw;
             if (!ap.isEmpty()) {
-                amP.setTypeface(clockFace()); amP.setTextSize(clockH * .26f);
+                amP.setTypeface(GlassClock.THIN); amP.setTextSize(clockH * .27f);
                 android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ap, 0, ap.length(), r);
                 android.graphics.Path pp = new android.graphics.Path();
                 // its foot just above the cut, where the gold line runs
@@ -460,13 +459,19 @@ class SaverView extends View {
             c.save(); c.clipRect(-w, -h, 2 * w, cut);
             c.drawPath(clockPath, solidClock);
             c.restore();
-            if (!tmp.isEmpty()) {   // the temperature, level with the top of the digits
-                sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(clockH * .17f); sideP.setColor(0xF2FFFFFF);
-                float ih = clockH * .17f, x = sideX, ty = digitBox.top;
+            if (!tmp.isEmpty()) {   // v3.90: thin temperature at the top, its weather icon under it, both inside AM/PM's width
+                amP.setTypeface(GlassClock.THIN); amP.setTextSize(clockH * .27f);
+                float pw = amP.measureText(ap.isEmpty() ? "PM" : ap), ty = digitBox.top;
+                sideP.setTypeface(GlassClock.THIN); sideP.setColor(0xF2FFFFFF);
+                float ts = clockH * .2f; sideP.setTextSize(ts);
+                while (sideP.measureText(tmp) > pw && ts > clockH * .08f) { ts *= .94f; sideP.setTextSize(ts); }
+                android.graphics.Rect tb = new android.graphics.Rect(); sideP.getTextBounds(tmp, 0, tmp.length(), tb);
+                c.drawText(tmp, sideX + (pw - sideP.measureText(tmp)) / 2f, ty - tb.top, sideP);
                 android.graphics.Bitmap ic = U.bitmap(getContext(), "wx/" + Weather.iconName(getContext()) + ".png");
-                if (ic != null) { iconBox.set(x, ty, x + ih, ty + ih); c.drawBitmap(ic, null, iconBox, iconP); x += ih + clockH * .03f; }
-                Paint.FontMetrics fm = sideP.getFontMetrics();
-                c.drawText(tmp, x, ty + ih / 2f - (fm.ascent + fm.descent) / 2f, sideP);
+                if (ic != null) {
+                    float ih = Math.min(pw * .55f, clockH * .17f), iy = ty + tb.height() + clockH * .06f;
+                    iconBox.set(sideX + (pw - ih) / 2f, iy, sideX + (pw + ih) / 2f, iy + ih); c.drawBitmap(ic, null, iconBox, iconP);
+                }
             }
             float lx0 = digitBox.left, lx1 = Math.max(digitBox.right, clockRight), ly = cut + U.dp(getContext(), 1.5f);
             if (rule == null) { rule = new Paint(Paint.ANTI_ALIAS_FLAG); rule.setStrokeCap(Paint.Cap.ROUND); }

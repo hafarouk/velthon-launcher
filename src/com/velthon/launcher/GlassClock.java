@@ -58,15 +58,12 @@ class GlassClock extends View {
         side = temp; sideIcon = icon; builtW = -1; requestLayout(); invalidate();
     }
     boolean hasSide() { return !ampm.isEmpty(); }
+    static final android.graphics.Typeface THIN = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL);
+    // v3.90: AM/PM in thin type; the temperature and the weather icon under it never reach past its edges
     private float sideW(float dh) {
         if (ampm.isEmpty()) return 0;
-        amP.setTypeface(face); amP.setTextSize(dh * .26f);
-        float w = amP.measureText(ampm);
-        if (!side.isEmpty()) {
-            sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(dh * .17f);
-            w = Math.max(w, sideP.measureText(side) + (sideIcon != null ? dh * .2f : 0));
-        }
-        return w + dh * .045f;   // with the small gap after the minutes
+        amP.setTypeface(THIN); amP.setTextSize(dh * .27f);
+        return amP.measureText(ampm) + dh * .05f;   // with the small gap after the minutes
     }
     /** The AM/PM block's width in clock units (pixels = units * digitH / 2.4), with its gap. */
     float ampmUnits() { return digitH <= 0 ? 0 : sideW(digitH) / (digitH / 2.4f); }
@@ -163,9 +160,9 @@ class GlassClock extends View {
         float x = (left ? U.dp(getContext(), 2) : (w - total) / 2f) - digitBox.left;
         dg.offset(x, 0); digitBox.offset(x, 0);
         glass.set(dg);
-        sideX = digitBox.right + digitH * .045f;
+        sideX = digitBox.right + digitH * .05f;
         if (!ampm.isEmpty()) {   // AM/PM: small, level with the top of the digits, right after the minutes
-            amP.setTypeface(face); amP.setTextSize(digitH * .26f);
+            amP.setTypeface(THIN); amP.setTextSize(digitH * .27f);
             Path ap = new Path();
             android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ampm, 0, ampm.length(), r);
             amP.getTextPath(ampm, 0, ampm.length(), sideX - r.left, digitBox.top - r.top, ap);
@@ -206,15 +203,21 @@ class GlassClock extends View {
         c.drawPath(glass, tint);                           // soft white, no outline
         c.drawRect(0, 0, getWidth(), getHeight(), fade);   // the digits melt away toward the bottom, like mist
         c.restoreToCount(layer);
-        if (!ampm.isEmpty() && !side.isEmpty()) {   // the temperature under AM/PM: crisp, no fade
-            sideP.setTypeface(U.sansBold(getContext())); sideP.setTextSize(digitH * .17f); sideP.setColor(0xF2FFFFFF);
-            sideP.setShadowLayer(U.dp(getContext(), 3), 0, U.dp(getContext(), 1), 0x99000000);
-            float top = digitBox.top + digitH * .3f, ih = digitH * .17f, x = sideX;
+        if (!ampm.isEmpty() && !side.isEmpty()) {   // under AM/PM: the temperature, then its weather icon — thin, inside PM's width
+            amP.setTypeface(THIN); amP.setTextSize(digitH * .27f);
+            float pw = amP.measureText(ampm);
+            android.graphics.Rect r = new android.graphics.Rect(); amP.getTextBounds(ampm, 0, ampm.length(), r);
+            float px = sideX + 0, top = digitBox.top + r.height() + digitH * .09f;
+            sideP.setTypeface(THIN); sideP.setColor(0xF2FFFFFF);
+            sideP.setShadowLayer(U.dp(getContext(), 2.5f), 0, U.dp(getContext(), 1), 0x80000000);
+            float ts = digitH * .2f; sideP.setTextSize(ts);
+            while (sideP.measureText(side) > pw && ts > digitH * .08f) { ts *= .94f; sideP.setTextSize(ts); }
+            android.graphics.Rect tb = new android.graphics.Rect(); sideP.getTextBounds(side, 0, side.length(), tb);
+            c.drawText(side, px + (pw - sideP.measureText(side)) / 2f, top - tb.top, sideP);
             if (sideIcon != null) {
-                iconBox.set(x, top, x + ih, top + ih); c.drawBitmap(sideIcon, null, iconBox, iconP); x += ih + digitH * .03f;
+                float ih = Math.min(pw * .55f, digitH * .17f), iy = top + tb.height() + digitH * .06f;
+                iconBox.set(px + (pw - ih) / 2f, iy, px + (pw + ih) / 2f, iy + ih); c.drawBitmap(sideIcon, null, iconBox, iconP);
             }
-            android.graphics.Paint.FontMetrics fm = sideP.getFontMetrics();
-            c.drawText(side, x, top + ih / 2f - (fm.ascent + fm.descent) / 2f, sideP);
         }
     }
 }
