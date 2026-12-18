@@ -91,8 +91,16 @@ public class Launcher extends Activity {
     /** The next meeting from your calendar, on one small line under the verse. */
     private void showMeeting() {
         if (meetLine == null) return;
-        java.util.ArrayList<String[]> ev = null;
-        try { ev = Events.today(this, 6); } catch (Throwable ignored) { }   // v3.86: today only
+        final Context app = getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() {   // v3.87: the calendar is read away from the screen's thread
+            java.util.ArrayList<String[]> ev = null;
+            try { ev = Events.today(app, 6); } catch (Throwable ignored) { }   // v3.86: today only
+            final java.util.ArrayList<String[]> got = ev;
+            ui.post(new Runnable() { @Override public void run() { showMeeting(got); } });
+        } }, "velthon-events").start();
+    }
+    private void showMeeting(java.util.ArrayList<String[]> ev) {
+        if (meetLine == null) return;
         if (ev == null || ev.isEmpty()) { meetLine.setVisibility(View.GONE); return; }
         StringBuilder b = new StringBuilder("◷  ");
         for (int i = 0; i < ev.size(); i++) { if (i > 0) b.append("  |  "); b.append(ev.get(i)[1]).append("  ").append(ev.get(i)[0]); }
@@ -475,6 +483,11 @@ public class Launcher extends Activity {
     /** Home-screen parts that settle into place, one after the other, when you come back home. */
     private final ArrayList<View> enter = new ArrayList<>();
     private boolean everResumed;
+    /** v3.87: what changes while you were away (the verse hour, the weather, today's events), once the home screen is up. */
+    private final Runnable lateRefresh = new Runnable() { @Override public void run() {
+        if (!visible || isFinishing()) return;
+        scene.refresh(); showVerse(); showWeather(); showMeeting(); verseColors();
+    } };
     private final Runnable settleAll = new Runnable() { @Override public void run() { settle(); } };
     /** Everything on the home screen in its place and fully shown (ends any entrance animation). */
     private void settle() {
@@ -560,7 +573,10 @@ public class Launcher extends Activity {
         pt("showAlarm");
         if (!alarmWatch) { alarmWatch = true;
             try { registerReceiver(alarmChanged, new IntentFilter(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)); } catch (Throwable ignored) { } }
-        if (everResumed) entrance();
+        // v3.87: coming back from an app, the phone is already animating the app away; animating the home screen in too
+        // (every item on its own layer) made that animation stall half-way, so the home screen is simply there.
+        final boolean back = everResumed;
+        if (back) settle();
         pt("entrance");
         everResumed = true;
         scene.setLiving(U.anims(this) && drawer.getVisibility() != View.VISIBLE);
@@ -576,9 +592,6 @@ public class Launcher extends Activity {
         iconsOn = ic;
         int cols = cols();
         if (cols != desk.columns) { desk.columns = cols; desk.requestLayout(); }
-        scene.refresh();
-        pt("scene.refresh");
-        pt("scene.refresh");
         if (U.prefs(this).getBoolean("want_hidden", false)) {
             U.prefs(this).edit().remove("want_hidden").apply();
             ui.postDelayed(new Runnable() { @Override public void run() { if (!apps.isEmpty()) hiddenAppsDialog(); } }, 400);
@@ -587,19 +600,14 @@ public class Launcher extends Activity {
             U.prefs(this).edit().remove("want_widget").apply();
             ui.post(new Runnable() { @Override public void run() { pickWidget(); } });
         }
-        showVerse();
-        pt("showVerse");
-        showWeather();
-        pt("showWeather");
         if (recreateHome) { recreateHome = false; HomeCache.forget(this); recreate(); return; }   // Easy view on or off: every size changes
         if (quietNow() != wasQuiet) homeDirty = true;     // quiet hours began or ended while away
-        if (homeDirty) { showDesk(); showDock(); }
-        else { ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120); }   // the names still follow the sky's colours
+        if (homeDirty || !back) { scene.refresh(); showVerse(); showWeather(); if (homeDirty) { showDesk(); showDock(); } showMeeting(); }
+        else { ui.removeCallbacks(lateRefresh); ui.postDelayed(lateRefresh, 450); }   // v3.87: after the closing animation
         pt("showDesk+Dock");
         Weather.refresh(this, false, wxDone);
         ui.removeCallbacks(wxTick); ui.postDelayed(wxTick, Weather.EVERY + 1000);
         ui.removeCallbacks(washCheck); ui.postDelayed(washCheck, 900);
-        showMeeting();
         ui.postDelayed(new Runnable() { @Override public void run() { OwnWidgets.updateAll(Launcher.this); } }, 2500);
         Synax.load(this, new Runnable() { @Override public void run() { ui.post(new Runnable() { @Override public void run() { showWeather(); showSaint(); } }); } });
         scheduleHour();
