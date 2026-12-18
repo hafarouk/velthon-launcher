@@ -358,6 +358,7 @@ public class Launcher extends Activity {
         if (p == page) return;
 
         page = p;
+        desk.maxRows = p == 0 ? 2 : 0; desk.requestLayout();
         if (p == 1) { for (View v : infoViews()) if (v != null) v.setVisibility(View.GONE); }
         else { clockV.setVisibility(View.VISIBLE); card.setVisibility(View.VISIBLE); wxPill.setVisibility(View.VISIBLE); nextLine.setVisibility(countdownOn() ? View.VISIBLE : View.GONE); showWeather(); showAlarm(); }
         if (resizing != null) endResize();
@@ -979,6 +980,7 @@ public class Launcher extends Activity {
         FrameLayout deskBox = new FrameLayout(this);
         desk = new Desk(this);
         desk.columns = cols();
+        desk.maxRows = page == 0 ? 2 : 0;
         desk.setLongClickable(true);
         FrameLayout.LayoutParams dsl = new FrameLayout.LayoutParams(-1, -1); dsl.bottomMargin = dp(12);   // room for the page dots
         deskBox.addView(desk, dsl);
@@ -995,7 +997,8 @@ public class Launcher extends Activity {
         final View dbx = deskBox;
         deskBox.addOnLayoutChangeListener(new View.OnLayoutChangeListener() { @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
             if (b - t < dp(160)) ui.post(new Runnable() { @Override public void run() { keepDeskRoom(dbx); } });
-            else if (b - t != ob - ot) ui.post(new Runnable() { @Override public void run() { keepRows(); } }); } });
+            else if (b - t != ob - ot) ui.post(new Runnable() { @Override public void run() { keepRows(); } });
+            ui.post(new Runnable() { @Override public void run() { moveOverflow(); } }); } });
         pageDots = text(9, Color.WHITE, U.sans(this));
         pageDots.setGravity(Gravity.CENTER);
         pageDots.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
@@ -1204,7 +1207,7 @@ public class Launcher extends Activity {
     private void keepRows() {
         if (page != 0 || desk == null || desk.getHeight() == 0) return;
         int rows = desk.rows();
-        String key = "desk_rows_" + getResources().getConfiguration().orientation + (simple() ? "s" : "") + U.prefs(this).getString("text_scale", "auto");
+        String key = "desk_rows2_" + getResources().getConfiguration().orientation + (simple() ? "s" : "") + U.prefs(this).getString("text_scale", "auto");
         int most = U.prefs(this).getInt(key, 0);
         if (rows > most) { U.prefs(this).edit().putInt(key, rows).apply(); return; }
         if (rows < most && cardFrac > .07f) { cardFrac -= .02f; fitCard(); }
@@ -2138,6 +2141,36 @@ public class Launcher extends Activity {
             if (c > 0) try { m.put(Integer.parseInt(p.substring(0, c)), p.substring(c + 1)); } catch (NumberFormatException ignored) { }
         }
         return m;
+    }
+    /** v3.92: the main page holds two rows; apps that were in a third row move to the second page (none are lost). */
+    private void moveOverflow() {
+        if (page != 0 || quietNow() || desk == null) return;
+        int n = desk.places();
+        if (n <= 0 || desk.rows() < 2 || drawer.getVisibility() == View.VISIBLE) return;   // only with both rows really there
+        HashMap<Integer, String> m = deskItems();
+        java.util.ArrayList<Integer> out = new java.util.ArrayList<>();
+        for (Integer k : m.keySet()) if (k >= n) out.add(k);
+        if (out.isEmpty()) return;
+        java.util.Collections.sort(out);
+        HashMap<Integer, String> p2 = new HashMap<>();
+        for (String q : U.prefs(this).getString("desk_p2", "").split(";")) {
+            int c = q.indexOf('=');
+            if (c > 0) try { p2.put(Integer.parseInt(q.substring(0, c)), q.substring(c + 1)); } catch (NumberFormatException ignored) { }
+        }
+        int slot = 0;
+        for (Integer k : out) {
+            String v = m.remove(k);
+            if (p2.containsValue(v)) continue;
+            while (p2.containsKey(slot)) slot++;
+            p2.put(slot, v);
+        }
+        saveDesk(m);
+        StringBuilder b = new StringBuilder();
+        for (java.util.Map.Entry<Integer, String> e : p2.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append(';');
+        U.prefs(this).edit().putString("desk_p2", b.toString()).apply();
+        HomeCache.forget(this);
+        showDesk();
+        android.widget.Toast.makeText(this, L.t("Some apps moved to the second page"), android.widget.Toast.LENGTH_LONG).show();
     }
     private void saveDesk(HashMap<Integer, String> m) {
         StringBuilder b = new StringBuilder();

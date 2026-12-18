@@ -17,6 +17,10 @@ class Desk extends ViewGroup {
     static final class Cell { int index; boolean widget; int height, cols, start, row = -1, gx = -1, gy, gw, gh; Object item; }
     int columns = 5;
     boolean big;   // simple mode: taller rows for the big icons
+    /** v3.92: the most rows of apps (0 = as many as fit). The main page keeps two, so names never run into the icons below. */
+    int maxRows;
+    /** How many app places there are now (after widgets), or -1 before the first layout. */
+    int places() { return cellH == 0 ? -1 : free.size(); }
     private int cellW, cellH, iconTop;
     private int highlight = -1;
     private final Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -88,6 +92,7 @@ class Desk extends ViewGroup {
         // rows stretch to fill the whole area down to the dock: no strip left that cannot hold apps
         int base = U.dpi(getContext(), big ? 112 : 86), least = U.dpi(getContext(), big ? 92 : 66);   // a second row fits as soon as there is room for it
         int rows = Math.max(1, Math.min(Math.round(h / (float) base), Math.max(1, h / least)));
+        if (maxRows > 0) rows = Math.min(rows, maxRows);
         cellH = Math.max(1, h / rows);
         boolean[][] used = new boolean[rows][columns];
         int gap = U.dpi(getContext(), 8);

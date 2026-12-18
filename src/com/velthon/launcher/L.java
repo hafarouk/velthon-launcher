@@ -507,6 +507,7 @@ final class L {
         {"Special weather statement", "نشرة جوية خاصة", "Bulletin météorologique spécial", "Boletín meteorológico especial", "Besondere Wetterlage", "Boletim meteorológico especial"},
         {"Winter weather", "طقس شتوي", "Temps hivernal", "Tiempo invernal", "Winterwetter", "Tempo de inverno"},
         {"Tornado", "إعصار", "Tornade", "Tornado", "Tornado", "Tornado"},
+        {"Some apps moved to the second page", "نُقلت بعض التطبيقات إلى الصفحة الثانية", "Certaines apps ont été déplacées vers la deuxième page", "Algunas apps se movieron a la segunda página", "Einige Apps wurden auf die zweite Seite verschoben", "Alguns apps foram movidos para a segunda página"},
         {"Move", "نقل", "Déplacer", "Mover", "Verschieben", "Mover"},
         {"Place on home screen…", "ضع على الشاشة الرئيسية…", "Placer sur l'accueil…", "Colocar en el inicio…", "Auf dem Startbildschirm platzieren…", "Colocar no ecrã inicial…"},
         {"Tap where to put ", "اضغط حيث تريد وضع ", "Touchez l'endroit où placer ", "Toca donde quieres poner ", "Tippe, wohin soll: ", "Toque onde colocar "},
