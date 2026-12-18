@@ -60,7 +60,7 @@ class GlassClock extends View {
         if (temp.equals(side) && icon == sideIcon) return;
         side = temp; sideIcon = icon; builtW = -1; requestLayout(); invalidate();
     }
-    boolean hasSide() { return !ampm.isEmpty(); }
+    boolean hasSide() { return !DateFormat.is24HourFormat(getContext()); }
     static final android.graphics.Typeface THIN = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL);
     // v3.90: AM/PM in thin type; the temperature and the weather icon under it never reach past its edges
     private float sideW(float dh) {

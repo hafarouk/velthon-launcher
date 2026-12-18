@@ -277,12 +277,12 @@ public class SettingsActivity extends Activity {
     private void homePage() {
         section(Ico.GLASSES, L.t("Easy view"), L.t("Bigger icons, names, text and dock — easier on the eyes"),
                 choice(L.t("Easy view"), "simple", "off", new String[] {L.t("Off"), L.t("On")}, new String[] {"off", "on"}));
-        String icons = p().getBoolean("velthon_icons", false) ? "line" : p().getString("icon_style", "glass");
+        String icons = p().getBoolean("velthon_icons", false) ? "line" : p().getString("icon_style", "classic");
         String dock = p().getString("dock_icon_style", "same");
         if (dock.equals("glass") && p().getString("dock_symbol", "white").equals("gold")) dock = "glassgold";
         boolean isHome = isDefaultHome();
         section(Ico.HOME, L.t("Home screen"), L.t("Apps and icons"),
-                choice(L.t("App icons"), "@icons", icons, new String[] {L.t("Glass"), L.t("Colour glass"), L.t("Classic"), L.t("Velthon line icons")}, new String[] {"glass", "colorglass", "classic", "line"}),
+                choice(L.t("App icons"), "@icons", icons, new String[] {L.t("Original (the apps' own icons)"), L.t("Glass"), L.t("Colour glass"), L.t("Velthon line icons")}, new String[] {"classic", "glass", "colorglass", "line"}),
                 icons.equals("glass") ? choice(L.t("Symbol colour on the home screen"), "icon_symbol", "white", SYM_NAMES, SYM) : null,
                 choice(L.t("Dock"), "@dock", dock.equals("glassgold") ? "glass" : dock, new String[] {L.t("Same as the apps"), L.t("Glass"), L.t("Colour glass"), L.t("Classic"), L.t("Gold outline (VELTHON laptop)")},
                         new String[] {"same", "glass", "colorglass", "classic", "gold"}),
@@ -368,18 +368,13 @@ public class SettingsActivity extends Activity {
         section(Ico.SAVE, L.t("Backup & uninstall"), L.t("Save your set-up or remove Velthon"),
                 action(L.t("Privacy"), L.t("What Velthon keeps, and where"), new Runnable() { @Override public void run() {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://velthon.tech/launcher-privacy"))); } catch (Throwable ignored) { } } }),
-                action(L.t("Backup"), L.t("Save your set-up to a file, or bring one back"), new Runnable() { @Override public void run() {
-                    new android.app.AlertDialog.Builder(SettingsActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle(L.t("Backup"))
-                            .setMessage(L.t("Your layout, folders, VIP and choices."))
-                            .setPositiveButton(L.t("Back up"), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
-                                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-                                        .putExtra(Intent.EXTRA_TITLE, "Velthon-backup-" + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json");
-                                try { startActivityForResult(i, SAVE_BACKUP); } catch (Throwable t) { Toast.makeText(SettingsActivity.this, "Can't open the file picker", Toast.LENGTH_SHORT).show(); } } })
-                            .setNeutralButton(L.t("Restore"), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
-                                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-                                try { startActivityForResult(i, LOAD_BACKUP); } catch (Throwable t) { Toast.makeText(SettingsActivity.this, "Can't open the file picker", Toast.LENGTH_SHORT).show(); } } })
-                            .setNegativeButton(L.t("Cancel"), null).show(); } }),
+                action(L.t("Save a backup"), L.t("Your layout, folders, VIP and choices, to a file"), new Runnable() { @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                            .putExtra(Intent.EXTRA_TITLE, "Velthon-backup-" + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json");
+                    try { startActivityForResult(i, SAVE_BACKUP); } catch (Throwable t) { Toast.makeText(SettingsActivity.this, "Can't open the file picker", Toast.LENGTH_SHORT).show(); } } }),
+                action(L.t("Restore from backup"), L.t("Bring back a set-up you saved"), new Runnable() { @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                    try { startActivityForResult(i, LOAD_BACKUP); } catch (Throwable t) { Toast.makeText(SettingsActivity.this, "Can't open the file picker", Toast.LENGTH_SHORT).show(); } } }),
                 action(L.t("Uninstall Velthon"), L.t("Removes the launcher and everything it saved on this phone"), new Runnable() { @Override public void run() {
                     // uninstalling is where the clean-up happens: Velthon's own data is wiped first, so nothing is left behind
                     new android.app.AlertDialog.Builder(SettingsActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert)

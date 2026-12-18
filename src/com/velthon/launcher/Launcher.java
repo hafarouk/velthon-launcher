@@ -652,7 +652,7 @@ public class Launcher extends Activity {
             ui.post(new Runnable() { @Override public void run() { pickWidget(); } });
         }
         if (recreateHome) { recreateHome = false; HomeCache.forget(this); recreate(); return; }   // Easy view on or off: every size changes
-        if (quietNow() != wasQuiet) homeDirty = true;     // quiet hours began or ended while away
+        if ((quietNow() && !vipKeys().isEmpty()) != wasQuiet) homeDirty = true;     // quiet hours began or ended while away
         if (homeDirty || !back) { scene.refresh(); showVerse(); showWeather(); if (homeDirty) { showDesk(); showDock(); } showMeeting(); }
         else { ui.removeCallbacks(lateRefresh); ui.postDelayed(lateRefresh, 450); }   // v3.87: after the closing animation
         pt("showDesk+Dock");
@@ -2110,7 +2110,7 @@ public class Launcher extends Activity {
     /** The phone's own icon in the Velthon shape: a rounded square with a thin light edge (folders keep their preview). */
     private Drawable shaped(App a, int iconDp) {
         if (a.items != null) return a.icon;
-        String st = U.prefs(this).getString("icon_style", "glass");
+        String st = U.prefs(this).getString("icon_style", "classic");
         return new android.graphics.drawable.BitmapDrawable(getResources(),
                 st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(iconDp))
                 : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(iconDp), false)
@@ -2296,6 +2296,9 @@ public class Launcher extends Activity {
     }
     private boolean wasQuiet;
     private void showDesk() {
+        if (!U.prefs(this).getBoolean("v395_icons", false)) {   // v3.95, once: the apps' own icons are the default look
+            U.prefs(this).edit().putBoolean("v395_icons", true).putString("icon_style", "classic").putBoolean("velthon_icons", false).apply();
+        }
         if (!apps.isEmpty()) bringBack();
         ui.removeCallbacks(recolor); ui.postDelayed(recolor, 120);   // app names take the sky's colours once laid out
         if (apps.isEmpty()) return;
@@ -2303,7 +2306,7 @@ public class Launcher extends Activity {
         desk.clearIcons();
         desk.big = simple();
         if (desk.columns != cols()) { desk.columns = cols(); desk.requestLayout(); }
-        final boolean quiet = wasQuiet = quietNow();
+        final boolean quiet = wasQuiet = quietNow() && !vipKeys().isEmpty();   // v3.95: no VIP apps chosen: quiet hours never empty the page
         HashMap<Integer, String> m = deskItems();
         if (quiet) {   // quiet hours: just the VIP apps, in order
             m = new HashMap<>();
@@ -2321,7 +2324,7 @@ public class Launcher extends Activity {
             if (U.prefs(this).getString("show_names", "on").equals("off") && t instanceof LinearLayout && ((LinearLayout) t).getChildCount() > 1)
                 ((LinearLayout) t).getChildAt(1).setVisibility(View.GONE);   // v3.81: names can be hidden
             // on the home screen the tile is a deeper, smoky glass: the symbol stands out on a bright sky
-            String st = U.prefs(this).getString("icon_style", "glass");
+            String st = U.prefs(this).getString("icon_style", "classic");
             if (a.items == null && !st.equals("classic")
                     && t instanceof LinearLayout && ((LinearLayout) t).getChildAt(0) instanceof ImageView)
                 ((ImageView) ((LinearLayout) t).getChildAt(0)).setImageDrawable(new android.graphics.drawable.BitmapDrawable(getResources(),
@@ -2496,7 +2499,7 @@ public class Launcher extends Activity {
             if (t instanceof LinearLayout && ((LinearLayout) t).getChildAt(0) instanceof ImageView) {
                 // the dock can have its own style (Settings, Dock icons), or follow the apps
                 String st = U.prefs(this).getString("dock_icon_style", "same");
-                if (st.equals("same")) st = U.prefs(this).getString("icon_style", "glass");
+                if (st.equals("same")) st = U.prefs(this).getString("icon_style", "classic");
                 android.graphics.Bitmap ib = st.equals("gold") ? goldTile(Shape.outline(this, a.key, a.icon, dp(dockDp())))
                         : st.equals("classic") ? Shape.icon(this, a.key, a.icon, dp(dockDp()))
                         : st.equals("colorglass") ? Shape.colorGlass(this, a.key, a.icon, dp(dockDp()), false)
@@ -3772,7 +3775,7 @@ public class Launcher extends Activity {
         if (folderRow == null) return;
         StringBuilder sig = new StringBuilder();
         for (App a : apps) sig.append(a.key).append(a.label).append(';');
-        sig.append(U.prefs(this).getString("icon_style", "glass")).append(U.prefs(this).getString("hidden", "")).append('|').append(U.prefs(this).getString("vip", ""));
+        sig.append(U.prefs(this).getString("icon_style", "classic")).append(U.prefs(this).getString("hidden", "")).append('|').append(U.prefs(this).getString("vip", ""));
         String sg = sig.toString();
         if (sg.equals(chromeSig)) return;
         chromeSig = sg;
