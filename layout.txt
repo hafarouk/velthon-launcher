@@ -1,0 +1,4 @@
+OVERLAP   "Jan 7"  over  "Synaxarium: CopticChurch.net  "  (rec/church.xml)
+OVERLAP   "Nativity"  over  "Synaxarium: CopticChurch.net  "  (rec/church.xml)
+OVERLAP   "Jan 14"  over  "Developed by VELTHON"  (rec/church.xml)
+OVERLAP   "Feast of the Circumcision"  over  "Developed by VELTHON"  (rec/church.xml)

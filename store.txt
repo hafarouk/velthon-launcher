@@ -1,0 +1,46 @@
++ adb root
++ sleep 3
++ adb wait-for-device
++ adb shell settings put global auto_time 0
++ adb shell date 120410082026.00
++ adb shell am broadcast -a android.intent.action.TIME_SET
++ adb shell am force-stop com.velthon.launcher
++ sleep 1
++ adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
++ sleep 9
++ shot s01_home
++ adb exec-out screencap -p
++ adb shell input swipe 540 1750 540 600 300
++ sleep 3
++ adb shell input keyevent 4
++ sleep 2
++ shot s02_applist
++ adb exec-out screencap -p
++ adb shell input keyevent 4
++ sleep 1
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell input swipe 80 1200 1000 1200 250
++ sleep 4
++ shot s03_calendar
++ adb exec-out screencap -p
++ adb shell input keyevent 4
++ sleep 2
++ adb shell am start -n com.velthon.launcher/.SettingsActivity
++ sleep 4
++ shot s04_settings
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_HOME
++ sleep 2
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.water --es kind water
++ sleep 5
++ shot s05_water
++ adb exec-out screencap -p
++ adb shell input tap 378 1595
++ sleep 2
++ adb shell am broadcast -n com.velthon.launcher/.ReminderReceiver -a com.velthon.launcher.REMIND.stand --es kind stand
++ sleep 5
++ shot s06_stand
++ adb exec-out screencap -p
++ adb shell input tap 378 1595
++ sleep 2

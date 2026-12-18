@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="desk_rows2_1auto" value="2" />
+    <string name="wx_alert"></string>
+    <string name="syn_day">4_9</string>
+    <string name="swipe_left">page</string>
+    <string name="wx_region">Oregon</string>
+    <string name="swipe_right">church</string>
+    <string name="wx_official"></string>
+    <long name="lon" value="-4585248129396118651" />
+    <string name="syn_all">The Departure of St. Poemin, the Confessor.</string>
+    <boolean name="asked_loc" value="true" />
+    <int name="wx_temp" value="40" />
+    <long name="syn_at" value="1797565779923" />
+    <long name="wx_at" value="1797565786783" />
+    <string name="dock">com.android.dialer/com.android.dialer.main.impl.MainActivity|com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity|com.android.chrome/com.google.android.apps.chrome.Main|com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity|com.android.contacts/com.android.contacts.activities.PeopleActivity|com.google.android.gm/com.google.android.gm.ConversationListActivityGmail</string>
+    <long name="lat" value="4631648237849456463" />
+    <string name="wx_fc">22,40,3,0;01,41,3,0;04,42,3,0;07,43,3,0;10,46,3,1;</string>
+    <boolean name="v394_back" value="true" />
+    <boolean name="dock_filled6" value="true" />
+    <string name="icon_style">classic</string>
+    <boolean name="velthon_icons" value="false" />
+    <boolean name="v395_icons" value="true" />
+    <boolean name="swipe_v377" value="true" />
+    <boolean name="homecopy_v378" value="true" />
+    <string name="wx_cc">US</string>
+    <string name="wx_city">Boardman</string>
+    <string name="syn_name">The Departure of St. Poemin, the Confessor.</string>
+    <boolean name="wx_f" value="true" />
+    <int name="wx_code" value="3" />
+<string name="desk">0=folder:77;1=com.google.android.deskclock/com.android.deskclock.DeskClock;2=com.android.settings/com.android.settings.Settings;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity</string>
+<string name="hfolders">77Toolscom.android.contacts/com.android.contacts.activities.PeopleActivity,com.google.android.documentsui/com.android.documentsui.LauncherActivity,com.velthon.dummy/com.velthon.dummy.Main</string>
+</map>

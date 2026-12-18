@@ -1,0 +1,15 @@
+    <string name="lock_log">03:57:36 unlocked&#10;03:57:30 on L&#10;03:57:29 off L&#10;03:57:19 unlocked&#10;03:57:15 on L&#10;03:57:12 off L&#10;03:57:01 on L&#10;03:56:55 off L&#10;03:56:44 unlocked shown&#10;03:56:41 on L shown&#10;03:56:37 lock widget: none found&#10;03:56:37 window opened</string>
+    <boolean name="lock_setup_asked" value="true" />
+    <string name="icon_style">classic</string>
+    <boolean name="velthon_icons" value="false" />
+    <string name="desk_p2">6=com.android.settings/com.android.settings.Settings;10=com.google.android.deskclock/com.android.deskclock.DeskClock;</string>
+    <boolean name="v395_icons" value="true" />
+    <boolean name="swipe_v377" value="true" />
+    <boolean name="homecopy_v378" value="true" />
+    <long name="hol_at_US_2026" value="1797565898969" />
+    <string name="desk">0=folder:77;3=com.android.contacts/com.android.contacts.activities.PeopleActivity;4=com.google.android.documentsui/com.android.documentsui.LauncherActivity;</string>
+    <long name="hol_at_US_2027" value="1797565898969" />
+    <string name="wx_cc">US</string>
+    <string name="wx_city">Boardman</string>
+    <string name="syn_name">The Departure of St. Poemin, the Confessor.</string>
+    <boolean name="wx_f" value="true" />

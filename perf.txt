@@ -1,0 +1,370 @@
++ echo '== cold start (3 runs)'
+== cold start (3 runs)
++ for i in 1 2 3
++ adb shell am force-stop com.velthon.launcher
++ sleep 2
++ adb shell am start -W -n com.velthon.launcher/.Launcher
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 2733
+WaitTime: 2740
++ sleep 4
++ for i in 1 2 3
++ adb shell am force-stop com.velthon.launcher
++ sleep 2
++ adb shell am start -W -n com.velthon.launcher/.Launcher
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 2727
+WaitTime: 2729
++ sleep 4
++ for i in 1 2 3
++ adb shell am force-stop com.velthon.launcher
++ sleep 2
++ adb shell am start -W -n com.velthon.launcher/.Launcher
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 2613
+WaitTime: 2617
++ sleep 4
++ echo '== warm start (home pressed from another app, 3 runs)'
+== warm start (home pressed from another app, 3 runs)
++ for i in 1 2 3
++ adb shell am start -n com.android.settings/.Settings
++ sleep 3
++ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 1125
+WaitTime: 1127
++ sleep 3
++ for i in 1 2 3
++ adb shell am start -n com.android.settings/.Settings
+Warning: Activity not started, its current task has been brought to the front
++ sleep 3
++ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 186
+WaitTime: 262
++ sleep 3
++ for i in 1 2 3
++ adb shell am start -n com.android.settings/.Settings
+Warning: Activity not started, its current task has been brought to the front
++ sleep 3
++ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
++ grep -E 'TotalTime|WaitTime'
+TotalTime: 181
+WaitTime: 352
++ sleep 3
++ echo '== smoothness while using it (swipes, app list, pages, panel)'
+== smoothness while using it (swipes, app list, pages, panel)
++ adb shell dumpsys gfxinfo com.velthon.launcher reset
++ for i in 1 2 3
++ adb shell input swipe 540 1700 540 700 250
++ sleep 1.2
++ adb shell input swipe 540 900 540 1700 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 1.2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 1.2
++ adb shell input swipe 540 700 540 1500 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ for i in 1 2 3
++ adb shell input swipe 540 1700 540 700 250
++ sleep 1.2
++ adb shell input swipe 540 900 540 1700 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 1.2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 1.2
++ adb shell input swipe 540 700 540 1500 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ for i in 1 2 3
++ adb shell input swipe 540 1700 540 700 250
++ sleep 1.2
++ adb shell input swipe 540 900 540 1700 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 1.2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 1.2
++ adb shell input swipe 540 700 540 1500 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell dumpsys gfxinfo com.velthon.launcher
++ grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Slow|Number Frozen'
+Total frames rendered: 652
+Janky frames: 652 (100.00%)
+50th percentile: 113ms
+90th percentile: 150ms
+95th percentile: 200ms
+99th percentile: 500ms
+Number Slow UI thread: 353
+Number Slow bitmap uploads: 25
+Number Slow issue draw commands: 616
++ echo '== baseline: the phone'\''s own Settings app scrolling on this same emulator (software graphics)'
+== baseline: the phone's own Settings app scrolling on this same emulator (software graphics)
++ adb shell am start -n com.android.settings/.Settings
+Warning: Activity not started, its current task has been brought to the front
++ sleep 3
++ adb shell dumpsys gfxinfo com.android.settings reset
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ for i in 1 2 3 4 5 6
++ adb shell input swipe 540 1600 540 600 250
++ sleep 1
++ adb shell input swipe 540 600 540 1600 250
++ sleep 1
++ adb shell dumpsys gfxinfo com.android.settings
++ grep -E 'Total frames rendered|Janky frames|50th percentile|90th percentile'
+Total frames rendered: 542
+Janky frames: 524 (96.68%)
+50th percentile: 44ms
+90th percentile: 61ms
++ adb shell input keyevent KEYCODE_HOME
++ sleep 3
++ echo '== where the launcher'\''s time goes (CPU profile while using it)'
+== where the launcher's time goes (CPU profile while using it)
+++ adb shell pidof com.velthon.launcher
++ pid=11275
++ sleep 1
++ adb shell simpleperf record -p 11275 -e cpu-clock -f 1000 -g --duration 14 -o /data/local/tmp/perf.data
++ for i in 1 2
++ adb shell input swipe 540 1700 540 700 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 1.2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 1.2
++ adb shell input swipe 540 700 540 1500 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ for i in 1 2
++ adb shell input swipe 540 1700 540 700 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ adb shell input swipe 900 1300 200 1310 250
++ sleep 1.2
++ adb shell input swipe 200 1300 900 1310 250
++ sleep 1.2
++ adb shell input swipe 540 700 540 1500 250
++ sleep 1.2
++ adb shell input keyevent KEYCODE_BACK
++ sleep .8
++ sleep 4
++ sleep 3
++ cat rec/simpleperf_record.txt
+simpleperf I cmd_record.cpp:673] Samples recorded: 9214. Samples lost: 0.
++ adb shell simpleperf report -i /data/local/tmp/perf.data --sort comm,dso --percent-limit 2
++ head -40
+Cmdline: /system/bin/simpleperf record -p 11275 -e cpu-clock -f 1000 -g --duration 14 -o /data/local/tmp/perf.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 9214
+Event count: 9214000000
+
+Overhead  Command               Shared Object
+91.87%    RenderThread          [kernel.kallsyms]
+1.30%     com.velthon.launcher  /apex/com.android.art/lib64/libart.so
+1.16%     Jit thread pool       [kernel.kallsyms]
+1.09%     RenderThread          /apex/com.android.runtime/lib64/bionic/libc.so
+0.98%     com.velthon.launcher  [kernel.kallsyms]
+0.67%     RenderThread          /system/lib64/libhwui.so
+0.41%     RenderThread          /vendor/lib64/libOpenglSystemCommon.so
+0.27%     Jit thread pool       /apex/com.android.art/lib64/libart-compiler.so
+0.27%     com.velthon.launcher  /system/lib64/libhwui.so
+0.17%     com.velthon.launcher  /apex/com.android.runtime/lib64/bionic/libc.so
+0.11%     com.velthon.launcher  /data/local/tmp/TemporaryFile-9veaCo
+0.10%     RenderThread          /vendor/lib64/libGLESv2_enc.so
+0.08%     RenderThread          /vendor/lib64/libOpenglCodecCommon.so
+0.08%     com.velthon.launcher  /data/local/tmp/TemporaryFile-Hkwkp3
+0.08%     com.velthon.launcher  /data/local/tmp/TemporaryFile-tfMPyB
+0.08%     com.velthon.launcher  /data/local/tmp/TemporaryFile-xlxfKc
+0.07%     RenderThread          /system/lib64/libbinder.so
+0.07%     RenderThread          /system/lib64/libgui.so
+0.07%     com.velthon.launcher  /data/local/tmp/TemporaryFile-0NQRTu
+0.07%     com.velthon.launcher  /data/local/tmp/TemporaryFile-HKpjCK
+0.07%     com.velthon.launcher  /data/local/tmp/TemporaryFile-wDAXdj
+0.07%     queued-work-loo       [kernel.kallsyms]
+0.05%     HeapTaskDaemon        [kernel.kallsyms]
+0.05%     InsetsAnimation       [kernel.kallsyms]
+0.05%     com.velthon.launcher  /data/local/tmp/TemporaryFile-Qs9I36
+0.05%     com.velthon.launcher  /system/lib64/libminikin.so
+0.04%     RenderThread          /system/lib64/libutils.so
+0.04%     com.velthon.launcher  /data/local/tmp/TemporaryFile-x5Qn0G
+0.04%     hwuiTask1             [kernel.kallsyms]
+0.03%     HeapTaskDaemon        /apex/com.android.art/lib64/libart.so
+0.03%     com.velthon.launcher  /data/local/tmp/TemporaryFile-WNxAej
+0.03%     com.velthon.launcher  /system/lib64/libharfbuzz_ng.so
+0.03%     com.velthon.launcher  /system/lib64/libutils.so
++ adb shell simpleperf report -i /data/local/tmp/perf.data --sort symbol --percent-limit 1
++ head -60
+Cmdline: /system/bin/simpleperf record -p 11275 -e cpu-clock -f 1000 -g --duration 14 -o /data/local/tmp/perf.data
+Arch: x86_64
+Event: cpu-clock (type 1, config 0)
+Samples: 9214
+Event count: 9214000000
+
+Overhead  Symbol
+77.37%    goldfish_pipe_read_write
+4.28%     get_user_pages_fast
+3.69%     preempt_schedule_irq
+3.51%     _raw_spin_unlock_irqrestore
+0.97%     smp_call_function_single
+0.65%     do_syscall_64
+0.61%     _raw_spin_unlock_irq
+0.56%     read
+0.42%     __softirqentry_text_start
+0.31%     __fget.llvm.15764419711493844512
+0.21%     QemuPipeStream::commitBufferAndReadFully(unsigned long, void*, unsigned long)
+0.17%     __fdget_pos
+0.15%     __errno
+0.15%     queued_spin_lock_slowpath
+0.15%     seccomp_run_filters
+0.13%     selinux_file_permission$1c3e1168219e31c86710c44c2a5e6936
+0.11%     __set_errno_internal
+0.11%     __vfs_read
+0.11%     art::mirror::Class::FindClassMethod(art::ObjPtr<art::mirror::DexCache>, unsigned int, art::PointerSize)
+0.11%     qemu_pipe_try_again
+0.10%     __cfi_check
+0.10%     cleanup_module
+0.09%     @plt
+0.09%     android::uirenderer::RenderNode::prepareTreeImpl(android::uirenderer::TreeObserver&, android::uirenderer::TreeInfo&, bool)
+0.08%     art::(anonymous namespace)::ScopedCheck::CheckPossibleHeapValue(art::ScopedObjectAccess&, char, art::(anonymous namespace)::JniValueType)
+0.08%     art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+0.08%     smp_call_function_many
+0.07%     __cfi_slowpath
+0.07%     __seccomp_filter
+0.07%     __x2apic_send_IPI_dest
+0.07%     bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)
+0.07%     goldfish_pipe_read$bf9e12693a45276b83127b41c3a81768
+0.07%     preempt_count_add
+0.07%     rcu_core
+0.05%     art::gc::Heap::IsValidObjectAddress(void const*) const
+0.05%     prepare_exit_to_usermode
+0.05%     scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+0.05%     scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::quarantineOrDeallocateChunk(void*, scudo::Chunk::UnpackedHeader*, unsigned long)
+0.04%     Bitmap_getPixel(_JNIEnv*, _jobject*, long, int, int)
+0.04%     NterpGetShorty
+0.04%     __read_chk
+0.04%     __x64_sys_read
+0.04%     android::Looper::pollInner(int)
+0.04%     art::ObjPtr<art::mirror::PrimitiveArray<float> > art::JNI<true>::DecodeAndCheckArrayType<_jfloatArray*, float, art::mirror::PrimitiveArray<float> >(art::ScopedObjectAccess&, _jfloatArray*, char const*, char const*)
+0.04%     art::RegisterAllocatorLinearScan::ProcessInstruction(art::HInstruction*)
+0.04%     art::Thread::DecodeJObject(_jobject*) const
+0.04%     do_user_addr_fault$d73f1472cad6bcce7f4f2f133e84a999
+0.04%     ksys_read
+0.04%     memset
+0.04%     rw_verify_area
+0.04%     rwsem_spin_on_owner
+0.04%     security_file_permission
+0.04%     strlen
++ echo '-- launcher'\''s own code'
+-- launcher's own code
++ adb shell simpleperf report -i /data/local/tmp/perf.data --sort symbol --percent-limit 0.2
++ grep -i velthon
++ head -40
++ echo '== memory'
+== memory
++ adb shell dumpsys meminfo com.velthon.launcher
++ grep -E 'TOTAL PSS|TOTAL RSS|Native Heap|Dalvik Heap|Graphics|TOTAL:'
++ head -8
+  Native Heap    43316    43268        8       31    44528    55008    44578     6608
+  Dalvik Heap     5746     5592      104      103     6740     9148     4574     4574
+         Native Heap:    43268                          44528
+            Graphics:        0                              0
+           TOTAL PSS:    70906            TOTAL RSS:   169640       TOTAL SWAP PSS:      235
++ echo '== CPU at rest on the home screen (after the 1-minute rest)'
+== CPU at rest on the home screen (after the 1-minute rest)
++ sleep 70
++ grep -E velthon
++ adb shell top -b -n 3 -d 5 -o PID,%CPU,RES,NAME
+ 11275 96.1 165M com.velthon.launcher
+ 11275 82.6 165M com.velthon.launcher
+ 11275 81.6 165M com.velthon.launcher
++ echo '== CPU while another app is in front (30 s)'
+== CPU while another app is in front (30 s)
++ adb shell am start -n com.android.settings/.Settings
+Warning: Activity not started, its current task has been brought to the front
++ sleep 30
++ adb shell top -b -n 3 -d 5 -o PID,%CPU,RES,NAME
++ grep -E velthon
+ 11275  0.0 162M com.velthon.launcher
+ 11275  0.0 162M com.velthon.launcher
+ 11275  0.0 162M com.velthon.launcher
++ echo '== threads'
+== threads
+++ adb shell pidof com.velthon.launcher
++ pid=11275
++ adb shell ls /proc/11275/task
++ wc -l
+20
++ echo '== alarms and wake locks held'
+== alarms and wake locks held
++ adb shell dumpsys alarm
++ grep -c com.velthon.launcher
+3
++ adb shell dumpsys power
++ grep -i com.velthon.launcher
++ head -5
++ echo '== app list reload under load: an app turned off and on 3 times (real package events)'
+== app list reload under load: an app turned off and on 3 times (real package events)
++ for i in 1 2 3
++ adb shell pm disable-user --user 0 com.android.camera2
++ sleep 1
++ adb shell pm enable com.android.camera2
++ sleep 1
++ for i in 1 2 3
++ adb shell pm disable-user --user 0 com.android.camera2
++ sleep 1
++ adb shell pm enable com.android.camera2
++ sleep 1
++ for i in 1 2 3
++ adb shell pm disable-user --user 0 com.android.camera2
++ sleep 1
++ adb shell pm enable com.android.camera2
++ sleep 1
++ sleep 4
++ adb shell pidof com.velthon.launcher
++ echo 'launcher still running'
+launcher still running
++ adb logcat -d
++ head -5
++ grep -E 'FATAL EXCEPTION|Process: com.velthon.launcher'
++ adb shell input keyevent KEYCODE_HOME

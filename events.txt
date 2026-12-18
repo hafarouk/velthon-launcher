@@ -1,0 +1,3 @@
+Row: 0 title=Bible study at St. Mark, dtstart=1797572973000
+Row: 1 title=Divine Liturgy, dtstart=1797655773000
+Row: 2 title=Prayer meeting, dtstart=1797563973000
